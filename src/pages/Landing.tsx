@@ -149,10 +149,11 @@ function Hero() {
         <p className="lp-hero-sub">
           FXSignal takes its direction from the daily and 4-hour charts,
           executes on the 1-hour and confirms on the 15-minute, then publishes
-          one call per window on two major pairs: direction, entry zone,
-          invalidation, a target of at least 2R, and the reasoning. When the
-          window closes, the call is replayed against the price path and goes
-          into a public track record — hits and misses alike.
+          one call per window on two major pairs: direction, entry zone, stop,
+          three targets (1R, 2R and 3R) and the reasoning. Updates arrive live,
+          without refreshing. When the window closes, the call is replayed
+          against the price path and goes into a public track record, hits and
+          misses alike.
         </p>
         <div className="lp-hero-ctas">
           <Link to="/register" className="btn btn-primary btn-lg">
@@ -239,7 +240,7 @@ function Method() {
       list: [
         'fills on a confirming M15 close',
         'followed to target or stop',
-        'signed pips, kept forever',
+        'results in pips and R, kept forever',
       ],
     },
   ];
@@ -289,11 +290,15 @@ function Anatomy() {
     ],
     [
       'Risk you can size',
-      'Reward-to-risk and pips to the stop, plus a calculator that turns your balance and risk % into a lot size.',
+      'Your lot size on every card, from your balance and risk %. It allows for spread, slippage and your commission, so a stop-out costs what you chose and no more.',
     ],
     [
       'Reasoning on demand',
       'Open the plan for the chart, the timeframe votes (daily and H4 context, H1 execution, M15 confirmation) and why the call was made.',
+    ],
+    [
+      'News, explained',
+      'The calendar says which entries each release pauses and what it measures, in plain English. Opt in and you get a heads-up 30 minutes before big news.',
     ],
   ];
   return (
@@ -352,6 +357,10 @@ function Weekend() {
               </li>
               <li>The week's scheduled catalysts for USD, EUR and JPY</li>
               <li>
+                The carry bias: which side earns the interest-rate gap, tracked
+                live as research
+              </li>
+              <li>
                 A plan: which sessions to work and what invalidates the week
               </li>
             </ul>
@@ -401,7 +410,8 @@ function Pricing() {
       features: [
         'Every intraday signal, both pairs',
         'Weekend week-ahead outlook',
-        'Economic calendar',
+        'Economic calendar with plain-English explainers',
+        'Live updates and alerts (in-app, email, push, Telegram)',
         '7-day signal history',
         'Personal trade journal',
       ],
@@ -476,11 +486,15 @@ function Faq() {
     ],
     [
       'How is the hit rate calculated?',
-      'Only trades whose entry zone actually traded are scored. Reaching the target first is a hit, reaching the invalidation first is a miss, and a candle that touches both counts as a miss. Neutral calls and untriggered entries are listed but not scored.',
+      'Only trades that actually filled are scored. Reaching the target first is a hit, reaching the stop first is a miss, and a candle that touches both counts as a miss. After TP1 the stop moves to entry, so a trade can also end at breakeven; breakevens and early exits count in pips but not in the hit rate. Neutral calls and unfilled entries are listed but not scored. The track record also shows every result in R (pips divided by that trade’s stop), so both pairs count alike.',
     ],
     [
       'Where does the data come from?',
-      'Prices come from Twelve Data and the economic calendar from Trading Economics. If a provider is down, no signal is published for that window rather than an invented one.',
+      'Live prices come from Twelve Data, the economic calendar from ForexFactory, and interest rates from the US Federal Reserve’s FRED database. The research behind the rules was tested on Dukascopy bid/ask history. If a provider is down, no signal is published for that window rather than an invented one.',
+    ],
+    [
+      'Do the signals make money?',
+      'That is not proven, and we would rather say so. Tested over 2018–2026 with real spreads, the intraday rules came out around break-even, and costs decide the rest. Every call is kept in the public track record so you can judge it yourself, and research we are still testing (like the carry bias) is labelled as such.',
     ],
     [
       'What does "Model-reviewed" mean?',
