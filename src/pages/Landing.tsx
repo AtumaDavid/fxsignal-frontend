@@ -390,7 +390,7 @@ function Weekend() {
                 <span className="num">→ 1.11800</span>
               </div>
             </div>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint" style={{ fontSize: 15 }}>
               Illustrative.
             </span>
           </div>

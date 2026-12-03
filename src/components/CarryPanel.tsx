@@ -46,7 +46,7 @@ export function CarryPanel() {
           <div className="skeleton" style={{ height: 36 }} />
         </div>
       ) : report.current.length === 0 ? (
-        <div className="panel-body faint" style={{ fontSize: 13 }}>
+        <div className="panel-body faint" style={{ fontSize: 15 }}>
           The first week is recorded on Monday after the market opens.
         </div>
       ) : (
@@ -81,7 +81,7 @@ export function CarryPanel() {
         </div>
       )}
 
-      <div className="panel-body stack" style={{ gap: 6, fontSize: 13 }}>
+      <div className="panel-body stack" style={{ gap: 6, fontSize: 15 }}>
         <div>
           <strong>Since tracking began: </strong>
           {record && record.positions > 0 ? (
@@ -95,7 +95,7 @@ export function CarryPanel() {
             'no settled weeks yet. Each week settles the following Monday.'
           )}
         </div>
-        <div className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
+        <div className="faint" style={{ fontSize: 15, lineHeight: 1.5 }}>
           Results are in units of one week's normal move, after spread and
           overnight interest. Tracked on EUR/USD, USD/JPY, GBP/USD, AUD/USD and
           USD/CAD. In the 2018–2026 backtest, carry had a Sharpe ratio of{' '}

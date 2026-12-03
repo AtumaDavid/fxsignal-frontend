@@ -101,7 +101,7 @@ export function ResearchReviewPanel() {
                     <span style={{ width: `${pct}%` }} />
                   </div>
                   {expanded ? (
-                    <div className="stack" style={{ gap: 8, marginTop: 10, fontSize: 13, lineHeight: 1.5 }}>
+                    <div className="stack" style={{ gap: 8, marginTop: 10, fontSize: 15, lineHeight: 1.5 }}>
                       <div><strong>Now: </strong>{m.summary}</div>
                       <div><strong>Decision: </strong>{m.decision}</div>
                       <div>

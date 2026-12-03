@@ -304,7 +304,7 @@ export function FeedBanner() {
         <strong>{title}</strong>
         <div>{body}</div>
         {data && !error && (
-          <div className="faint" style={{ marginTop: 2, fontSize: 12 }}>
+          <div className="faint" style={{ marginTop: 2, fontSize: 15 }}>
             Checked {time(data.generatedAt, timeZone)} {tzLabel(timeZone)}
           </div>
         )}

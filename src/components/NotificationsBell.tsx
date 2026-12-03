@@ -234,7 +234,7 @@ export function NotificationsBell() {
                 ))}
               </ul>
               <div className="bell-head" style={{ borderTop: '1px solid var(--line)', borderBottom: 0 }}>
-                <span className="faint" style={{ fontSize: 12 }}>
+                <span className="faint" style={{ fontSize: 15 }}>
                   Auto-deleted after 30 days
                 </span>
                 <button

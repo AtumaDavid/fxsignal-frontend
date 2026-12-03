@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { THEME } from '../lib/theme';
 import {
   CandlestickSeries,
   ColorType,
@@ -139,7 +140,7 @@ export function AnalyticsPanel() {
               </tbody>
             </table>
           </div>
-          <p className="faint" style={{ fontSize: 12, margin: '10px 18px 14px' }}>
+          <p className="faint" style={{ fontSize: 15, margin: '10px 18px 14px' }}>
             {report.total} trades. A condition earns a rule only if it holds on
             data it was not chosen on (the locked holdout, or new live
             results) — not because it looks good here.
@@ -323,21 +324,21 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#6c6c75',
+        textColor: THEME.ink60,
         fontFamily: "'Geist Mono', ui-monospace, monospace",
-        fontSize: 11,
+        fontSize: 15,
       },
       grid: {
-        vertLines: { color: 'rgba(255,255,255,0.035)' },
-        horzLines: { color: 'rgba(255,255,255,0.035)' },
+        vertLines: { color: THEME.grid },
+        horzLines: { color: THEME.grid },
       },
       timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 4 },
     });
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: '#2fbf85',
-      downColor: '#ef5a5f',
-      wickUpColor: '#2fbf85',
-      wickDownColor: '#ef5a5f',
+      upColor: THEME.up,
+      downColor: THEME.down,
+      wickUpColor: THEME.up,
+      wickDownColor: THEME.down,
       borderVisible: false,
       priceLineVisible: false,
       priceFormat: { type: 'price', precision: decimals, minMove: 10 ** -decimals },
@@ -373,13 +374,13 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
             title,
           })
         );
-      line(s.entryHigh, '#ededef', 'Zone top', true);
-      line(s.entryLow, '#ededef', 'Zone bottom', true);
-      if (frame.progress?.fillPrice != null) line(frame.progress.fillPrice, '#ededef', 'Filled');
-      line(s.stop, '#ef5a5f', 'Stop');
-      line(s.tp1, '#2fbf85', 'TP1', true);
-      line(s.tp2, '#2fbf85', 'TP2', true);
-      if (s.tp3 !== null) line(s.tp3, '#2fbf85', 'TP3');
+      line(s.entryHigh, THEME.ink, 'Zone top', true);
+      line(s.entryLow, THEME.ink, 'Zone bottom', true);
+      if (frame.progress?.fillPrice != null) line(frame.progress.fillPrice, THEME.ink, 'Filled');
+      line(s.stop, THEME.down, 'Stop');
+      line(s.tp1, THEME.up, 'TP1', true);
+      line(s.tp2, THEME.up, 'TP2', true);
+      if (s.tp3 !== null) line(s.tp3, THEME.up, 'TP3');
     }
     const long = s?.direction === 'LONG';
     const snap = (ms: number) => {
@@ -387,10 +388,10 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
       return [...frame.candles].reverse().find((c) => c.time <= t)?.time;
     };
     const markers = [
-      frame.window ? { at: Date.parse(frame.window.start), text: 'Window', color: '#8b8b94' } : null,
-      frame.progress?.touchedAt ? { at: frame.progress.touchedAt, text: 'In zone', color: '#8b8b94' } : null,
-      frame.progress?.filledAt ? { at: frame.progress.filledAt, text: 'Entry', color: '#ededef' } : null,
-      ...(s?.blackouts ?? []).map((b) => ({ at: b.from, text: 'News', color: '#d6a446' })),
+      frame.window ? { at: Date.parse(frame.window.start), text: 'Window', color: THEME.muted } : null,
+      frame.progress?.touchedAt ? { at: frame.progress.touchedAt, text: 'In zone', color: THEME.muted } : null,
+      frame.progress?.filledAt ? { at: frame.progress.filledAt, text: 'Entry', color: THEME.ink } : null,
+      ...(s?.blackouts ?? []).map((b) => ({ at: b.from, text: 'News', color: THEME.coral })),
     ]
       .flatMap((m) => {
         if (!m) return [];

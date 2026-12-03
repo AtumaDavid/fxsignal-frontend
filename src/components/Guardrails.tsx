@@ -340,7 +340,7 @@ export function GuardrailSettings() {
           </label>
         ))}
       </div>
-      <p className="faint" style={{ fontSize: 12.5 }}>
+      <p className="faint" style={{ fontSize: 15 }}>
         Counted from your journal, in your display time zone: trades logged
         today, results closed today and this week, open trades and their
         currency exposure. Drawdown uses your MT5 equity when the sync add-on
@@ -396,7 +396,7 @@ export function ExposurePanel() {
           </div>
         ))}
       </div>
-      <p className="faint" style={{ fontSize: 12, margin: '0 18px 14px' }}>
+      <p className="faint" style={{ fontSize: 15, margin: '0 18px 14px' }}>
         Long EUR/USD is long EUR and short USD; long USD/JPY is long USD and
         short JPY. Two trades on the same side of USD are one bigger USD bet.
       </p>

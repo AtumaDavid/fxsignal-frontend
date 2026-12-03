@@ -287,7 +287,7 @@ export function BacktestReport() {
                       <span className="num faint">
                         {time(t.publishedAt, timeZone)}
                       </span>
-                      <div className="faint" style={{ fontSize: 11.5 }}>
+                      <div className="faint" style={{ fontSize: 15 }}>
                         {t.session}
                       </div>
                     </td>

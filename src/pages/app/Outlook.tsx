@@ -311,7 +311,7 @@ export default function Outlook() {
                   ))}
                 </ul>
               </section>
-              <p className="faint" style={{ fontSize: 12 }}>
+              <p className="faint" style={{ fontSize: 15 }}>
                 Generated {dateTime(active.createdAt, timeZone)}{' '}
                 {tzLabel(timeZone)}
                 {active.modelName ? ` · ${active.modelName}` : ''}

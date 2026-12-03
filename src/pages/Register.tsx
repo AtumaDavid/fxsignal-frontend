@@ -99,7 +99,7 @@ export default function Register() {
           {submitting && <Spinner />}
           {submitting ? 'Creating account' : 'Create account'}
         </button>
-        <p className="faint" style={{ fontSize: 12, lineHeight: 1.55 }}>
+        <p className="faint" style={{ fontSize: 15, lineHeight: 1.55 }}>
           FXSignal is for research and education. Signals are not financial
           advice and nothing here places trades.
         </p>

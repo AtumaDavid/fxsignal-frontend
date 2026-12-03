@@ -150,7 +150,7 @@ function TradeForm({
   return (
     <form className="trade-form" onSubmit={submit}>
       {prefilled && (
-        <p className="faint" style={{ fontSize: 12.5 }}>
+        <p className="faint" style={{ fontSize: 15 }}>
           Filled from the signal: entry at the middle of the zone, stop and
           target from the plan
           {planned.exit
@@ -337,7 +337,7 @@ export function MyTrade({
 
   if (error && !data)
     return (
-      <p className="faint" style={{ fontSize: 12.5 }}>
+      <p className="faint" style={{ fontSize: 15 }}>
         {error}
       </p>
     );
@@ -352,7 +352,7 @@ export function MyTrade({
   }
   if (!trade && prediction.continuesId) {
     return (
-      <p className="faint" style={{ fontSize: 12.5 }}>
+      <p className="faint" style={{ fontSize: 15 }}>
         This window holds an earlier open trade. Log it on that original signal
         so it is only counted once.
       </p>
@@ -563,7 +563,7 @@ export function MyTrade({
         </div>
       )}
       {trade.exitPrice !== null && (
-        <p className="faint" style={{ fontSize: 12.5 }}>
+        <p className="faint" style={{ fontSize: 15 }}>
           Closed{' '}
           {trade.exitReason === 'target'
             ? 'at your target (automatic)'

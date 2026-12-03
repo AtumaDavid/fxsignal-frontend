@@ -189,7 +189,7 @@ export function Mt5Sync() {
           </button>
         )}
       </div>
-      <p className="faint" style={{ fontSize: 12 }}>
+      <p className="faint" style={{ fontSize: 15 }}>
         Sync address: <code>{SYNC_URL}</code>. A new key stops the old one.
       </p>
     </div>

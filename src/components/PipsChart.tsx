@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { THEME } from '../lib/theme';
 import { dateTime, signedPips } from '../lib/format';
 import type { TimeZonePref } from '../lib/prefs';
 import type { PerformanceSummary } from '../lib/types';
@@ -122,7 +123,7 @@ export function PipsChart({
                 y1={y(t)}
                 y2={y(t)}
                 stroke={
-                  t === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.06)'
+                  t === 0 ? THEME.zero : THEME.grid
                 }
                 strokeWidth={1}
               />
@@ -156,7 +157,7 @@ export function PipsChart({
           x2={width - PAD.right}
           y1={zero}
           y2={zero}
-          stroke="rgba(255,255,255,0.22)"
+          stroke={THEME.zero}
         />
         {active && (
           <line
@@ -164,7 +165,7 @@ export function PipsChart({
             x2={active.x}
             y1={PAD.top}
             y2={HEIGHT - PAD.bottom}
-            stroke="rgba(255,255,255,0.3)"
+            stroke={THEME.crosshair}
           />
         )}
         <circle
@@ -181,7 +182,7 @@ export function PipsChart({
             y={last.y + 4}
             className="num"
             style={{
-              fontSize: 12,
+              fontSize: 15,
               fill: 'var(--text)',
               fontFamily: 'var(--font-mono)',
             }}

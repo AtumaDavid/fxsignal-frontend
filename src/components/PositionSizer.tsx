@@ -229,11 +229,11 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
           </div>
         )}
       {!valid ? (
-        <p className="faint" style={{ fontSize: 12.5 }}>
+        <p className="faint" style={{ fontSize: 15 }}>
           Enter a balance and a risk between 0 and 100%.
         </p>
       ) : pipValueLot === null || !stopPips ? (
-        <p className="faint" style={{ fontSize: 12.5 }}>
+        <p className="faint" style={{ fontSize: 15 }}>
           A current price is needed to convert pip value to {prefs.currency}; it
           appears once the market feed has data.
         </p>
@@ -298,12 +298,12 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
             </div>
           </div>
           {lots !== null && lots < 0.01 && (
-            <p className="faint" style={{ fontSize: 12.5 }}>
+            <p className="faint" style={{ fontSize: 15 }}>
               The risk budget is too small for a {stopPips.toFixed(1)}-pip stop
               at the 0.01-lot minimum. Raise the risk or skip this one.
             </p>
           )}
-          <p className="faint" style={{ fontSize: 12 }}>
+          <p className="faint" style={{ fontSize: 15 }}>
             Sized so a stop-out, including about {costPips} pips of spread and
             slippage{commission ? ' and your commission' : ''}, stays within your
             risk. Rounded down to 0.01 lots. Assumes a fill at the middle of the

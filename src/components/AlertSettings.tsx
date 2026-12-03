@@ -508,7 +508,7 @@ function ExternalChannels({
               : 'For your own bot or automation: an https URL that receives a signed JSON POST per alert.'}
           </span>
           {d?.webhookSecret && (
-            <code className="mono faint" style={{ fontSize: 11.5, wordBreak: 'break-all' }}>
+            <code className="mono faint" style={{ fontSize: 15, wordBreak: 'break-all' }}>
               Secret: {d.webhookSecret}
             </code>
           )}

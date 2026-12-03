@@ -201,7 +201,7 @@ export default function TrackRecord() {
                       <strong>{record.rStats.trades}</strong>
                     </div>
                   </div>
-                  <p className="faint" style={{ fontSize: 12, marginTop: 10 }}>
+                  <p className="faint" style={{ fontSize: 15, marginTop: 10 }}>
                     At 1% risk per trade, the worst drawdown would have cost
                     about {record.rStats.maxDrawdownR.toFixed(1)}% of the account.
                   </p>
@@ -221,7 +221,7 @@ export default function TrackRecord() {
                     </p>
                   </div>
                 </div>
-                <div className="panel-body" style={{ fontSize: 13 }}>
+                <div className="panel-body" style={{ fontSize: 15 }}>
                   {record.carry.positions > 0 ? (
                     <>
                       Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
@@ -235,7 +235,7 @@ export default function TrackRecord() {
                   ) : (
                     'Tracking has started; the first week settles on a Monday.'
                   )}
-                  <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>
+                  <p className="faint" style={{ fontSize: 15, marginTop: 8 }}>
                     Backtest 2018–2026: positive in 6 of 9 years, but not yet
                     proven. It needs about a year of live weeks before it can be
                     judged.
@@ -367,7 +367,7 @@ export default function TrackRecord() {
                 <h2 style={{ fontSize: 15 }}>
                   See the next call before its window opens
                 </h2>
-                <p className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>
+                <p className="muted" style={{ fontSize: 15, marginTop: 4 }}>
                   Free account: every signal on both pairs, the weekly outlook
                   and your own trade journal.
                 </p>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { THEME } from '../lib/theme';
 import {
   CandlestickSeries,
   ColorType,
@@ -52,9 +53,9 @@ export interface ChartEvent {
 }
 
 const ZONE_COLORS = {
-  support: 'rgba(47, 191, 133, 0.55)',
-  resistance: 'rgba(239, 90, 95, 0.55)',
-  context: 'rgba(160, 160, 168, 0.5)',
+  support: 'rgba(59, 46, 133, 0.5)',
+  resistance: 'rgba(255, 106, 77, 0.6)',
+  context: 'rgba(133, 125, 160, 0.5)',
 } as const;
 
 const KIND_SHORT: Record<string, string> = {
@@ -87,10 +88,10 @@ function zoneTitle(z: ChartZone) {
 }
 
 const COLORS: Record<LevelTone, string> = {
-  up: '#2fbf85',
-  down: '#ef5a5f',
-  ink: '#ededef',
-  muted: '#8b8b94',
+  up: THEME.up,
+  down: THEME.down,
+  ink: THEME.ink,
+  muted: THEME.muted,
 };
 
 const LINE_STYLE = {
@@ -271,21 +272,21 @@ export function PriceChart({
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#6c6c75',
+        textColor: THEME.ink60,
         fontFamily: "'Geist Mono', ui-monospace, monospace",
-        fontSize: 11,
+        fontSize: 15,
         panes: {
-          separatorColor: 'rgba(255,255,255,0.08)',
-          separatorHoverColor: 'rgba(255,255,255,0.14)',
+          separatorColor: THEME.border,
+          separatorHoverColor: THEME.crosshair,
         },
       },
       grid: {
-        vertLines: { color: 'rgba(255,255,255,0.035)' },
-        horzLines: { color: 'rgba(255,255,255,0.035)' },
+        vertLines: { color: THEME.grid },
+        horzLines: { color: THEME.grid },
       },
-      rightPriceScale: { borderColor: 'rgba(255,255,255,0.08)' },
+      rightPriceScale: { borderColor: THEME.border },
       timeScale: {
-        borderColor: 'rgba(255,255,255,0.08)',
+        borderColor: THEME.border,
         timeVisible: true,
         secondsVisible: false,
         rightOffset: 6,
@@ -293,12 +294,12 @@ export function PriceChart({
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
-          color: 'rgba(255,255,255,0.25)',
-          labelBackgroundColor: '#1e1e23',
+          color: THEME.crosshair,
+          labelBackgroundColor: THEME.plum,
         },
         horzLine: {
-          color: 'rgba(255,255,255,0.25)',
-          labelBackgroundColor: '#1e1e23',
+          color: THEME.crosshair,
+          labelBackgroundColor: THEME.plum,
         },
       },
     });
@@ -461,7 +462,7 @@ export function PriceChart({
       const rsi = chart.addSeries(
         LineSeries,
         {
-          color: '#a0a0a8',
+          color: THEME.lilac,
           lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: true,
@@ -480,7 +481,7 @@ export function PriceChart({
       ] as const) {
         rsi.createPriceLine({
           price: level,
-          color: 'rgba(255,255,255,0.22)',
+          color: THEME.zero,
           lineWidth: 1,
           lineStyle: style,
           axisLabelVisible: false,
@@ -584,7 +585,7 @@ export function PriceChart({
           </button>
           {show.rsi && (
             <span className="pchart-ind-item">
-              <i style={{ background: '#a0a0a8' }} />
+              <i style={{ background: THEME.lilac }} />
               RSI 14
               <b className="num">
                 {valueAt(indicators.rsi)?.toFixed(1) ?? 'n/a'}

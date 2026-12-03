@@ -262,11 +262,11 @@ export function SignalDetail({
             )}
           </div>
           {outcome?.note && outcome.status !== 'PENDING' && (
-            <p className="faint" style={{ fontSize: 12.5 }}>
+            <p className="faint" style={{ fontSize: 15 }}>
               {outcome.note}
             </p>
           )}
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint" style={{ fontSize: 15 }}>
             Times in {tzLabel(timeZone)}. Pips are measured from the middle of
             the entry zone.
           </span>
@@ -392,7 +392,7 @@ export function SignalDrawer({
               {prediction.pairCode}
               <span className={`tag tag-${tone}`}>{callLabel(prediction)}</span>
             </h2>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint" style={{ fontSize: 15 }}>
               {PAIR_NAMES[prediction.pairCode]} · {prediction.session} window ·
               trade plan
             </span>

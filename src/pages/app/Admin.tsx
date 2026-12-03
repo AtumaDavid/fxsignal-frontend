@@ -181,7 +181,7 @@ function UserDetail({
         <div className="drawer-head">
           <div className="drawer-head-copy">
             <h2>{u ? u.email : 'User'}</h2>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint" style={{ fontSize: 15 }}>
               {u ? `${u.name} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}
             </span>
           </div>
@@ -254,7 +254,7 @@ function UserDetail({
               <div className="detail-section">
                 <span className="label">Recent journal trades</span>
                 {detail.trades.length === 0 ? (
-                  <p className="faint" style={{ fontSize: 13 }}>
+                  <p className="faint" style={{ fontSize: 15 }}>
                     No trades logged.
                   </p>
                 ) : (
@@ -311,13 +311,13 @@ function UserDetail({
               <div className="detail-section">
                 <span className="label">Recent notifications</span>
                 {detail.notifications.length === 0 ? (
-                  <p className="faint" style={{ fontSize: 13 }}>
+                  <p className="faint" style={{ fontSize: 15 }}>
                     None.
                   </p>
                 ) : (
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                     {detail.notifications.map((n) => (
-                      <li key={n.id} className="faint" style={{ fontSize: 12.5 }}>
+                      <li key={n.id} className="faint" style={{ fontSize: 15 }}>
                         <span className="strong" style={{ color: 'var(--text-2)' }}>
                           {n.read ? '' : '● '}
                           {n.title}
@@ -331,7 +331,7 @@ function UserDetail({
               </div>
               <div className="detail-section">
                 <span className="label">Danger zone</span>
-                <p className="faint" style={{ fontSize: 12.5 }}>
+                <p className="faint" style={{ fontSize: 15 }}>
                   {isSelf
                     ? 'You cannot delete your own admin account.'
                     : 'Permanently deletes the account with all trades, alerts and devices. Cannot be undone.'}
@@ -479,7 +479,7 @@ function UsersPanel() {
                 >
                   <td>
                     <span className="strong">{u.name}</span>
-                    <div className="faint" style={{ fontSize: 12 }}>
+                    <div className="faint" style={{ fontSize: 15 }}>
                       {u.email}
                     </div>
                   </td>
@@ -836,7 +836,7 @@ function OpsPanel({ onChanged }: { onChanged: () => void }) {
             Run candle-close loop
           </button>
         </div>
-        <p className="faint" style={{ fontSize: 12.5 }}>
+        <p className="faint" style={{ fontSize: 15 }}>
           Maintenance regenerates signals, settles expired windows and prunes
           old notifications. The loop replays M15/H1 closes, announces fills
           and closes journal trades at their stop, target or breakeven.
