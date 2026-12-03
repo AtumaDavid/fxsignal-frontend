@@ -24,6 +24,8 @@ const TONE: Record<string, string> = {
   ENTRY_BLOCKED_NEWS: 'dot-flat',
   SETUP_VOID: 'dot-flat',
   TRADING_PAUSED: 'dot-down',
+  NEWS_SOON: 'dot-live',
+  RESEARCH_REVIEW: 'dot-live',
 };
 
 type PendingClear = 'read' | 'all' | null;
@@ -105,7 +107,11 @@ export default function Notifications() {
     navigate(
       held && n.predictionId
         ? `/app/journal?trade=${n.predictionId}`
-        : '/app/signals'
+        : n.kind === 'NEWS_SOON'
+          ? '/app/calendar'
+          : n.kind === 'RESEARCH_REVIEW'
+            ? '/admin#research'
+            : '/app/signals'
     );
   };
 

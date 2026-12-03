@@ -28,6 +28,8 @@ import type {
   AlertDestinations,
   AnalyticsReport,
   ReplayFrame,
+  CarryReport,
+  ResearchMilestone,
 } from './types';
 import type { RiskPrefs } from './guardrails';
 
@@ -205,6 +207,10 @@ export function getWeeklyOutlook(signal?: AbortSignal) {
   return request<WeeklyOutlook[]>('/outlook/weekly', { signal });
 }
 
+export function getCarry(signal?: AbortSignal) {
+  return request<CarryReport>('/outlook/carry', { signal });
+}
+
 export type ChartTimeframe =
   'M15' | 'H1' | 'H4' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 
@@ -380,6 +386,13 @@ export const adminApi = {
     request<{ sent: number; audience: string }>('/admin/broadcast', {
       method: 'POST',
       body: { title, body, audience },
+    }),
+  researchReview: (signal?: AbortSignal) =>
+    request<{ milestones: ResearchMilestone[] }>('/admin/research-review', { signal }),
+  markResearchReview: (key: string, reviewed: boolean, note: string | null) =>
+    request<{ milestones: ResearchMilestone[] }>(`/admin/research-review/${key}`, {
+      method: 'POST',
+      body: { reviewed, note },
     }),
   runMaintenance: () =>
     request<{ jobs: AdminOverview['jobs'] }>('/admin/maintenance', {

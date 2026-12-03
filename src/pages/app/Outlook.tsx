@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { engineLabel } from '../../components/SignalTicket';
 import { OutlookChart } from '../../components/Charts';
+import { CarryPanel } from '../../components/CarryPanel';
 import { Empty, Spinner } from '../../components/ui/Empty';
 import { getWeeklyOutlook } from '../../lib/api';
 import { useDashboard } from '../../lib/dashboard';
@@ -319,6 +320,8 @@ export default function Outlook() {
           </div>
         </article>
       )}
+
+      <CarryPanel />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EventRow } from '../../components/Market';
+import { NewsNote } from '../../components/NewsNote';
 import { Empty } from '../../components/ui/Empty';
 import { getEvents } from '../../lib/api';
 import { longDate, tzLabel } from '../../lib/format';
@@ -53,8 +54,9 @@ export default function Calendar() {
           <h1>Calendar</h1>
           <p>
             Scheduled releases for the three currencies behind EUR/USD and
-            USD/JPY. High-impact events inside a signal window lower that
-            signal's confidence.
+            USD/JPY. High-impact releases pause new signal entries from 30
+            minutes before to 30 minutes after, and lower the confidence of
+            signals whose window they fall in.
           </p>
         </div>
       </div>
@@ -115,7 +117,10 @@ export default function Calendar() {
               <div className="day-label">{day}</div>
               <div className="rows">
                 {items.map((event) => (
-                  <EventRow key={event.id} event={event} />
+                  <div key={event.id} className="event-item">
+                    <EventRow event={event} />
+                    <NewsNote event={event} />
+                  </div>
                 ))}
               </div>
             </div>

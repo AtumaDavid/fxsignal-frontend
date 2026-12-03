@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { InfoTip } from './ui/InfoTip';
 import { nextStep, type StepTone } from '../lib/nextStep';
@@ -544,8 +545,11 @@ export function SignalTicket({
   last,
   onOpen,
   onLogTrade,
+  size,
 }: {
   prediction: Prediction;
+  /** Lot size line for the signed-in app (TicketSize); omitted on the landing page. */
+  size?: ReactNode;
   last?: number | null;
   /** Opens the full plan (chart, size, reasoning). */
   onOpen?: () => void;
@@ -659,6 +663,8 @@ export function SignalTicket({
           </div>
         </div>
       )}
+
+      {tradeable && size}
 
       <div className="ticket-foot">
         <div className="grow ticket-expiry">

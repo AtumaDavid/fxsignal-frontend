@@ -166,6 +166,84 @@ export default function TrackRecord() {
               </div>
             </section>
 
+            {record?.rStats && record.rStats.trades > 0 && (
+              <section className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h2>In risk units (R)</h2>
+                    <p>
+                      Each result divided by that trade's own stop, so a win of
+                      2R made twice what a loss cost, whatever the pair. Before
+                      spread and commission, which take roughly 0.05R a trade.
+                    </p>
+                  </div>
+                </div>
+                <div className="panel-body">
+                  <div className="kv">
+                    <div>
+                      <span>Average per trade</span>
+                      <strong className={(record.rStats.avgR ?? 0) > 0 ? 'up' : (record.rStats.avgR ?? 0) < 0 ? 'down' : ''}>
+                        {record.rStats.avgR === null ? '—' : `${record.rStats.avgR > 0 ? '+' : ''}${record.rStats.avgR.toFixed(2)}R`}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Total</span>
+                      <strong className={record.rStats.totalR > 0 ? 'up' : record.rStats.totalR < 0 ? 'down' : ''}>
+                        {`${record.rStats.totalR > 0 ? '+' : ''}${record.rStats.totalR.toFixed(1)}R`}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Worst drawdown</span>
+                      <strong className="down">−{record.rStats.maxDrawdownR.toFixed(1)}R</strong>
+                    </div>
+                    <div>
+                      <span>Scored trades</span>
+                      <strong>{record.rStats.trades}</strong>
+                    </div>
+                  </div>
+                  <p className="faint" style={{ fontSize: 12, marginTop: 10 }}>
+                    At 1% risk per trade, the worst drawdown would have cost
+                    about {record.rStats.maxDrawdownR.toFixed(1)}% of the account.
+                  </p>
+                </div>
+              </section>
+            )}
+
+            {record?.carry && (
+              <section className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h2>Carry bias, tracked live (research)</h2>
+                    <p>
+                      Each week, holding the higher-interest currency on five
+                      major pairs. Not a signal: it is recorded in the open to
+                      see whether the backtest holds up.
+                    </p>
+                  </div>
+                </div>
+                <div className="panel-body" style={{ fontSize: 13 }}>
+                  {record.carry.positions > 0 ? (
+                    <>
+                      Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
+                      {record.carry.weeks} weeks · {record.carry.positions} pair-weeks ·{' '}
+                      <strong className="num">
+                        {record.carry.avgUnits === null ? '—' : `${record.carry.avgUnits > 0 ? '+' : ''}${record.carry.avgUnits.toFixed(2)}`}
+                      </strong>{' '}
+                      of a normal week's move per position, after costs · up{' '}
+                      {Math.round((record.carry.upShare ?? 0) * 100)}% of the time.
+                    </>
+                  ) : (
+                    'Tracking has started; the first week settles on a Monday.'
+                  )}
+                  <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>
+                    Backtest 2018–2026: positive in 6 of 9 years, but not yet
+                    proven. It needs about a year of live weeks before it can be
+                    judged.
+                  </p>
+                </div>
+              </section>
+            )}
+
             <section className="panel">
               <div className="panel-head">
                 <div>

@@ -4,6 +4,7 @@ import { Spinner } from './ui/Empty';
 import { API_BASE, mt5Api } from '../lib/api';
 import { relative, useNow } from '../lib/format';
 import { useJournal } from '../lib/journal';
+import { useRealtime } from '../lib/realtime';
 import type { Mt5Status } from '../lib/types';
 
 const SYNC_URL = `${API_BASE}/mt5/sync`;
@@ -30,13 +31,15 @@ export function Mt5Sync() {
   useEffect(() => {
     void load();
   }, [load]);
-  // While waiting for the first sync, check every 20 s.
+  // Each sync is pushed live (the journal refreshes itself).
+  useRealtime('mt5:changed', () => void load());
+  // Fallback while waiting for the first sync, if the live connection is down.
   useEffect(() => {
     if (!status?.linked || status.link?.lastSyncAt) return;
     const id = setInterval(() => {
       void load();
       void reload();
-    }, 20_000);
+    }, 60_000);
     return () => clearInterval(id);
   }, [status, load, reload]);
 

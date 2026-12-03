@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ApiError, getDashboard } from './api';
+import { useRealtime } from './realtime';
 import type { DashboardData } from './types';
 
 interface DashboardContextValue {
@@ -71,8 +72,9 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     return () => inflight.current?.abort();
   }, [load]);
 
-  // Poll gently (the read is database-only), and also refetch right after the
-  // next signal window or the market open the backend announced.
+  // Fallback for when the live connection is down: poll gently (the read is
+  // database-only), and refetch right after the next signal window or the
+  // market open the backend announced.
   const nextRefresh = data?.stats.nextRefresh;
   useEffect(() => {
     const target = nextRefresh ? new Date(nextRefresh).getTime() : NaN;
@@ -83,6 +85,12 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => void load(false), delay);
     return () => clearTimeout(timer);
   }, [nextRefresh, lastUpdated, load]);
+
+  // The server announces new or settled signals the moment they happen. Every
+  // open tab hears it at once, so spread the refetches over a couple of seconds.
+  useRealtime('dashboard:changed', () => {
+    setTimeout(() => void load(false), Math.random() * 2_000);
+  });
 
   // Coming back to a stale tab: refresh immediately.
   useEffect(() => {

@@ -396,6 +396,10 @@ export interface PublicTrackRecord extends Omit<
   days: number;
   generatedAt: string;
   recent: PublicCall[];
+  /** Results in R (pips ÷ each trade's stop), before costs. Absent on old responses. */
+  rStats?: { trades: number; totalR: number; avgR: number | null; maxDrawdownR: number };
+  /** Carry bias tracked forward (research), or null when unavailable. */
+  carry?: CarryReport['record'] | null;
 }
 
 export interface AppNotification {
@@ -409,7 +413,7 @@ export interface AppNotification {
 }
 
 export type AlertGroup =
-  'newSignal' | 'entry' | 'result' | 'checkpoint' | 'myTrades';
+  'newSignal' | 'entry' | 'result' | 'checkpoint' | 'myTrades' | 'news';
 
 export interface AlertPrefs {
   channels: {
@@ -788,4 +792,42 @@ export interface ReplayFrame {
     tpHits: number;
   } | null;
   outcome: { status: string; pips: number | null; closedAt: string | null; note: string } | null;
+}
+
+/** Weekly carry bias, tracked forward as research (GET /outlook/carry). */
+export interface CarryReport {
+  weekKey: string | null;
+  current: {
+    pairCode: string;
+    direction: Direction;
+    foreignCurrency: string;
+    foreignRate: number | null;
+    usdRate: number | null;
+    gapPct: number | null;
+  }[];
+  record: {
+    since: string | null;
+    weeks: number;
+    positions: number;
+    avgUnits: number | null;
+    netUnits: number;
+    upShare: number | null;
+  };
+  backtest: { sharpe: number; t: number; positiveYears: string };
+}
+
+/** Admin → Research review: one milestone with its pre-set decision. */
+export interface ResearchMilestone {
+  key: string;
+  title: string;
+  status: 'waiting' | 'due' | 'reviewed';
+  have: number;
+  need: number;
+  unit: string;
+  eta: string | null;
+  summary: string;
+  decision: string;
+  howTo: string[];
+  reviewedAt: string | null;
+  note: string | null;
 }

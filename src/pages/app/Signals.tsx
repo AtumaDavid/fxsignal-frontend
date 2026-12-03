@@ -4,9 +4,11 @@ import { openDrawerHistory, SignalDrawer } from '../../components/SignalDrawer';
 import { FeedBanner } from '../../components/Market';
 import { OpenTrades } from '../../components/OpenTrades';
 import { GuardrailBanner } from '../../components/Guardrails';
+import { NewsBanner } from '../../components/NewsBanner';
 import { SignalDetail } from '../../components/SignalDrawer';
 import { SignalChart } from '../../components/Charts';
 import { SignalTicket, TicketSkeleton } from '../../components/SignalTicket';
+import { TicketSize } from '../../components/PositionSizer';
 import { Empty } from '../../components/ui/Empty';
 import { useDashboard } from '../../lib/dashboard';
 import { callLabel, directionTone, price, signedPips } from '../../lib/format';
@@ -73,6 +75,7 @@ export default function Signals() {
       <div className="stack">
         <FeedBanner />
         <GuardrailBanner />
+        {open && <NewsBanner />}
         <OpenTrades />
         {loading && !data ? (
           <div className="grid-2">
@@ -149,6 +152,7 @@ export default function Signals() {
                 <SignalTicket
                   prediction={selected}
                   last={lastPrice(data, selected.pairCode)}
+                  size={<TicketSize prediction={selected} />}
                   onLogTrade={() => {
                     openDrawerHistory();
                     setLogId(selected.id);

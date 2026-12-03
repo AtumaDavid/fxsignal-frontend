@@ -77,10 +77,15 @@ export function lotPipValue(
  * prices (EUR via EUR/USD, JPY via USD/JPY). Rounded down to 0.01 lots so the
  * risk budget is never exceeded.
  */
+/** Typical spread + slippage per trade (same figures as the backtest). */
+export const COST_PIPS: Record<string, number> = { 'EUR/USD': 1.2, 'USD/JPY': 1.5 };
+
 export function sizeFor(
   prediction: Prediction,
   prefs: SizerPrefs,
-  lastPrice: (pair: Prediction['pairCode']) => number | null
+  lastPrice: (pair: Prediction['pairCode']) => number | null,
+  /** Round-turn commission per standard lot, in the account currency. */
+  commissionPerLot: number | null = null
 ) {
   const mid = (prediction.entryLow + prediction.entryHigh) / 2;
   const pipValueLot = lotPipValue(
@@ -99,12 +104,14 @@ export function sizeFor(
     riskPct > 0 &&
     riskPct <= 100;
   const riskAmount = valid ? (balance * riskPct) / 100 : null;
-  const rawLots =
-    riskAmount !== null && pipValueLot && stopPips
-      ? riskAmount / (stopPips * pipValueLot)
-      : null;
+  // A stopped trade loses the stop distance plus spread and slippage, plus
+  // commission: size on all of it so the real loss stays within the budget.
+  const costPips = COST_PIPS[prediction.pairCode] ?? 1.5;
+  const commission = commissionPerLot && commissionPerLot > 0 ? commissionPerLot : 0;
+  const lossPerLot = pipValueLot && stopPips ? (stopPips + costPips) * pipValueLot + commission : null;
+  const rawLots = riskAmount !== null && lossPerLot ? riskAmount / lossPerLot : null;
   const lots = rawLots === null ? null : Math.floor(rawLots * 100) / 100;
-  return { valid, pipValueLot, riskAmount, lots, stopPips };
+  return { valid, pipValueLot, riskAmount, lots, stopPips, costPips, commission, lossPerLot };
 }
 
 export function money(value: number, currency: Currency) {
@@ -129,15 +136,13 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
     }
   }, [prefs]);
 
-  const { valid, pipValueLot, riskAmount, lots, stopPips } = sizeFor(
+  const { valid, pipValueLot, riskAmount, lots, stopPips, costPips, commission, lossPerLot } = sizeFor(
     prediction,
     prefs,
-    (pair) => data?.prices.find((p) => p.pairCode === pair)?.price ?? null
+    (pair) => data?.prices.find((p) => p.pairCode === pair)?.price ?? null,
+    risk?.commissionPerLot ?? null
   );
-  const actualRisk =
-    lots !== null && pipValueLot && stopPips
-      ? lots * stopPips * pipValueLot
-      : null;
+  const actualRisk = lots !== null && lossPerLot ? lots * lossPerLot : null;
   // With three targets a third comes off at each: the reward if all trade.
   const pipSize = prediction.pairCode === 'EUR/USD' ? 0.0001 : 0.01;
   const mid = (prediction.entryLow + prediction.entryHigh) / 2;
@@ -254,7 +259,11 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
               </strong>
             </div>
             <div>
-              <span>Risk at stop ({stopPips.toFixed(1)}p)</span>
+              <span
+                data-tip={`${stopPips.toFixed(1)} pips to the stop + about ${costPips} pips of spread and slippage${commission ? ` + ${money(commission, prefs.currency)} commission per lot` : ''}.`}
+              >
+                Loss at stop, with costs
+              </span>
               <strong className="down">
                 {actualRisk !== null && lots
                   ? money(actualRisk, prefs.currency)
@@ -295,12 +304,46 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
             </p>
           )}
           <p className="faint" style={{ fontSize: 12 }}>
-            Rounded down to 0.01 lots so the risk is never exceeded. Assumes a
-            fill at the middle of the entry zone; spread and commission are not
-            included.
+            Sized so a stop-out, including about {costPips} pips of spread and
+            slippage{commission ? ' and your commission' : ''}, stays within your
+            risk. Rounded down to 0.01 lots. Assumes a fill at the middle of the
+            entry zone.{!commission && ' On a raw-spread account, add your commission under Settings → Risk guardrails.'}
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * One line on a signal card: the lot size for this signal at the saved
+ * calculator settings (account, risk %), costs included.
+ */
+export function TicketSize({ prediction }: { prediction: Prediction }) {
+  const { data } = useDashboard();
+  const { prefs: risk } = useRiskPrefs();
+  const prefs = readSizerPrefs();
+  if (prediction.direction === 'NEUTRAL' || prediction.stopPips === null) return null;
+  const { valid, lots, lossPerLot } = sizeFor(
+    prediction,
+    prefs,
+    (pair) => data?.prices.find((p) => p.pairCode === pair)?.price ?? null,
+    risk?.commissionPerLot ?? null
+  );
+  if (!valid || lots === null || !lossPerLot) return null;
+  return (
+    <div
+      className="ticket-size"
+      data-tip="From the position-size calculator in the plan (Open plan). Change the balance or risk there."
+    >
+      <span>
+        Your size at {prefs.riskPct}% of {money(Number(prefs.balance), prefs.currency)}
+      </span>
+      <strong>
+        {lots >= 0.01
+          ? `${lots.toFixed(2)} lots · ${money(lots * lossPerLot, prefs.currency)} at the stop`
+          : 'Below 0.01 lots: risk too small for this stop'}
+      </strong>
     </div>
   );
 }

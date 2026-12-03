@@ -373,8 +373,9 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
             title,
           })
         );
-      line(s.entryHigh, '#ededef', 'Entry', true);
-      line(s.entryLow, '#ededef', 'Entry', true);
+      line(s.entryHigh, '#ededef', 'Zone top', true);
+      line(s.entryLow, '#ededef', 'Zone bottom', true);
+      if (frame.progress?.fillPrice != null) line(frame.progress.fillPrice, '#ededef', 'Filled');
       line(s.stop, '#ef5a5f', 'Stop');
       line(s.tp1, '#2fbf85', 'TP1', true);
       line(s.tp2, '#2fbf85', 'TP2', true);

@@ -26,6 +26,7 @@ export function SignalChart({
 }) {
   const p = prediction;
   const tps = tradeTargets(p);
+  const fillPrice = p.live?.fillPrice ?? p.outcome?.fillPrice ?? null;
   const levels: ChartLevel[] = [
     ...(tps
       ? ([
@@ -36,20 +37,25 @@ export function SignalChart({
       : ([
           { price: p.targetPrice, label: 'Target', tone: 'up' },
         ] as ChartLevel[])),
+    // One zone, two edges: the entry fills anywhere between them.
     {
       price: p.entryHigh,
-      label: 'Entry',
+      label: 'Zone top',
       tone: 'ink',
-      style: 'dashed',
+      style: 'dotted',
       legend: 'Entry zone',
     },
     {
       price: p.entryLow,
-      label: 'Entry',
+      label: 'Zone bottom',
       tone: 'ink',
-      style: 'dashed',
+      style: 'dotted',
       legend: 'Entry zone',
     },
+    // Once filled, the actual entry price as its own line.
+    ...(fillPrice != null
+      ? ([{ price: fillPrice, label: 'Filled', tone: 'ink', legend: 'Your entry' }] as ChartLevel[])
+      : []),
     {
       price: p.invalidationPrice,
       label: 'Stop',

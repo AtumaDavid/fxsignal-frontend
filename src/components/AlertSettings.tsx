@@ -45,6 +45,11 @@ const EVENTS: { key: AlertGroup; label: string; hint: string }[] = [
     label: 'My journal trades',
     hint: 'Your logged trade reaches your own stop or target.',
   },
+  {
+    key: 'news',
+    label: 'Big news in 30 minutes',
+    hint: 'A heads-up before high-impact releases for EUR/USD and USD/JPY (jobs report, inflation, central banks). Off by default.',
+  },
 ];
 
 export function Switch({

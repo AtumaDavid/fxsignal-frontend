@@ -13,6 +13,7 @@ import { GettingStarted } from '../../components/GettingStarted';
 import { AlertsBanner } from '../../components/AlertsBanner';
 import { GuardrailBanner } from '../../components/Guardrails';
 import { SignalTicket, TicketSkeleton } from '../../components/SignalTicket';
+import { TicketSize } from '../../components/PositionSizer';
 import { OutlookSummary } from './Outlook';
 import { Empty } from '../../components/ui/Empty';
 import { useDashboard } from '../../lib/dashboard';
@@ -181,6 +182,7 @@ export default function Overview() {
                   key={prediction.id}
                   prediction={prediction}
                   last={lastPrice(data, prediction.pairCode)}
+                  size={<TicketSize prediction={prediction} />}
                   onOpen={() => {
                     openDrawerHistory();
                     setFocusTrade(false);

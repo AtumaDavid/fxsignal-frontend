@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsPanel, ReplayPanel } from '../../components/ResearchPanels';
+import { ResearchReviewPanel } from '../../components/ResearchReview';
 import { Navigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { OutcomeTag } from '../../components/Market';
@@ -26,6 +27,7 @@ import type {
   BacktestRunInfo,
 } from '../../lib/types';
 import { Link } from 'react-router-dom';
+import { useRealtime } from '../../lib/realtime';
 
 const REFRESH_MS = 60_000;
 
@@ -542,10 +544,12 @@ function BacktestPanel() {
   useEffect(() => {
     void load();
   }, [load]);
-  // Poll while a run is in progress.
+  // The server announces when a run starts or finishes.
+  useRealtime('backtest:changed', () => void load());
+  // Fallback while a run is in progress, if the live connection is down.
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => void load(), 5_000);
+    const id = setInterval(() => void load(), 30_000);
     return () => clearInterval(id);
   }, [running, load]);
 
@@ -1268,6 +1272,8 @@ export default function Admin() {
               </div>
             )}
           </section>
+
+          <ResearchReviewPanel />
 
           <div className="grid-2" style={{ alignItems: 'start' }}>
             <OpsPanel onChanged={() => void load()} />

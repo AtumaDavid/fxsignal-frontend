@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { journalApi, type TradeInput } from './api';
+import { useRealtime } from './realtime';
 import type { JournalData, UserTrade } from './types';
 
 interface JournalContextValue {
@@ -55,6 +56,9 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [load]);
+
+  // MT5 syncs, auto-closes and edits in another tab are pushed live.
+  useRealtime('journal:changed', () => void load());
 
   const reload = useCallback(() => load(), [load]);
 

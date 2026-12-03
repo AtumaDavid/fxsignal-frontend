@@ -330,11 +330,21 @@ export default function Methodology() {
         <section>
           <h2>Limits</h2>
           <p>
-            Two pairs only. Data comes from Twelve Data (prices) and Trading
-            Economics (calendar) on rate-limited plans, so a provider outage
-            means no signal for that window rather than an invented one.
-            FXSignal is research and education, not financial advice; it does
-            not place orders or know your account.
+            Two pairs only. Prices come from Twelve Data on a rate-limited
+            plan and the calendar from ForexFactory's public feed, so a
+            provider outage means no signal for that window rather than an
+            invented one. FXSignal is research and education, not financial
+            advice; it does not place orders or know your account.
+          </p>
+          <p>
+            <strong>Costs matter more than most traders expect.</strong> On a
+            typical 25-pip stop, a standard account's spread and slippage
+            (about 1.2 pips on EUR/USD, 1.5 on USD/JPY) take around 0.05R from
+            every trade. That is enough to turn a break-even approach into a
+            losing one. A raw-spread account (tight spread plus a fixed
+            commission), and staying out in the minutes around big news when
+            spreads widen, keep more of each trade. Set your commission under
+            Settings → Risk guardrails so the journal counts it.
           </p>
         </section>
       </article>

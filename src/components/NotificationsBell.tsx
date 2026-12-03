@@ -4,10 +4,12 @@ import { Icon } from './Icon';
 import { notificationsApi } from '../lib/api';
 import { useDashboard } from '../lib/dashboard';
 import { useJournal } from '../lib/journal';
+import { useRealtime } from '../lib/realtime';
 import { relative, useNow } from '../lib/format';
 import type { AppNotification } from '../lib/types';
 
-const POLL_MS = 30_000;
+/** Fallback only: new alerts arrive over the live connection. */
+const POLL_MS = 5 * 60_000;
 /** How long an in-app alert stays on screen. */
 const TOAST_MS = 9_000;
 
@@ -27,6 +29,8 @@ const TONE: Record<string, string> = {
   ENTRY_BLOCKED_NEWS: 'dot-flat',
   SETUP_VOID: 'dot-flat',
   TRADING_PAUSED: 'dot-down',
+  NEWS_SOON: 'dot-live',
+  RESEARCH_REVIEW: 'dot-live',
 };
 
 /** Top-bar bell: in-app copy of every alert, so nothing is missed. */
@@ -74,6 +78,8 @@ export function NotificationsBell() {
       // The bell is best-effort; the next poll retries.
     }
   }, [dismiss, reload]);
+
+  useRealtime('notifications:changed', () => void load());
 
   useEffect(() => {
     void load();
@@ -123,7 +129,11 @@ export function NotificationsBell() {
     navigate(
       held && n.predictionId
         ? `/app/journal?trade=${n.predictionId}`
-        : '/app/signals'
+        : n.kind === 'NEWS_SOON'
+          ? '/app/calendar'
+          : n.kind === 'RESEARCH_REVIEW'
+            ? '/admin#research'
+            : '/app/signals'
     );
   };
 
