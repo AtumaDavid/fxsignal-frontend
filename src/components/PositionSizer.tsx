@@ -239,17 +239,17 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
         </p>
       ) : (
         <>
-          <div className="kv">
-            <div>
-              <span>Position size</span>
+          <div className="sizer-hero">
+            <span>
+              <em>Position size</em>
               <strong>
                 {lots !== null && lots > 0
                   ? `${lots.toFixed(2)} lots`
                   : '< 0.01 lots'}
               </strong>
-            </div>
-            <div>
-              <span>Units</span>
+            </span>
+            <span className="sizer-hero-units">
+              <em>Units</em>
               <strong>
                 {lots !== null && lots > 0
                   ? new Intl.NumberFormat('en-US').format(
@@ -257,7 +257,9 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
                     )
                   : '—'}
               </strong>
-            </div>
+            </span>
+          </div>
+          <div className="tile-grid">
             <div>
               <span
                 data-tip={`${stopPips.toFixed(1)} pips to the stop + about ${costPips} pips of spread and slippage${commission ? ` + ${money(commission, prefs.currency)} commission per lot` : ''}.`}

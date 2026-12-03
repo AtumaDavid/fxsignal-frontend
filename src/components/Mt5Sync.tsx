@@ -83,7 +83,7 @@ export function Mt5Sync() {
   const link = status.link;
 
   return (
-    <div className="settings-form" style={{ maxWidth: 560 }}>
+    <div className="settings-form">
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="pref-list">

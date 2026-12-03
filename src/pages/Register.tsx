@@ -38,6 +38,7 @@ export default function Register() {
 
   return (
     <AuthLayout
+      variant="signup"
       title="Create your account"
       subtitle="Free plan, no card. Both pairs, every window, the weekly outlook."
       footer={

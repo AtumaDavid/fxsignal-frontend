@@ -175,8 +175,24 @@ export default function Settings() {
         </div>
       </div>
 
-      <div>
-        <section className="settings-section">
+      <nav className="section-nav" aria-label="Settings sections">
+        {[
+          ['profile', 'Profile'],
+          ['alerts', 'Alerts'],
+          ['mt5', 'MT5 sync'],
+          ['risk', 'Risk guardrails'],
+          ['display', 'Display'],
+          ['password', 'Password'],
+          ['session', 'Session'],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="settings-stack">
+        <section className="settings-section" id="profile">
           <div>
             <h2>Profile</h2>
             <p>How you appear in the app.</p>
@@ -223,7 +239,7 @@ export default function Settings() {
           <GuardrailSettings />
         </section>
 
-        <section className="settings-section">
+        <section className="settings-section" id="display">
           <div>
             <h2>Display</h2>
             <p>
@@ -252,7 +268,7 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="settings-section">
+        <section className="settings-section" id="password">
           <div>
             <h2>Password</h2>
             <p>At least 8 characters. You stay signed in on this device.</p>
@@ -260,7 +276,7 @@ export default function Settings() {
           <PasswordForm />
         </section>
 
-        <section className="settings-section">
+        <section className="settings-section" id="session">
           <div>
             <h2>Session</h2>
             <p>Sign out of FXSignal on this device.</p>

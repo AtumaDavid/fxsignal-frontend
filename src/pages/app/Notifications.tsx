@@ -98,7 +98,7 @@ export default function Notifications() {
   const { tradeFor } = useJournal();
 
   // Same journal connection as the bell: alerts about a signal you hold open
-  // land on that journal trade (drawer open), so a breakeven is one tap.
+  // land on that trade's plan page, so a breakeven is one tap.
   const openFrom = (n: AppNotification) => {
     void notificationsApi.markRead([n.id]).catch(() => undefined);
     const t = n.predictionId ? tradeFor(n.predictionId) : null;

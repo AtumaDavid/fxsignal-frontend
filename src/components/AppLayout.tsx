@@ -10,6 +10,7 @@ import { DashboardProvider, useDashboard } from '../lib/dashboard';
 import { JournalProvider, useJournal } from '../lib/journal';
 import {
   PAIRS,
+  duration,
   price,
   signedPercent,
   time,
@@ -190,36 +191,36 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </nav>
 
         <div className="sidebar-foot">
-          {!isPro && (
-            <div className="upsell">
-              <strong>Free plan · 7-day history</strong>
-              <p>
-                Pro keeps a full year of settled signals and the performance
-                breakdown.
-              </p>
+          <SessionCard />
+          <div className="account-card">
+            <div className="account-card-who">
+              <span className="avatar">{initials(user?.name ?? '')}</span>
+              <span className="account-chip-copy">
+                <strong>{user?.name}</strong>
+                <span>{user?.email}</span>
+              </span>
+            </div>
+            <div className="account-card-actions">
               <NavLink
                 to="/app/billing"
-                className="btn btn-secondary btn-sm btn-block"
+                className={`plan-pill${isPro ? '' : ' free'}`}
                 onClick={onClose}
+                data-tip={
+                  isPro
+                    ? 'Pro: a full year of history and the performance breakdown.'
+                    : 'Free plan: 7 days of history. Pro keeps a full year.'
+                }
               >
-                See Pro
+                {isPro ? 'Pro' : 'Free · See Pro'}
               </NavLink>
+              <button
+                type="button"
+                className="signout-pill"
+                onClick={() => void logout()}
+              >
+                <Icon name="logout" size={16} /> Sign out
+              </button>
             </div>
-          )}
-          <div className="account-chip">
-            <span className="avatar">{initials(user?.name ?? '')}</span>
-            <div className="account-chip-copy">
-              <strong>{user?.name}</strong>
-              <span>{user?.email}</span>
-            </div>
-            <button
-              className="icon-btn"
-              onClick={() => void logout()}
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <Icon name="logout" size={15} />
-            </button>
           </div>
         </div>
       </aside>
@@ -227,22 +228,52 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-function Clock() {
+/** The coral "where are we in the day" card at the foot of the sidebar. */
+function SessionCard() {
+  const { data } = useDashboard();
   const { timeZone } = usePrefs();
   const now = useNow(15_000);
+  const open = data?.marketStatus === 'OPEN';
+  const next = data ? new Date(data.stats.nextRefresh).getTime() - now : NaN;
+  const showLocal = tzLabel(timeZone) !== 'UTC';
+  return (
+    <div className="session-card" aria-live="off">
+      <span className="session-card-title">
+        {!data ? 'Market' : open ? (data.killzoneLabel ?? `${data.currentSession} session`) : 'Markets closed'}
+      </span>
+      <span className="session-card-time num">
+        {time(new Date(now), 'utc')} <small>UTC</small>
+      </span>
+      <span className="session-card-sub">
+        {showLocal ? `${time(new Date(now), timeZone)} your time` : 'Signal windows run on UTC'}
+        {Number.isFinite(next) && next > 0
+          ? ` · ${open ? 'next signal' : 'opens'} in ${duration(next)}`
+          : ''}
+      </span>
+    </div>
+  );
+}
+
+function Clock({ label }: { label: string }) {
+  const { timeZone } = usePrefs();
+  const now = useNow(15_000);
+  const local = tzLabel(timeZone) !== 'UTC';
   return (
     <div
-      className="clock clock-time"
-      data-tip="Forex sessions and signal windows are scheduled in UTC. Your local time is shown next to it."
+      className="tb-session"
+      aria-label="Session and time"
+      data-tip="The current trading session. Signal windows are scheduled in UTC; your own time is shown next to it."
     >
-      <span className="num">{time(new Date(now), 'utc')}</span>
-      <span className="faint">UTC</span>
-      {timeZone === 'local' && tzLabel('local') !== 'UTC' && (
-        <span className="clock-date faint">
-          · <span className="num">{time(new Date(now), 'local')}</span>{' '}
-          {tzLabel('local')}
-        </span>
-      )}
+      <span className="tb-session-name">{label}</span>
+      <span className="tb-session-time">
+        <b className="num">{time(new Date(now), 'utc')}</b> UTC
+        {local && (
+          <>
+            {' '}· <span className="num">{time(new Date(now), timeZone)}</span>{' '}
+            {tzLabel(timeZone)}
+          </>
+        )}
+      </span>
     </div>
   );
 }
@@ -287,7 +318,8 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         <Icon name="menu" size={22} />
       </button>
       <span className="topbar-title">
-        {TITLES[location.pathname] ?? 'FXSignal'}
+        {TITLES[location.pathname] ??
+          (location.pathname.startsWith('/app/plan/') ? 'Trade plan' : 'FXSignal')}
       </span>
       <div className="ticker" aria-label="Last prices">
         {PAIRS.map((pair, index) => {
@@ -310,21 +342,15 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           );
         })}
       </div>
-      <div
-        className="clock"
-        style={{ gap: 7 }}
-        data-tip="The current trading session. Killzones are the first hours of London and New York, when most of the day's move usually happens."
-      >
-        <span className={`dot ${open ? 'dot-live' : ''}`} />
-        <span>
-          {data
+      <Clock
+        label={
+          data
             ? open
-              ? (data.killzoneLabel ?? 'Market open')
+              ? (data.killzoneLabel ?? `${data.currentSession} session`)
               : 'Market closed'
-            : '—'}
-        </span>
-      </div>
-      <Clock />
+            : 'Market'
+        }
+      />
       {standalone && (
         <button
           className="icon-btn"

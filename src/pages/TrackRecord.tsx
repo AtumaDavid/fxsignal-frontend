@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { OutcomeTag } from '../components/Market';
 import { PipsChart } from '../components/PipsChart';
-import { Brand } from '../components/ui/Brand';
 import { BacktestReport } from '../components/BacktestReport';
 import { Empty } from '../components/ui/Empty';
 import { getPublicTrackRecord } from '../lib/api';
@@ -19,7 +18,7 @@ import {
 import { usePrefs } from '../lib/prefs';
 import type { PublicTrackRecord } from '../lib/types';
 import { Breakdown } from './app/Performance';
-import { Nav } from './Landing';
+import { SiteFooter, SiteHeader } from './Landing';
 
 const WINDOWS = [30, 90, 365] as const;
 
@@ -71,28 +70,22 @@ export default function TrackRecord() {
   const t = record?.totals;
 
   return (
-    <div className="lp">
-      <Nav />
-      <main
-        className="lp-container"
-        style={{ paddingTop: 56, paddingBottom: 96 }}
-      >
-        <div className="page-head">
-          <div>
-            <div className="eyebrow">
-              <span className="dot dot-live" /> Public · updated every 5 minutes
-            </div>
-            <h1 style={{ fontSize: 34, letterSpacing: '-0.035em' }}>
-              Track record
-            </h1>
+    <div className="sx">
+      <SiteHeader active="/track-record">
+        <div className="tr-hero">
+          <div className="tr-hero-copy">
+            <span className="tr-pill">
+              <i /> Public · updated every 5 minutes
+            </span>
+            <h1>Track record</h1>
             <p>
               Every signal FXSignal published, replayed against the price path
               after its window closed. Losing calls stay in. Only trades whose
               entry zone actually traded count toward the hit rate.
             </p>
           </div>
-          <div className="page-actions">
-            <div className="segmented" aria-label="Window">
+          <div className="tr-hero-actions">
+            <div className="segmented segmented-glass" role="group" aria-label="Period">
               {WINDOWS.map((w) => (
                 <button
                   key={w}
@@ -103,116 +96,97 @@ export default function TrackRecord() {
                 </button>
               ))}
             </div>
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => void share()}
-            >
-              <Icon name={copied ? 'check' : 'external'} size={13} />
+            <button className="btn sx-btn-white" onClick={() => void share()}>
+              <Icon name={copied ? 'check' : 'external'} size={16} />
               {copied ? 'Link copied' : 'Copy link'}
             </button>
           </div>
         </div>
+      </SiteHeader>
 
+      <main className="tr-body">
         {error ? (
-          <div className="panel">
+          <div className="card">
             <Empty icon="activity" title="Track record unavailable">
               {error}
             </Empty>
           </div>
         ) : (
-          <div className="stack">
-            <section className="kpis" aria-label="Summary">
-              <div className="kpi">
-                <span className="label">Hit rate</span>
-                <div className="kpi-value">
-                  {t?.hitRate != null ? (
-                    <>
-                      {t.hitRate.toFixed(1)}
-                      <small>%</small>
-                    </>
-                  ) : (
-                    '—'
-                  )}
-                </div>
-                <span className="kpi-note">
-                  {t ? `${t.hits} targets · ${t.misses} stops` : '—'}
-                </span>
+          <div className="tr-stack">
+            <section className="sx-score-tiles" aria-label="Summary">
+              <div className="sx-stat">
+                <span>Hit rate</span>
+                <strong>{t?.hitRate != null ? `${t.hitRate.toFixed(1)}%` : '—'}</strong>
+                <em>
+                  {t
+                    ? `${t.hits} target${t.hits === 1 ? '' : 's'} · ${t.misses} stop${t.misses === 1 ? '' : 's'}`
+                    : '—'}
+                </em>
               </div>
-              <div className="kpi">
-                <span className="label">Net pips</span>
-                <div
-                  className={`kpi-value ${t && t.netPips > 0 ? 'up' : t && t.netPips < 0 ? 'down' : ''}`}
-                >
-                  {t ? signedPips(t.netPips) : '—'}
-                </div>
-                <span className="kpi-note">Scored trades, both pairs</span>
+              <div className="sx-stat">
+                <span>Net pips</span>
+                <strong className="mono">{t ? signedPips(t.netPips) : '—'}</strong>
+                <em>Scored trades, both pairs</em>
               </div>
-              <div className="kpi">
-                <span className="label">Signals published</span>
-                <div className="kpi-value">{t?.signals ?? '—'}</div>
-                <span className="kpi-note">
+              <div className="sx-stat">
+                <span>Signals published</span>
+                <strong>{t?.signals ?? '—'}</strong>
+                <em>
                   {t
                     ? `${t.breakeven ?? 0} breakeven · ${t.closedEarly ?? 0} closed early · ${t.cancelled ?? 0} cancelled · ${t.neutral} neutral · ${t.notTriggered} not triggered`
                     : '—'}
-                </span>
+                </em>
               </div>
-              <div className="kpi">
-                <span className="label">Window</span>
-                <div className="kpi-value">
-                  {days}
-                  <small>days</small>
-                </div>
-                <span className="kpi-note">EUR/USD and USD/JPY</span>
+              <div className="sx-stat lilac">
+                <span>Window</span>
+                <strong>{days === 365 ? '1 year' : `${days} days`}</strong>
+                <em>EUR/USD and USD/JPY</em>
               </div>
             </section>
 
             {record?.rStats && record.rStats.trades > 0 && (
-              <section className="panel">
-                <div className="panel-head">
-                  <div>
-                    <h2>In risk units (R)</h2>
-                    <p>
-                      Each result divided by that trade's own stop, so a win of
-                      2R made twice what a loss cost, whatever the pair. Before
-                      spread and commission, which take roughly 0.05R a trade.
-                    </p>
-                  </div>
-                </div>
-                <div className="panel-body">
-                  <div className="kv">
-                    <div>
-                      <span>Average per trade</span>
-                      <strong className={(record.rStats.avgR ?? 0) > 0 ? 'up' : (record.rStats.avgR ?? 0) < 0 ? 'down' : ''}>
-                        {record.rStats.avgR === null ? '—' : `${record.rStats.avgR > 0 ? '+' : ''}${record.rStats.avgR.toFixed(2)}R`}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Total</span>
-                      <strong className={record.rStats.totalR > 0 ? 'up' : record.rStats.totalR < 0 ? 'down' : ''}>
-                        {`${record.rStats.totalR > 0 ? '+' : ''}${record.rStats.totalR.toFixed(1)}R`}
-                      </strong>
-                    </div>
-                    <div>
-                      <span>Worst drawdown</span>
-                      <strong className="down">−{record.rStats.maxDrawdownR.toFixed(1)}R</strong>
-                    </div>
-                    <div>
-                      <span>Scored trades</span>
-                      <strong>{record.rStats.trades}</strong>
-                    </div>
-                  </div>
-                  <p className="faint" style={{ fontSize: 15, marginTop: 10 }}>
-                    At 1% risk per trade, the worst drawdown would have cost
-                    about {record.rStats.maxDrawdownR.toFixed(1)}% of the account.
+              <section className="tr-r">
+                <div className="tr-r-head">
+                  <h2>In risk units (R)</h2>
+                  <p>
+                    Each result divided by that trade's own stop, so a win of 2R
+                    made twice what a loss cost, whatever the pair. Before spread
+                    and commission, which take roughly 0.05R a trade.
                   </p>
                 </div>
+                <div className="tr-r-tiles">
+                  <div>
+                    <span>Average per trade</span>
+                    <strong>
+                      {record.rStats.avgR === null
+                        ? '—'
+                        : `${record.rStats.avgR >= 0 ? '+' : '−'}${Math.abs(record.rStats.avgR).toFixed(2)}R`}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Total</span>
+                    <strong>{`${record.rStats.totalR >= 0 ? '+' : '−'}${Math.abs(record.rStats.totalR).toFixed(1)}R`}</strong>
+                  </div>
+                  <div>
+                    <span>Worst drawdown</span>
+                    <strong>−{record.rStats.maxDrawdownR.toFixed(1)}R</strong>
+                  </div>
+                  <div>
+                    <span>Scored trades</span>
+                    <strong>{record.rStats.trades}</strong>
+                  </div>
+                </div>
+                <p className="tr-r-note">
+                  At 1% risk per trade, the worst drawdown would have cost about{' '}
+                  {record.rStats.maxDrawdownR.toFixed(1)}% of the account.
+                </p>
               </section>
             )}
 
             {record?.carry && (
-              <section className="panel">
-                <div className="panel-head">
-                  <div>
+              <section className="card">
+                <div className="tr-card-head">
+                  <div className="card-head">
                     <h2>Carry bias, tracked live (research)</h2>
                     <p>
                       Each week, holding the higher-interest currency on five
@@ -220,26 +194,29 @@ export default function TrackRecord() {
                       see whether the backtest holds up.
                     </p>
                   </div>
+                  <span className="chip">Research</span>
                 </div>
-                <div className="panel-body" style={{ fontSize: 15 }}>
-                  {record.carry.positions > 0 ? (
-                    <>
-                      Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
-                      {record.carry.weeks} weeks · {record.carry.positions} pair-weeks ·{' '}
-                      <strong className="num">
-                        {record.carry.avgUnits === null ? '—' : `${record.carry.avgUnits > 0 ? '+' : ''}${record.carry.avgUnits.toFixed(2)}`}
-                      </strong>{' '}
-                      of a normal week's move per position, after costs · up{' '}
-                      {Math.round((record.carry.upShare ?? 0) * 100)}% of the time.
-                    </>
-                  ) : (
-                    'Tracking has started; the first week settles on a Monday.'
-                  )}
-                  <p className="faint" style={{ fontSize: 15, marginTop: 8 }}>
+                <div className="tr-carry">
+                  <div className="tr-carry-now">
+                    {record.carry.positions > 0 ? (
+                      <>
+                        Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
+                        {record.carry.weeks} weeks · {record.carry.positions} pair-weeks ·{' '}
+                        <span className="num">
+                          {record.carry.avgUnits === null ? '—' : `${record.carry.avgUnits > 0 ? '+' : ''}${record.carry.avgUnits.toFixed(2)}`}
+                        </span>{' '}
+                        of a normal week's move per position, after costs · up{' '}
+                        {Math.round((record.carry.upShare ?? 0) * 100)}% of the time.
+                      </>
+                    ) : (
+                      'Tracking has started; the first week settles on a Monday.'
+                    )}
+                  </div>
+                  <div className="tr-carry-note">
                     Backtest 2018–2026: positive in 6 of 9 years, but not yet
                     proven. It needs about a year of live weeks before it can be
                     judged.
-                  </p>
+                  </div>
                 </div>
               </section>
             )}
@@ -390,12 +367,7 @@ export default function TrackRecord() {
           </div>
         )}
       </main>
-      <footer className="lp-footer">
-        <div className="lp-container">
-          <Brand />
-          <span>© {new Date().getFullYear()} FXSignal</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

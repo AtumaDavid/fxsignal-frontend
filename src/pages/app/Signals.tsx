@@ -1,12 +1,18 @@
-import { useState, type KeyboardEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { openDrawerHistory, SignalDrawer } from '../../components/SignalDrawer';
+import { type KeyboardEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FeedBanner } from '../../components/Market';
 import { OpenTrades } from '../../components/OpenTrades';
 import { GuardrailBanner } from '../../components/Guardrails';
 import { NewsBanner } from '../../components/NewsBanner';
-import { SignalDetail } from '../../components/SignalDrawer';
-import { SignalChart } from '../../components/Charts';
+import {
+  PlanChartCard,
+  PlanDisclaimer,
+  PlanSizeCard,
+  PlanTechCard,
+  PlanTradeCard,
+  PlanWhyCard,
+  isTradeable,
+} from '../../components/PlanParts';
 import { SignalTicket, TicketSkeleton } from '../../components/SignalTicket';
 import { TicketSize } from '../../components/PositionSizer';
 import { Empty } from '../../components/ui/Empty';
@@ -29,9 +35,7 @@ function tabStatus(p: Prediction) {
 
 export default function Signals() {
   const { data, loading } = useDashboard();
-  // "Log trade" opens the plan straight at My trade.
-  const [logId, setLogId] = useState<string | null>(null);
-  const logging = data?.predictions.find((p) => p.id === logId) ?? null;
+  const navigate = useNavigate();
   const open = data?.marketStatus === 'OPEN';
   // One pair on screen at a time; the tab strip summarises all of them.
   const [params, setParams] = useSearchParams();
@@ -143,51 +147,44 @@ export default function Signals() {
             </div>
 
             <div
-              className="signal-view"
+              className="plan-stack"
               id="pair-panel"
               role="tabpanel"
               aria-labelledby={`pair-tab-${selected.id}`}
             >
-              <div className="signal-side">
-                <SignalTicket
-                  prediction={selected}
-                  last={lastPrice(data, selected.pairCode)}
-                  size={<TicketSize prediction={selected} />}
-                  onLogTrade={() => {
-                    openDrawerHistory();
-                    setLogId(selected.id);
-                  }}
-                />
-              </div>
-              <div className="signal-main stack">
-                <section className="panel">
-                  <div className="panel-head">
-                    <div>
-                      <h2>{selected.pairCode} · chart</h2>
-                      <p>
-                        The published levels over live candles. The arrow marks
-                        when this call was made.
-                      </p>
-                    </div>
-                  </div>
-                  <SignalChart
+              <div className="plan-cols">
+                <div className="plan-col-main">
+                  <SignalTicket
                     key={selected.id}
                     prediction={selected}
-                    height={400}
+                    last={lastPrice(data, selected.pairCode)}
+                    size={<TicketSize prediction={selected} />}
+                    onLogTrade={() => navigate(`/app/plan/${selected.id}?log=1`)}
+                    onOpen={() => navigate(`/app/plan/${selected.id}`)}
                   />
-                </section>
-                <section className="panel">
-                  <div className="panel-head">
-                    <h2>Plan &amp; reasoning</h2>
+                </div>
+                <div className="plan-col-side">
+                  {isTradeable(selected) ? (
+                    <>
+                      <PlanSizeCard key={`s${selected.id}`} prediction={selected} />
+                      <PlanTradeCard key={`t${selected.id}`} prediction={selected} />
+                    </>
+                  ) : (
+                    <PlanWhyCard prediction={selected} />
+                  )}
+                </div>
+              </div>
+              <PlanChartCard prediction={selected} height={600} />
+              <div className="plan-cols">
+                {isTradeable(selected) && (
+                  <div className="plan-col-half">
+                    <PlanWhyCard prediction={selected} />
                   </div>
-                  <div className="panel-body stack" style={{ gap: 22 }}>
-                    <SignalDetail
-                      key={selected.id}
-                      prediction={selected}
-                      summary={false}
-                    />
-                  </div>
-                </section>
+                )}
+                <div className="plan-col-half">
+                  <PlanTechCard key={`d${selected.id}`} prediction={selected} />
+                  <PlanDisclaimer />
+                </div>
               </div>
             </div>
           </>
@@ -200,14 +197,6 @@ export default function Signals() {
           </div>
         )}
       </div>
-      {logging && (
-        <SignalDrawer
-          prediction={logging}
-          last={lastPrice(data, logging.pairCode)}
-          onClose={() => setLogId(null)}
-          focus="trade"
-        />
-      )}
     </>
   );
 }

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EventRow } from '../../components/Market';
+import { Link } from 'react-router-dom';
+import { Icon } from '../../components/Icon';
 import { NewsNote } from '../../components/NewsNote';
 import { Empty } from '../../components/ui/Empty';
 import { getEvents } from '../../lib/api';
-import { longDate, tzLabel } from '../../lib/format';
+import { longDate, relative, time, tzLabel, useNow } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
 import type { MarketEvent } from '../../lib/types';
 
@@ -12,6 +13,7 @@ const CURRENCIES = ['USD', 'EUR', 'JPY'] as const;
 
 export default function Calendar() {
   const { timeZone } = usePrefs();
+  const now = useNow(60_000);
   const [events, setEvents] = useState<MarketEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [impact, setImpact] = useState<ImpactFilter>('MEDIUM');
@@ -47,86 +49,139 @@ export default function Calendar() {
     return [...byDay.entries()];
   }, [events, impact, currency, timeZone]);
 
-  return (
-    <>
-      <div className="page-head">
-        <div>
-          <h1>Calendar</h1>
-          <p>
-            Scheduled releases for the three currencies behind EUR/USD and
-            USD/JPY. High-impact releases pause new signal entries from 30
-            minutes before to 30 minutes after, and lower the confidence of
-            signals whose window they fall in.
-          </p>
-        </div>
+  const seg = <K extends string>(
+    label: string,
+    value: K,
+    set: (k: K) => void,
+    opts: readonly (readonly [K, string])[]
+  ) => (
+    <span className="cal-filter">
+      <span>{label}</span>
+      <div className="segmented segmented-white" role="group" aria-label={label}>
+        {opts.map(([key, text]) => (
+          <button key={key} type="button" aria-pressed={value === key} onClick={() => set(key)}>
+            {text}
+          </button>
+        ))}
       </div>
+    </span>
+  );
 
-      <section className="panel">
-        <div className="toolbar">
-          <div className="segmented" aria-label="Impact">
-            {(
-              [
-                ['ALL', 'All'],
-                ['MEDIUM', 'Medium +'],
-                ['HIGH', 'High only'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={impact === key}
-                onClick={() => setImpact(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="segmented" aria-label="Currency">
-            {(['ALL', ...CURRENCIES] as const).map((key) => (
-              <button
-                key={key}
-                aria-pressed={currency === key}
-                onClick={() => setCurrency(key)}
-              >
-                {key === 'ALL' ? 'All' : key}
-              </button>
-            ))}
-          </div>
-          <span className="spacer" />
-          <span className="toolbar-note">Times in {tzLabel(timeZone)}</span>
+  return (
+    <div className="cal">
+      <header className="wa-head">
+        <h1>Calendar</h1>
+        <p>
+          Scheduled releases for the three currencies behind EUR/USD and
+          USD/JPY. High-impact releases pause new signal entries from 30 minutes
+          before to 30 minutes after, and lower the confidence of signals whose
+          window they fall in.
+        </p>
+      </header>
+
+      <section className="cal-filters" aria-label="Filters">
+        {seg('Impact', impact, setImpact, [
+          ['ALL', 'All'],
+          ['MEDIUM', 'Medium +'],
+          ['HIGH', 'High only'],
+        ] as const)}
+        {seg('Currency', currency, setCurrency, [
+          ['ALL', 'All'],
+          ...CURRENCIES.map((c) => [c, c] as const),
+        ] as const)}
+        <span className="cal-tz">Times in {tzLabel(timeZone)}</span>
+      </section>
+
+      <div className="cal-cols">
+        <div className="cal-list">
+          {events === null && !error ? (
+            [0, 1, 2, 3].map((i) => (
+              <div key={i} className="skeleton" style={{ height: 120, borderRadius: 26 }} />
+            ))
+          ) : error ? (
+            <div className="card">
+              <Empty icon="calendar" title="Calendar unavailable">
+                {error}
+              </Empty>
+            </div>
+          ) : groups.length === 0 ? (
+            <div className="card cal-none">
+              <strong>
+                {events && events.length > 0
+                  ? 'Nothing matches these filters'
+                  : 'No upcoming events'}
+              </strong>
+              <span>
+                {events && events.length > 0
+                  ? 'Try “All” impact or another currency.'
+                  : 'The calendar fills from the economic data provider once it is connected and returning events.'}
+              </span>
+            </div>
+          ) : (
+            groups.map(([day, items]) => (
+              <section className="cal-day" key={day}>
+                <h2>{day}</h2>
+                {items.map((event) => {
+                  const detail = [
+                    event.forecast ? `Fcst ${event.forecast}` : null,
+                    event.previousValue ? `Prev ${event.previousValue}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  const imp = event.impact.toLowerCase();
+                  return (
+                    <article key={event.id} className="cal-ev">
+                      <div className="cal-ev-time">
+                        <strong className="num">{time(event.eventDate, timeZone)}</strong>
+                        <span>{relative(event.eventDate, now)}</span>
+                      </div>
+                      <div className="cal-ev-body">
+                        <div className="cal-ev-top">
+                          <div className="cal-ev-title">
+                            <span>
+                              <span className="chip chip-plum">{event.currency}</span>
+                              <strong>{event.title}</strong>
+                            </span>
+                            <span className="num">{detail || 'No consensus published'}</span>
+                          </div>
+                          <span className={`chip chip-impact-${imp}`}>{imp} impact</span>
+                        </div>
+                        <NewsNote event={event} />
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+            ))
+          )}
         </div>
-
-        {events === null && !error ? (
-          <div className="panel-body stack">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="skeleton" style={{ height: 36 }} />
-            ))}
-          </div>
-        ) : error ? (
-          <Empty icon="calendar" title="Calendar unavailable">
-            {error}
-          </Empty>
-        ) : groups.length === 0 ? (
-          <Empty icon="calendar" title="No upcoming events">
-            {events && events.length > 0
-              ? 'Nothing matches these filters. Try including lower-impact releases.'
-              : 'The calendar fills from the economic data provider once it is connected and returning events.'}
-          </Empty>
-        ) : (
-          groups.map(([day, items]) => (
-            <div className="day-group" key={day}>
-              <div className="day-label">{day}</div>
-              <div className="rows">
-                {items.map((event) => (
-                  <div key={event.id} className="event-item">
-                    <EventRow event={event} />
-                    <NewsNote event={event} />
-                  </div>
-                ))}
+        <aside className="cal-side">
+          <section className="card cal-how">
+            <h3>How a high-impact release pauses entries</h3>
+            <div
+              className="cal-pause"
+              role="img"
+              aria-label="No new entries from 30 minutes before to 30 minutes after a high-impact release"
+            >
+              <div>
+                <strong className="num">−30m</strong>
+                <span>no new entries</span>
+              </div>
+              <div className="cal-pause-news">News</div>
+              <div>
+                <strong className="num">+30m</strong>
+                <span>no new entries</span>
               </div>
             </div>
-          ))
-        )}
-      </section>
-    </>
+            <p>
+              Signals whose window contains a release are published with lower
+              confidence (−10 per high, −3 per medium, capped at −20). Want a
+              heads-up? Turn on “Big news in 30 minutes” in{' '}
+              <Link to="/app/settings#alerts">Settings</Link>.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </div>
   );
 }

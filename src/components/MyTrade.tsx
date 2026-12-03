@@ -363,7 +363,7 @@ export function MyTrade({
       <div className="trade-empty">
         <p>Took this one? Log it to compare your results with the engine's.</p>
         <button
-          className="btn btn-secondary btn-sm"
+          className="btn btn-primary"
           onClick={() => setEditing(true)}
           disabled={!data}
         >

@@ -30,6 +30,7 @@ import type {
   ReplayFrame,
   CarryReport,
   ResearchMilestone,
+  Prediction,
 } from './types';
 import type { RiskPrefs } from './guardrails';
 
@@ -191,6 +192,11 @@ export function getHistory(query: HistoryQuery = {}, signal?: AbortSignal) {
   if (query.standAsides) params.set('standAsides', '1');
   const qs = params.toString();
   return request<HistoryPage>(`/history${qs ? `?${qs}` : ''}`, { signal });
+}
+
+/** One signal by id, with live progress while it is open. */
+export function getPrediction(id: string, signal?: AbortSignal) {
+  return request<Prediction>(`/predictions/${encodeURIComponent(id)}`, { signal });
 }
 
 export function getPerformance(days = 365, signal?: AbortSignal) {

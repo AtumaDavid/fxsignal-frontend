@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { OutcomeTag } from '../../components/Market';
-import { SignalDrawer } from '../../components/SignalDrawer';
 import { Empty } from '../../components/ui/Empty';
 import { Select, type SelectOption } from '../../components/ui/Select';
 import { getRecap } from '../../lib/api';
@@ -92,7 +91,7 @@ export default function Recap() {
   const [week, setWeek] = useState('');
   const [data, setData] = useState<WeeklyRecap | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,7 +118,6 @@ export default function Recap() {
     1,
     ...(data?.days ?? []).map((d) => Math.abs(d.netPips))
   );
-  const selected = data?.trades.find((t) => t.id === openId) ?? null;
 
   return (
     <>
@@ -159,7 +157,7 @@ export default function Recap() {
       ) : (
         <div className="stack">
           <section className="kpis">
-            <div className="kpi">
+            <div className="kpi kpi-plum">
               <span
                 className="label"
                 data-tip="Sum of every closed trade's result in R (1R = the distance to the stop)."
@@ -210,7 +208,7 @@ export default function Recap() {
                 triggered · {e.cancelled} cancelled
               </span>
             </div>
-            <div className="kpi">
+            <Link className="kpi kpi-lilac kpi-link" to="/app/journal">
               <span
                 className="label"
                 data-tip="Your journal trades on this week's signals."
@@ -220,14 +218,12 @@ export default function Recap() {
               <div className={`kpi-value ${tone(data.you.netPips)}`}>
                 {data.you.closed > 0 ? `${signedPips(data.you.netPips)}p` : '—'}
               </div>
-              <span className="kpi-note">
-                {data.you.logged > 0 ? (
-                  `${data.you.wins} wins · ${data.you.losses} losses · ${data.you.logged - data.you.closed} open`
-                ) : (
-                  <Link to="/app/journal">No trades logged</Link>
-                )}
+              <span className="kpi-note strong">
+                {data.you.logged > 0
+                  ? `${data.you.wins} wins · ${data.you.losses} losses · ${data.you.logged - data.you.closed} open`
+                  : 'No trades logged · open your journal'}
               </span>
-            </div>
+            </Link>
           </section>
 
           <section className="panel">
@@ -240,56 +236,45 @@ export default function Recap() {
                 <div className="recap-extremes">
                   {e.best && (
                     <button
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => setOpenId(e.best!.id)}
+                      type="button"
+                      className="chip chip-plum chip-btn"
+                      onClick={() => navigate(`/app/plan/${e.best!.id}`)}
                     >
                       Best: {e.best.pairCode}{' '}
-                      <span className="up num">{signedPips(e.best.pips)}p</span>
+                      <span className="num">{signedPips(e.best.pips)}p</span>
                     </button>
                   )}
                   {e.worst && (
                     <button
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => setOpenId(e.worst!.id)}
+                      type="button"
+                      className="chip chip-down chip-btn"
+                      onClick={() => navigate(`/app/plan/${e.worst!.id}`)}
                     >
                       Worst: {e.worst.pairCode}{' '}
-                      <span className="down num">
-                        {signedPips(e.worst.pips)}p
-                      </span>
+                      <span className="num">{signedPips(e.worst.pips)}p</span>
                     </button>
                   )}
                 </div>
               )}
             </div>
-            <div className="recap-days">
+            <div className="rc-days" role="img" aria-label={data.days.map((d) => `${d.date}: ${d.trades ? `${signedPips(d.netPips)} pips from ${d.trades} trade${d.trades === 1 ? '' : 's'}` : 'no trades'}`).join(', ')}>
               {data.days.map((d) => {
-                const h = (Math.abs(d.netPips) / maxDay) * 50;
+                const h = d.trades ? Math.max(14, (Math.abs(d.netPips) / maxDay) * 180) : 6;
                 return (
-                  <div className="recap-day" key={d.date}>
-                    <div className="recap-day-bar" aria-hidden="true">
-                      <span className="recap-day-mid" />
-                      {d.trades > 0 && (
-                        <span
-                          className={`recap-day-fill ${d.netPips >= 0 ? 'up' : 'down'}`}
-                          style={
-                            d.netPips >= 0
-                              ? { bottom: '50%', height: `${h}%` }
-                              : { top: '50%', height: `${h}%` }
-                          }
-                        />
-                      )}
-                    </div>
-                    <strong
-                      className={`num ${d.trades ? tone(d.netPips) : 'faint'}`}
-                    >
+                  <div className="rc-day" key={d.date}>
+                    <strong className={`num ${d.trades ? tone(d.netPips) : 'faint'}`}>
                       {d.trades ? `${signedPips(d.netPips)}p` : '—'}
                     </strong>
-                    <span>
+                    <span
+                      className={`rc-bar${d.trades ? (d.netPips >= 0 ? ' up' : ' down') : ''}`}
+                      style={{ height: h }}
+                    />
+                    <span className="rc-label">
                       {new Intl.DateTimeFormat('en-GB', {
                         weekday: 'short',
                         timeZone: 'UTC',
                       }).format(new Date(`${d.date}T12:00:00Z`))}
-                      {d.trades > 0 ? ` · ${d.trades}` : ''}
+                      {d.trades > 0 ? ` · ${d.trades} trade${d.trades === 1 ? '' : 's'}` : ''}
                     </span>
                   </div>
                 );
@@ -323,6 +308,7 @@ export default function Recap() {
                       <th>Result</th>
                       <th className="r">Pips</th>
                       <th className="r">R</th>
+                      <th className="r">Details</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -331,7 +317,7 @@ export default function Recap() {
                       return (
                         <tr
                           key={p.id}
-                          onClick={() => setOpenId(p.id)}
+                          onClick={() => navigate(`/app/plan/${p.id}`)}
                           style={{ cursor: 'pointer' }}
                         >
                           <td>
@@ -345,7 +331,7 @@ export default function Recap() {
                           <td className="strong mono">{p.pairCode}</td>
                           <td>
                             <span
-                              className={`tag tag-${directionTone(p.direction)}`}
+                              className={`chip chip-${directionTone(p.direction)}`}
                             >
                               {callLabel(p)}
                             </span>
@@ -365,6 +351,15 @@ export default function Recap() {
                               : signedPips(p.outcome.movementPips)}
                           </td>
                           <td className={`r num ${tone(r)}`}>{signedR(r)}</td>
+                          <td className="r">
+                            <Link
+                              className="open-pill"
+                              to={`/app/plan/${p.id}`}
+                              onClick={(ev) => ev.stopPropagation()}
+                            >
+                              Open
+                            </Link>
+                          </td>
                         </tr>
                       );
                     })}
@@ -387,16 +382,13 @@ export default function Recap() {
                 levels and scenarios for both pairs.
               </span>
             </div>
-            <Link to="/app/outlook" className="btn btn-secondary btn-sm">
-              Week ahead <Icon name="arrowRight" size={13} />
+            <Link to="/app/outlook" className="btn btn-plum">
+              Week ahead
             </Link>
           </div>
         </div>
       )}
 
-      {selected && (
-        <SignalDrawer prediction={selected} onClose={() => setOpenId(null)} />
-      )}
     </>
   );
 }

@@ -64,9 +64,12 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
           (a, b) => a - b
         )[0] * 3_600_000;
 
+  const label = showLocal ? tzLabel('local') : null;
+  const nextKzStart = nextKz ? new Date(now + nextKz.inHours * 3_600_000) : null;
+
   return (
-    <section className="panel">
-      <div className="panel-head">
+    <section className="card smap">
+      <div className="card-row-head">
         <div>
           <h2>Session map</h2>
           <p>
@@ -79,108 +82,131 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
             {utcHourAs(17, showLocal ? 'local' : 'utc')}
           </p>
         </div>
-        <span className="tag">
-          {marketOpen ? (session?.name ?? 'Open') : 'Closed'}
-        </span>
+        <div className="smap-legend" aria-hidden="true">
+          <span><i className="sw-session" /> Session</span>
+          <span><i className="sw-kz" /> Killzone</span>
+        </div>
       </div>
-      <div className="panel-body">
-        <div className="sessions-wrap">
-          <span className="sessions-rowlabel" style={{ top: 0 }}>
-            Session
-          </span>
-          <span className="sessions-rowlabel" style={{ top: 18 }}>
-            Killzone
-          </span>
+      <div className="smap-scroll">
+        <div className="smap-grid">
+          <span />
           <div
-            className="sessions-bar"
+            className={`smap-track${marketOpen ? '' : ' closed'}`}
             role="img"
-            aria-label="Trading sessions and killzones across the UTC day"
+            aria-label={`Trading sessions and killzones across the UTC day${session ? `; now ${session.name}` : ''}`}
           >
-            <div className="sessions-row r1">
-              {SESSIONS.map((s) => (
-                <span
-                  key={s.name}
-                  data-tip={bandTitle(s)}
-                  className={`session-band${live(s) ? ' is-live' : ''}`}
-                  style={{
-                    left: pct(s.start),
-                    width: `calc(${pct(s.end - s.start)} - 2px)`,
-                  }}
-                >
-                  {s.name}
-                </span>
-              ))}
-            </div>
-            <div className="sessions-row r2">
-              {KILLZONES.map((k) => (
-                <span
-                  key={k.name}
-                  data-tip={bandTitle(k)}
-                  className={`session-band kz${live(k) ? ' is-live' : ''}`}
-                  style={{
-                    left: pct(k.start),
-                    width: `calc(${pct(k.end - k.start)} - 2px)`,
-                  }}
-                >
-                  {k.name}
-                </span>
-              ))}
-            </div>
-            {!marketOpen && (
-              <span className="sessions-closed" style={{ left: 0, right: 0 }} />
-            )}
-            <span className="sessions-now" style={{ left: pct(hour) }} />
-          </div>
-          <div className="sessions-scale" aria-hidden="true">
-            {SCALE.map((h) => (
-              <span key={h} style={{ left: `${(h / 24) * 100}%` }}>
-                {utcHourAs(h, 'utc')}
-              </span>
+            {SESSIONS.map((s) => (
+              <div
+                key={s.name}
+                data-tip={bandTitle(s)}
+                className={`smap-band b-${s.name.split(' ')[0].toLowerCase()}${live(s) ? ' is-live' : ''}`}
+                style={{ left: pct(s.start), width: pct(s.end - s.start) }}
+              >
+                {s.name}
+              </div>
             ))}
-            <em>UTC</em>
+            {KILLZONES.map((k) => (
+              <div
+                key={k.name}
+                data-tip={bandTitle(k)}
+                className={`smap-kz${live(k) ? ' is-live' : ''}`}
+                style={{ left: pct(k.start), width: pct(k.end - k.start) }}
+              >
+                {k.name}
+              </div>
+            ))}
+            <div className="smap-now" style={{ left: pct(hour) }}>
+              <span className="smap-now-line" />
+              <span
+                className={`smap-now-pill${hour > 21 ? ' flip' : hour < 2 ? ' start' : ''}`}
+              >
+                {marketOpen ? `Now · ${session?.name ?? 'quiet'}` : 'Market closed'}
+              </span>
+            </div>
           </div>
-          {showLocal && (
-            <div className="sessions-scale local" aria-hidden="true">
-              {SCALE.map((h) => (
-                <span key={h} style={{ left: `${(h / 24) * 100}%` }}>
-                  {utcHourAs(h, 'local')}
+        </div>
+        <div className="smap-scales">
+          <div className="smap-grid">
+            <span className="smap-axis">UTC</span>
+            <div className="smap-scale">
+              {SCALE.slice(0, -1).map((h) => (
+                <span key={h} style={{ left: pct(h) }}>
+                  {utcHourAs(h, 'utc')}
                 </span>
               ))}
-              <em>{tzLabel('local')}</em>
             </div>
-          )}
-        </div>
-        <div className="sessions-legend">
-          {marketOpen ? (
-            <>
-              <span>
-                Now <b>{session?.name ?? '—'}</b>
-                {killzone && (
-                  <>
-                    {' '}
-                    · <b>{killzone.name}</b> ends in{' '}
-                    {duration((killzone.end - hour) * 3_600_000)}
-                  </>
-                )}
-              </span>
-              {!killzone && nextKz && (
-                <span>
-                  Next killzone <b>{nextKz.name}</b> in{' '}
-                  {duration(nextKz.inHours * 3_600_000)}
-                </span>
-              )}
-              <span>
-                Next signal window in <b>{duration(nextWindowMs)}</b>
-              </span>
-            </>
-          ) : (
-            <span>
-              Spot FX is closed from Friday 22:00 to Sunday 22:00 UTC. No
-              intraday signals are published.
-            </span>
+          </div>
+          {label && (
+            <div className="smap-grid">
+              <span className="smap-axis">{label}</span>
+              <div className="smap-scale">
+                {SCALE.slice(0, -1).map((h) => (
+                  <span key={h} style={{ left: pct(h) }}>
+                    {utcHourAs(h, 'local')}
+                  </span>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
+      <div className="smap-list" aria-label="Today's sessions in your time">
+        {SESSIONS.map((s) => {
+          const tz = showLocal ? 'local' : 'utc';
+          return (
+            <div key={s.name} className={`smap-li${live(s) ? ' is-live' : ''}`}>
+              <i className={`sw b-${s.name.split(' ')[0].toLowerCase()}`} />
+              <strong>
+                {s.name}
+                {live(s) ? ' · now' : ''}
+              </strong>
+              <span className="num">
+                {utcHourAs(s.start, tz)}–{utcHourAs(s.end % 24, tz)}
+              </span>
+            </div>
+          );
+        })}
+        <p>
+          Killzones:{' '}
+          {KILLZONES.map(
+            (k) =>
+              `${k.name.replace(' KZ', '')} ${utcHourAs(k.start, showLocal ? 'local' : 'utc')}–${utcHourAs(k.end, showLocal ? 'local' : 'utc')}`
+          ).join(' · ')}
+        </p>
+      </div>
+      {marketOpen ? (
+        <div className="tile-row">
+          <div className="stat-tile">
+            <span>{killzone ? `${killzone.name} ends in` : 'Next killzone in'}</span>
+            <strong className="num">
+              {killzone
+                ? duration((killzone.end - hour) * 3_600_000)
+                : nextKz
+                  ? duration(nextKz.inHours * 3_600_000)
+                  : '—'}
+            </strong>
+            <em>
+              {killzone
+                ? `${session?.name ?? ''} session · highest-volume hours`
+                : nextKz && nextKzStart
+                  ? `${nextKz.name} · ${time(nextKzStart, timeZone)} ${tzLabel(timeZone)}`
+                  : ''}
+            </em>
+          </div>
+          <div className="stat-tile">
+            <span>Next signal window in</span>
+            <strong className="num">{duration(nextWindowMs)}</strong>
+            <em>
+              Opens {time(new Date(now + nextWindowMs), timeZone)} {tzLabel(timeZone)}
+            </em>
+          </div>
+        </div>
+      ) : (
+        <p className="smap-note">
+          Spot FX is closed from Friday 22:00 to Sunday 22:00 UTC. No intraday
+          signals are published.
+        </p>
+      )}
     </section>
   );
 }
@@ -215,30 +241,24 @@ export function EventRow({
   ]
     .filter(Boolean)
     .join(' · ');
+  const imp = event.impact.toLowerCase();
   return (
-    <div className="row">
-      <span className="ccy">{event.currency}</span>
-      <div style={{ minWidth: 0 }}>
-        <div className="row-title">{event.title}</div>
-        <div className="row-sub">{detail || 'No consensus published'}</div>
-      </div>
-      <div className="row-end">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            justifyContent: 'flex-end',
-          }}
-        >
-          <ImpactBars impact={event.impact} />
-          <span className="num" style={{ color: 'var(--text)' }}>
+    <div className="ev-row">
+      <span className="chip chip-plum">{event.currency}</span>
+      <span className="ev-copy">
+        <strong>{event.title}</strong>
+        <span>{detail || 'No consensus published'}</span>
+      </span>
+      <span className="ev-end">
+        <span className={`chip chip-impact-${imp}`}>{imp} impact</span>
+        <span className="ev-when">
+          <b className="num">
             {showDay ? `${dayDate(event.eventDate, timeZone)} ` : ''}
             {time(event.eventDate, timeZone)}
-          </span>
-        </div>
-        <div className="faint">{relative(event.eventDate, now)}</div>
-      </div>
+          </b>{' '}
+          · {relative(event.eventDate, now)}
+        </span>
+      </span>
     </div>
   );
 }
@@ -258,19 +278,19 @@ const OUTCOME_TIP: Record<OutcomeStatus, string> = {
 };
 
 const OUTCOME = {
-  HIT: { label: 'Target', cls: 'tag-up' },
-  MISSED: { label: 'Stopped', cls: 'tag-down' },
-  CLOSED_EARLY: { label: 'Closed early', cls: 'tag-flat' },
-  BREAKEVEN: { label: 'Breakeven', cls: 'tag-flat' },
-  CANCELLED: { label: 'Cancelled', cls: '' },
-  EXPIRED: { label: 'Expired', cls: '' },
-  PENDING: { label: 'Open', cls: 'tag-solid' },
+  HIT: { label: 'Target', cls: 'chip-up' },
+  MISSED: { label: 'Stopped', cls: 'chip-down' },
+  CLOSED_EARLY: { label: 'Closed early', cls: 'chip-flat' },
+  BREAKEVEN: { label: 'Breakeven', cls: 'chip-flat' },
+  CANCELLED: { label: 'Cancelled', cls: 'chip-flat' },
+  EXPIRED: { label: 'Expired', cls: 'chip-flat' },
+  PENDING: { label: 'Open', cls: 'chip-plum' },
 } as const;
 
 export function OutcomeTag({ status }: { status: OutcomeStatus }) {
   const meta = OUTCOME[status];
   return (
-    <span className={`tag ${meta.cls}`} data-tip={OUTCOME_TIP[status]}>
+    <span className={`chip ${meta.cls}`} data-tip={OUTCOME_TIP[status]}>
       {meta.label}
     </span>
   );

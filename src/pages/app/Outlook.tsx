@@ -123,24 +123,27 @@ function Levels({
   if (rows.length === 0)
     return <p className="faint">No confirmed swing levels yet.</p>;
   return (
-    <div className="levels">
-      {rows.map((row) => (
-        <div key={`${row.kind}-${row.value}`} className={`level ${row.kind}`}>
-          <span>
-            {row.kind === 'res'
-              ? 'Resistance'
-              : row.kind === 'sup'
-                ? 'Support'
-                : 'Last price'}
-          </span>
-          <strong>{price(pair, row.value)}</strong>
-          <em>
-            {row.kind === 'now' || last === null
-              ? ''
-              : `${pipsBetween(pair, row.value, last) > 0 ? '+' : '−'}${Math.abs(pipsBetween(pair, row.value, last)).toFixed(0)}p`}
-          </em>
-        </div>
-      ))}
+    <div className="lv-list">
+      {rows.map((row) =>
+        row.kind === 'now' ? (
+          <div key="now" className="lv-now">
+            <span>Last price</span>
+            <strong className="num">{price(pair, row.value)}</strong>
+          </div>
+        ) : (
+          <div key={`${row.kind}-${row.value}`} className="lv-row">
+            <span className={`chip ${row.kind === 'res' ? 'chip-down' : 'chip-up'}`}>
+              {row.kind === 'res' ? 'Resistance' : 'Support'}
+            </span>
+            <strong className="num">{price(pair, row.value)}</strong>
+            <em className="num">
+              {last === null
+                ? ''
+                : `${pipsBetween(pair, row.value, last) >= 0 ? '+' : '−'}${Math.abs(pipsBetween(pair, row.value, last)).toFixed(0)}p`}
+            </em>
+          </div>
+        )
+      )}
     </div>
   );
 }
@@ -183,39 +186,38 @@ export default function Outlook() {
   const tone = active ? directionTone(active.bias) : 'flat';
 
   return (
-    <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">
-            {active
-              ? `${active.weekKey} · ${weekRange(active)}`
-              : 'Weekly preparation'}
-          </div>
-          <h1>Week ahead</h1>
-          <p>
-            Top-down preparation for the trading week: monthly to hourly
-            structure, the levels worth marking, three scenarios and the
-            scheduled catalysts.
-          </p>
+    <div className="wa">
+      <header className="wa-head">
+        <span className="wa-eyebrow">
+          {active ? `${active.weekKey} · ${weekRange(active)}` : 'Weekly preparation'}
+        </span>
+        <h1>Week ahead</h1>
+        <p>
+          Top-down preparation for the trading week: monthly to hourly
+          structure, the levels worth marking, three scenarios and the
+          scheduled catalysts.
+        </p>
+      </header>
+
+      {outlooks.length > 1 && (
+        <div className="wa-tabs" role="tablist" aria-label="Pair">
+          {outlooks.map((o) => (
+            <button
+              key={o.pairCode}
+              type="button"
+              role="tab"
+              aria-selected={active?.pairCode === o.pairCode}
+              className={active?.pairCode === o.pairCode ? 'active' : ''}
+              onClick={() => setPair(o.pairCode)}
+            >
+              {o.pairCode}
+            </button>
+          ))}
         </div>
-        {outlooks.length > 1 && (
-          <div className="segmented" role="tablist" aria-label="Pair">
-            {outlooks.map((o) => (
-              <button
-                key={o.pairCode}
-                role="tab"
-                aria-selected={active?.pairCode === o.pairCode}
-                onClick={() => setPair(o.pairCode)}
-              >
-                {o.pairCode}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
 
       {!active ? (
-        <div className="panel">
+        <div className="card">
           {loading || !data ? (
             <Empty icon="layers" title="Loading the outlook…" />
           ) : (
@@ -223,13 +225,8 @@ export default function Outlook() {
               icon="layers"
               title="No outlook for this week yet"
               action={
-                <button
-                  className="btn btn-secondary"
-                  onClick={load}
-                  disabled={loading}
-                >
-                  {loading ? <Spinner /> : <Icon name="refresh" size={13} />}{' '}
-                  Check again
+                <button className="btn btn-secondary" onClick={load} disabled={loading}>
+                  {loading ? <Spinner /> : <Icon name="refresh" size={13} />} Check again
                 </button>
               }
             >
@@ -239,89 +236,90 @@ export default function Outlook() {
           )}
         </div>
       ) : (
-        <article className="panel">
-          <div className="outlook-head">
-            <div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <span className={`tag tag-${tone}`}>
-                  {biasLabel(active.bias)}
-                </span>
-                <span className="tag">{engineLabel(active.engine)}</span>
+        <div className="wa-panel" role="tabpanel" aria-label={active.pairCode}>
+          <section className="wa-hero">
+            <div className="wa-hero-copy">
+              <div className="wa-chips">
+                <span className={`chip chip-${tone}`}>{biasLabel(active.bias)}</span>
+                <span className="chip chip-white">{engineLabel(active.engine)}</span>
               </div>
               <h2>{active.headline}</h2>
             </div>
-            <div className="conviction">
-              <span className="label">Conviction</span>
-              <span className="num">{active.confidence}%</span>
-              <div className="meter meter-ink">
+            <div className="wa-conv">
+              <span>Conviction</span>
+              <strong className="num">{active.confidence}%</strong>
+              <span className="wa-conv-bar" aria-hidden="true">
                 <span style={{ width: `${active.confidence}%` }} />
-              </div>
+              </span>
             </div>
-          </div>
+          </section>
 
-          <div style={{ borderBottom: '1px solid var(--line)' }}>
+          <section className="card card-chart">
+            <div className="card-head">
+              <h2>{active.pairCode} · chart</h2>
+              <p>Key levels and the three scenario targets over the candles.</p>
+            </div>
             <OutlookChart outlook={active} key={active.id} />
-          </div>
+          </section>
 
-          <div className="outlook-body">
-            <div>
-              <section className="detail-section">
-                <span className="label">Top-down read</span>
-                <p className="prose">{active.narrative}</p>
+          <div className="wa-cols">
+            <div className="wa-main">
+              <section className="card wa-sec">
+                <h3>Top-down read</h3>
+                <p className="wa-prose">{active.narrative}</p>
               </section>
-              <section className="detail-section">
-                <span className="label">Scenarios</span>
-                <div>
+              <section className="card wa-sec">
+                <h3>Scenarios</h3>
+                <div className="wa-scen">
                   {(['bull', 'base', 'bear'] as const).map((key) => (
-                    <div className="scenario" key={key}>
-                      <b
-                        className={
-                          key === 'bull' ? 'up' : key === 'bear' ? 'down' : ''
-                        }
-                      >
-                        {key === 'bull'
-                          ? 'Bull'
-                          : key === 'bear'
-                            ? 'Bear'
-                            : 'Base'}
-                      </b>
+                    <div className={`wa-scen-card s-${key}`} key={key}>
+                      <span className="wa-scen-name">
+                        {key === 'bull' ? 'Bull' : key === 'bear' ? 'Bear' : 'Base'}
+                      </span>
                       <p>{active.scenarios[key].trigger}</p>
-                      <span className="num">
-                        → {price(active.pairCode, active.scenarios[key].target)}
+                      <span className="wa-scen-target">
+                        <span>Target</span>
+                        <strong className="num">
+                          {price(active.pairCode, active.scenarios[key].target)}
+                        </strong>
                       </span>
                     </div>
                   ))}
                 </div>
               </section>
-              <section className="detail-section">
-                <span className="label">Day-trader plan</span>
-                <div className="callout">{active.tradingPlan}</div>
+              <section className="card wa-sec wa-plan">
+                <h3>Day-trader plan</h3>
+                <p className="wa-prose">{active.tradingPlan}</p>
               </section>
             </div>
-            <div>
-              <section className="detail-section">
-                <span className="label">Levels to mark</span>
+            <div className="wa-side">
+              <section className="card wa-sec">
+                <h3>Levels to mark</h3>
+                <p className="wa-note">Distance in pips from the last price.</p>
                 <Levels outlook={active} last={last} />
               </section>
-              <section className="detail-section">
-                <span className="label">Catalysts</span>
-                <ul className="factor-list">
+              <section className="card wa-sec">
+                <h3>Catalysts</h3>
+                <ul className="dot-list">
                   {active.catalysts.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
                 </ul>
+                <Link to="/app/calendar" className="wa-link">
+                  Open the calendar
+                </Link>
               </section>
-              <p className="faint" style={{ fontSize: 15 }}>
-                Generated {dateTime(active.createdAt, timeZone)}{' '}
-                {tzLabel(timeZone)}
-                {active.modelName ? ` · ${active.modelName}` : ''}
-              </p>
             </div>
           </div>
-        </article>
+          <p className="wa-foot">
+            Generated {dateTime(active.createdAt, timeZone)} {tzLabel(timeZone)}
+            {active.modelName ? ` · ${active.modelName}` : ''}. Market analysis
+            for research and education, not a recommendation to buy or sell.
+          </p>
+        </div>
       )}
 
       <CarryPanel />
-    </>
+    </div>
   );
 }

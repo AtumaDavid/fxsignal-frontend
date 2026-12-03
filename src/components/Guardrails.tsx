@@ -122,17 +122,14 @@ export function GuardrailHint() {
         loss limit or a maximum number of trades per day. Off until you turn
         them on.
       </span>
-      <Link to="/app/settings#risk" className="btn btn-secondary btn-sm">
-        Set up
-      </Link>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label="Hide"
-        onClick={hide}
-      >
-        <Icon name="close" size={14} />
-      </button>
+      <span className="guardrail-hint-actions">
+        <Link to="/app/settings#risk" className="btn btn-plum">
+          Set up
+        </Link>
+        <button type="button" className="btn btn-white" onClick={hide}>
+          Hide
+        </button>
+      </span>
     </div>
   );
 }
@@ -249,7 +246,7 @@ export function GuardrailSettings() {
   };
 
   return (
-    <form className="settings-form" style={{ maxWidth: 520 }} onSubmit={submit}>
+    <form className="settings-form" onSubmit={submit}>
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}

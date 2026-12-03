@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
-import { openDrawerHistory, SignalDrawer } from './SignalDrawer';
 import { LiveStatus, NewsWarning, PriceLadder } from './SignalTicket';
 import { useDashboard } from '../lib/dashboard';
 import {
@@ -19,10 +18,9 @@ import { usePrefs } from '../lib/prefs';
 export function OpenTrades() {
   const { data } = useDashboard();
   const { timeZone } = usePrefs();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const navigate = useNavigate();
   const trades = data?.openTrades ?? [];
   if (trades.length === 0) return null;
-  const selected = trades.find((t) => t.id === openId) ?? null;
 
   return (
     <section className="panel">
@@ -51,8 +49,7 @@ export function OpenTrades() {
               <button
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
-                  openDrawerHistory();
-                  setOpenId(t.id);
+                                    navigate(`/app/plan/${t.id}`);
                 }}
               >
                 Open plan <Icon name="arrowRight" size={13} />
@@ -72,9 +69,6 @@ export function OpenTrades() {
           </div>
         ))}
       </div>
-      {selected && (
-        <SignalDrawer prediction={selected} onClose={() => setOpenId(null)} />
-      )}
     </section>
   );
 }

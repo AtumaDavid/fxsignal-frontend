@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { OutcomeTag } from '../../components/Market';
-import { SignalDrawer } from '../../components/SignalDrawer';
 import { Empty } from '../../components/ui/Empty';
 import {
   ExposurePanel,
@@ -145,20 +144,19 @@ export default function MyJournal() {
   const { data, error } = useJournal();
   const { timeZone } = usePrefs();
   const [params] = useSearchParams();
-  const [openId, setOpenId] = useState<string | null>(null);
-  // Deep link from an alert (?trade=<predictionId>): open that trade's drawer
-  // once the journal has loaded, so a breakeven alert lands on the trade.
+  const navigate = useNavigate();
+  // Deep link from an alert (?trade=<predictionId>): go to that trade's plan
+  // page, so a breakeven alert lands on the trade.
   useEffect(() => {
     const id = params.get('trade');
-    if (id && data?.trades.some((t) => t.predictionId === id)) setOpenId(id);
-  }, [params, data]);
+    if (id) navigate(`/app/plan/${id}`, { replace: true });
+  }, [params]);
   const summary = data?.summary;
   // How the engine's own trades ended on the signals you took.
   const engineCount = (status: string) =>
     (data?.trades ?? []).filter(
       (t) => (t.prediction.outcome?.status ?? 'PENDING') === status
     ).length;
-  const selected = data?.trades.find((t) => t.predictionId === openId) ?? null;
   const winRate =
     summary && summary.closed > 0
       ? ((summary.wins / summary.closed) * 100).toFixed(1)
@@ -176,10 +174,10 @@ export default function MyJournal() {
           </p>
         </div>
         <div className="page-actions">
-          <Link to="/app/signals" className="btn btn-secondary">
+          <Link to="/app/signals" className="btn btn-white">
             Current signals
           </Link>
-          <Link to="/app/performance" className="btn btn-ghost">
+          <Link to="/app/performance" className="btn btn-white">
             Signal history
           </Link>
         </div>
@@ -223,7 +221,7 @@ export default function MyJournal() {
                 : '—'}
             </span>
           </div>
-          <div className="kpi">
+          <div className={`kpi ${(summary?.netPips ?? 0) < 0 ? 'kpi-peach' : (summary?.netPips ?? 0) > 0 ? 'kpi-lilac' : ''}`}>
             <span
               className="label"
               data-tip="Your pips from your own entries and exits, on closed trades."
@@ -235,7 +233,7 @@ export default function MyJournal() {
             </div>
             <span className="kpi-note">Closed trades</span>
           </div>
-          <div className="kpi">
+          <div className="kpi kpi-plum">
             <span
               className="label"
               data-tip="The engine's result on exactly the signals you traded, for comparison."
@@ -390,7 +388,7 @@ export default function MyJournal() {
                     return (
                       <tr
                         key={t.id}
-                        onClick={() => setOpenId(t.predictionId)}
+                        onClick={() => navigate(`/app/plan/${t.predictionId}`)}
                         style={{ cursor: 'pointer' }}
                       >
                         <td>
@@ -485,12 +483,6 @@ export default function MyJournal() {
         </section>
       </div>
 
-      {selected && (
-        <SignalDrawer
-          prediction={selected.prediction}
-          onClose={() => setOpenId(null)}
-        />
-      )}
     </>
   );
 }

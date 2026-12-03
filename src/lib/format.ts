@@ -144,3 +144,19 @@ export function hourRange(start: number, end: number, tz: TimeZonePref) {
 export function localDiffersFromUtc() {
   return new Date().getTimezoneOffset() !== 0;
 }
+
+/** True while the media query matches (e.g. phone-width layouts). */
+export function useMedia(query: string) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const on = () => setMatches(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return matches;
+}

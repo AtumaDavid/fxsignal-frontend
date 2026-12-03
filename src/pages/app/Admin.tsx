@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnalyticsPanel, ReplayPanel } from '../../components/ResearchPanels';
 import { ResearchReviewPanel } from '../../components/ResearchReview';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { OutcomeTag } from '../../components/Market';
 import { Empty, Spinner } from '../../components/ui/Empty';
@@ -104,9 +104,6 @@ function UserDetail({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,19 +117,6 @@ function UserDetail({
     return () => controller.abort();
   }, [userId]);
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
-    };
-    document.addEventListener('keydown', onKey);
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, []);
 
   async function setPlan(plan: 'FREE' | 'PRO') {
     if (!detail) return;
@@ -170,31 +154,23 @@ function UserDetail({
 
   return (
     <>
-      <div className="drawer-backdrop" onClick={onClose} />
-      <aside
-        className="drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label="User detail"
-        style={{ width: 'min(560px, 100vw)' }}
-      >
-        <div className="drawer-head">
-          <div className="drawer-head-copy">
-            <h2>{u ? u.email : 'User'}</h2>
-            <span className="faint" style={{ fontSize: 15 }}>
-              {u ? `${u.name} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}
-            </span>
+      <div className="plan-page">
+        <button type="button" className="back-pill" onClick={onClose}>
+          <Icon name="arrowLeft" size={18} /> All users
+        </button>
+        <header className="plan-head">
+          <div className="plan-title">
+            <h1 style={{ fontSize: 44 }}>{u ? u.name || u.email : 'User'}</h1>
+            <p>{u ? `${u.email} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</p>
           </div>
-          <button
-            ref={closeRef}
-            className="btn btn-secondary drawer-close"
-            onClick={onClose}
-            aria-label="Close user detail"
-          >
-            <Icon name="close" size={15} /> Close
-          </button>
-        </div>
-        <div className="drawer-body">
+          {u && (
+            <div className="plan-tiles">
+              <div className="plan-tile"><span>Plan</span><strong>{u.plan}</strong></div>
+              <div className="plan-tile"><span>Status</span><strong>{u.planStatus}</strong></div>
+            </div>
+          )}
+        </header>
+        <section className="card admin-user-body">
           {error && !detail ? (
             <div className="alert alert-error">{error}</div>
           ) : !detail || !u ? (
@@ -348,8 +324,8 @@ function UserDetail({
               </div>
             </>
           )}
-        </div>
-      </aside>
+        </section>
+      </div>
       {confirmDelete && detail && (
         <ConfirmModal
           title={`Delete ${detail.user.email}?`}
@@ -372,7 +348,7 @@ function UsersPanel() {
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<number | null>(null);
-  const [openId, setOpenId] = useState<number | null>(null);
+  const navigate = useNavigate();
   const now = useNow(60_000);
 
   const load = useCallback(
@@ -415,7 +391,7 @@ function UsersPanel() {
   }
 
   return (
-    <section className="panel">
+    <section className="panel" id="users">
       <div className="panel-head">
         <div>
           <h2>Users</h2>
@@ -474,7 +450,7 @@ function UsersPanel() {
               {users.map((u) => (
                 <tr
                   key={u.id}
-                  onClick={() => setOpenId(u.id)}
+                  onClick={() => navigate(`/admin/users/${u.id}`)}
                   style={{ cursor: 'pointer' }}
                 >
                   <td>
@@ -512,13 +488,6 @@ function UsersPanel() {
             </tbody>
           </table>
         </div>
-      )}
-      {openId !== null && (
-        <UserDetail
-          userId={openId}
-          onClose={() => setOpenId(null)}
-          onChanged={() => void load()}
-        />
       )}
     </section>
   );
@@ -1290,5 +1259,20 @@ export default function Admin() {
         </div>
       )}
     </>
+  );
+}
+
+/** Admin → one user, as its own page (no side tray). */
+export function AdminUserPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const userId = Number(id);
+  if (!Number.isInteger(userId) || userId <= 0) return <Navigate to="/admin" replace />;
+  return (
+    <UserDetail
+      userId={userId}
+      onClose={() => navigate('/admin#users')}
+      onChanged={() => undefined}
+    />
   );
 }

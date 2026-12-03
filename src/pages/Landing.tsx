@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { SignalTicket } from '../components/SignalTicket';
-import { Brand } from '../components/ui/Brand';
+import { SessionDial, utcHour } from '../components/SessionDial';
+import { BrandGlyph } from '../components/ui/Brand';
+import { getPublicTrackRecord } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import type { Prediction } from '../lib/types';
+import { duration, signedPips, useNow } from '../lib/format';
+import type { Prediction, PublicTrackRecord } from '../lib/types';
 
 const NAV = [
   { href: '/track-record', label: 'Track record' },
@@ -80,47 +83,63 @@ function useExampleSignals(): Prediction[] {
   }, []);
 }
 
-export function Nav() {
+/**
+ * The public pages' plum header band: brand, section links and sign-in on
+ * top, then whatever hero the page passes in.
+ */
+export function SiteHeader({
+  active,
+  children,
+}: {
+  active?: string;
+  children?: ReactNode;
+}) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   return (
-    <header className="lp-nav">
-      <div className="lp-container">
-        <Brand />
-        <nav aria-label="Sections">
+    <header className="sx-band">
+      <nav className="sx-nav" aria-label="Main">
+        <Link to="/" className="sx-brand" aria-label="FXSignal home">
+          <BrandGlyph className="sx-glyph" /> FXSignal
+        </Link>
+        <div className="sx-links">
           {NAV.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a
+              key={item.href}
+              href={item.href}
+              className={active === item.href ? 'active' : undefined}
+            >
               {item.label}
             </a>
           ))}
-        </nav>
-        <div className="lp-nav-actions">
+        </div>
+        <div className="sx-actions">
           {user ? (
             <Link to="/app" className="btn btn-primary">
               Open dashboard
             </Link>
           ) : (
             <>
-              <Link to="/login" className="btn btn-ghost hide-sm">
+              <Link to="/login" className="btn sx-btn-glass hide-sm">
                 Sign in
               </Link>
               <Link to="/register" className="btn btn-primary">
-                Get started
+                Create free account
               </Link>
             </>
           )}
           <button
-            className="icon-btn lp-burger"
+            className="sx-burger"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            <Icon name={open ? 'close' : 'menu'} size={18} />
+            <Icon name={open ? 'close' : 'menu'} size={20} />
           </button>
         </div>
-      </div>
+      </nav>
       {open && (
-        <div className="lp-mobile">
+        <div className="sx-mobile">
           {NAV.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
@@ -129,84 +148,153 @@ export function Nav() {
           {!user && <Link to="/login">Sign in</Link>}
         </div>
       )}
+      {children}
     </header>
   );
 }
 
-function Hero() {
-  const examples = useExampleSignals();
-  return (
-    <section className="lp-hero">
-      <div className="lp-container">
-        <div className="lp-kicker">
-          <span className="dot dot-live" /> EUR/USD · USD/JPY · London, New York
-          & Asia sessions
-        </div>
-        <h1>
-          Intraday FX reads,{' '}
-          <span>with the levels written down and the results kept.</span>
-        </h1>
-        <p className="lp-hero-sub">
-          FXSignal takes its direction from the daily and 4-hour charts,
-          executes on the 1-hour and confirms on the 15-minute, then publishes
-          one call per window on two major pairs: direction, entry zone, stop,
-          three targets (1R, 2R and 3R) and the reasoning. Updates arrive live,
-          without refreshing. When the window closes, the call is replayed
-          against the price path and goes into a public track record, hits and
-          misses alike.
-        </p>
-        <div className="lp-hero-ctas">
-          <Link to="/register" className="btn btn-primary btn-lg">
-            Create a free account
-          </Link>
-          <a href="#method" className="btn btn-secondary btn-lg">
-            How signals are made
-          </a>
-        </div>
-        <p className="lp-hero-meta">
-          Free plan includes every signal. No card required.
-        </p>
+/** Kept for older imports: the header band with no hero. */
+export function Nav() {
+  return <SiteHeader />;
+}
 
-        <div
-          className="lp-frame"
-          aria-label="Product preview with illustrative data"
-        >
-          <div className="lp-frame-bar">
-            <span className="dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+const CITY_SESSIONS = [
+  { city: 'Tokyo', tz: 'Asia/Tokyo', start: 0, end: 7 },
+  { city: 'London', tz: 'Europe/London', start: 7, end: 12 },
+  { city: 'New York', tz: 'America/New_York', start: 12, end: 17 },
+];
+
+function cityTime(now: number, tz: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: tz,
+  }).format(now);
+}
+
+function SessionChips() {
+  const now = useNow(30_000);
+  const h = utcHour(now);
+  return (
+    <div className="sx-cities">
+      {CITY_SESSIONS.map((s) => {
+        const live = h >= s.start && h < s.end;
+        const until = ((s.start - h + 24) % 24) * 3_600_000;
+        const status = live
+          ? h - s.start < 2
+            ? 'is live — the open'
+            : 'is live — late session'
+          : h < s.start
+            ? `opens its window in ${duration(until)}`
+            : 'has clocked off';
+        return (
+          <div key={s.city} className={`sx-city${live ? ' live' : ''}`}>
+            <span className="sx-city-time">{cityTime(now, s.tz)}</span>
+            <span className="sx-city-copy">
+              <span>{s.city}</span>
+              <strong>{status}</strong>
             </span>
-            <span>Overview · current window</span>
-            <span className="lp-frame-note">illustrative data</span>
           </div>
-          <div className="lp-frame-body">
-            <SignalTicket prediction={examples[0]} last={1.12537} />
-            <SignalTicket prediction={examples[1]} last={157.862} />
+        );
+      })}
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <SiteHeader>
+      <div className="sx-hero">
+        <div className="sx-hero-copy">
+          <span className="sx-kicker">
+            EUR/USD · USD/JPY · London, New York &amp; Asia sessions
+          </span>
+          <h1>
+            Intraday FX reads, with the levels written down and{' '}
+            <span>the results kept.</span>
+          </h1>
+          <p>
+            FXSignal takes its direction from the daily and 4-hour charts,
+            executes on the 1-hour and confirms on the 15-minute, then publishes
+            one call per window on two major pairs: direction, entry zone, stop,
+            three targets and the reasoning. When the window closes, the call is
+            replayed against the price path and goes into a public track record,
+            hits and misses alike.
+          </p>
+          <div className="sx-ctas">
+            <Link to="/register" className="btn btn-primary btn-xl">
+              Create a free account
+            </Link>
+            <a href="#method" className="btn sx-btn-glass btn-xl">
+              How signals are made
+            </a>
           </div>
+          <span className="sx-hero-meta">
+            Free plan includes every signal. No card required.
+          </span>
+        </div>
+        <div className="sx-hero-dial">
+          <SessionDial size={340} />
         </div>
       </div>
-    </section>
+      <SessionChips />
+    </SiteHeader>
   );
 }
 
 function Facts() {
   const facts = [
-    ['2 pairs', 'EUR/USD and USD/JPY, nothing else'],
-    ['D · H4 → H1 → M15', 'Context, execution, confirmation'],
-    ['3 session windows', 'Asia 00 · London 07 · New York 12 UTC'],
-    ['Every call scored', 'Replayed against M15 candles'],
+    ['2 pairs', 'EUR/USD and USD/JPY, nothing else', 'The deepest FX markets, three central banks.'],
+    ['D · H4 · H1 · M15', 'Context, execution, confirmation', 'Each timeframe has one job.'],
+    ['3 session windows', 'Asia 00 · London 07 · New York 12 UTC', 'Nothing from 17:00 UTC or at weekends.'],
+    ['Every call scored', 'Replayed against M15 candles', 'Hits and misses alike, kept forever.'],
   ];
   return (
-    <div className="lp-container">
-      <div className="lp-facts">
-        {facts.map(([title, note]) => (
-          <div className="lp-fact" key={title}>
-            <strong>{title}</strong>
-            <span>{note}</span>
-          </div>
-        ))}
+    <div className="sx-facts">
+      {facts.map(([title, line, note]) => (
+        <div className="sx-fact" key={title}>
+          <strong>{title}</strong>
+          <span>{line}</span>
+          <em>{note}</em>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Preview() {
+  const examples = useExampleSignals();
+  return (
+    <section className="sx-preview" aria-label="Overview, current window">
+      <div className="sx-preview-head">
+        <h2>Overview · current window</h2>
+        <span className="chip chip-outline">illustrative data</span>
       </div>
+      <div className="sx-preview-cards">
+        <SignalTicket prediction={examples[0]} last={1.12537} />
+        <SignalTicket prediction={examples[1]} last={157.862} />
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({
+  tag,
+  title,
+  copy,
+  dark,
+}: {
+  tag: string;
+  title: string;
+  copy?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className={`sx-head${dark ? ' dark' : ''}`}>
+      <span className="sx-tag">{tag}</span>
+      <h2>{title}</h2>
+      {copy && <p>{copy}</p>}
     </div>
   );
 }
@@ -245,33 +333,25 @@ function Method() {
     },
   ];
   return (
-    <section className="lp-section" id="method">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-eyebrow">Method</span>
-            <h2>Three steps, every one of them inspectable.</h2>
-          </div>
-          <p>
-            No black box. Each signal shows the six timeframe votes, the risk in
-            pips and the reasoning, and the methodology page documents every
-            rule, including how results are counted.
-          </p>
-        </div>
-        <div className="lp-steps">
-          {steps.map((step) => (
-            <div className="lp-step" key={step.n}>
-              <span className="lp-step-n">{step.n}</span>
-              <h3>{step.title}</h3>
-              <p>{step.copy}</p>
-              <ul>
-                {step.list.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+    <section className="sx-section" id="method">
+      <SectionHead
+        tag="Method"
+        title="Three steps, every one of them inspectable."
+        copy="No black box. Each signal shows the timeframe votes, the risk in pips and the reasoning, and the methodology page documents every rule, including how results are counted."
+      />
+      <div className="sx-steps">
+        {steps.map((step, i) => (
+          <article className={`sx-step${i === 1 ? ' coral' : ''}`} key={step.n}>
+            <span className="sx-step-n">{step.n}</span>
+            <h3>{step.title}</h3>
+            <p>{step.copy}</p>
+            <div className="sx-step-list">
+              {step.list.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
             </div>
-          ))}
-        </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -280,121 +360,135 @@ function Method() {
 function Anatomy() {
   const examples = useExampleSignals();
   const notes = [
-    [
-      'A plain next step',
-      'Every card says what to do now — wait for the entry, hold, take profit, exit or skip — with the prices you need.',
-    ],
-    [
-      'Levels on one line',
-      'Stop, entry zone and target, drawn in the trade’s direction with the last price marked, so you can see at a glance where price sits.',
-    ],
-    [
-      'Risk you can size',
-      'Your lot size on every card, from your balance and risk %. It allows for spread, slippage and your commission, so a stop-out costs what you chose and no more.',
-    ],
-    [
-      'Reasoning on demand',
-      'Open the plan for the chart, the timeframe votes (daily and H4 context, H1 execution, M15 confirmation) and why the call was made.',
-    ],
-    [
-      'News, explained',
-      'The calendar says which entries each release pauses and what it measures, in plain English. Opt in and you get a heads-up 30 minutes before big news.',
-    ],
+    ['A plain next step', 'Every card says what to do now — wait for the entry, hold, take profit, exit or skip — with the prices you need.'],
+    ['Levels on one line', 'Stop, entry zone and target, drawn in the trade’s direction with the last price marked, so you can see at a glance where price sits.'],
+    ['Risk you can size', 'Your lot size on every card, from your balance and risk %. It allows for spread, slippage and your commission, so a stop-out costs what you chose and no more.'],
+    ['Reasoning on demand', 'Open the plan for the chart, the timeframe votes (daily and H4 context, H1 execution, M15 confirmation) and why the call was made.'],
+    ['News, explained', 'The calendar says which entries each release pauses and what it measures, in plain English. Opt in and you get a heads-up 30 minutes before big news.'],
   ];
   return (
-    <section className="lp-section" id="anatomy">
-      <div className="lp-container">
-        <div className="lp-anatomy">
-          <div>
-            <span className="lp-eyebrow">The signal</span>
-            <h2 style={{ marginBottom: 32 }}>
-              Everything you need to agree or disagree.
-            </h2>
-            <div className="lp-notes">
-              {notes.map(([title, copy], index) => (
-                <div className="lp-note" key={title}>
-                  <b>{String(index + 1).padStart(2, '0')}</b>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{copy}</p>
-                  </div>
-                </div>
-              ))}
+    <section className="sx-anatomy" id="anatomy">
+      <div className="sx-anatomy-copy">
+        <SectionHead tag="The signal" title="Everything you need to agree or disagree." dark />
+        <div className="sx-notes">
+          {notes.map(([title, copy], index) => (
+            <div className="sx-note" key={title}>
+              <b>{String(index + 1).padStart(2, '0')}</b>
+              <span>
+                <strong>{title}</strong>
+                <em>{copy}</em>
+              </span>
             </div>
-          </div>
-          <SignalTicket prediction={examples[0]} last={1.12537} />
+          ))}
         </div>
+      </div>
+      <div className="sx-anatomy-card">
+        <SignalTicket prediction={examples[0]} last={1.12537} />
       </div>
     </section>
   );
 }
 
 function Weekend() {
+  const scenarios = [
+    { name: 'Bull', tone: 'bull', copy: 'H1 closes and holds above 1.1280, breaking the intraday bear structure', target: '1.13310' },
+    { name: 'Base', tone: 'base', copy: 'Rejection in the 1.1267–1.1280 band, then a grind back toward the swing low', target: '1.12160' },
+    { name: 'Bear', tone: 'bear', copy: 'Daily close below 1.1216 with H1 holding lower highs', target: '1.11800' },
+  ];
   return (
-    <section className="lp-section">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-eyebrow">Weekends</span>
-            <h2>When the market closes, the preparation starts.</h2>
-          </div>
-          <p>
-            From Friday's close to Sunday's open there are no intraday calls.
-            Instead, each pair gets a week-ahead outlook built from the higher
-            timeframes and the economic calendar.
-          </p>
+    <section className="sx-section sx-split">
+      <div className="sx-split-col">
+        <SectionHead
+          tag="Weekends"
+          title="When the market closes, the preparation starts."
+          copy="From Friday’s close to Sunday’s open there are no intraday calls. Instead, each pair gets a week-ahead outlook built from the higher timeframes and the economic calendar."
+        />
+        <div className="card">
+          <span className="card-label">Each outlook includes</span>
+          <ul className="dot-list">
+            <li>Bias and conviction from monthly down to H1</li>
+            <li>Support and resistance worth marking, with distance from price</li>
+            <li>Bull, base and bear scenarios, each with a trigger and a target</li>
+            <li>The week’s scheduled catalysts for USD, EUR and JPY</li>
+            <li>The carry bias: which side earns the interest-rate gap, tracked live as research</li>
+            <li>A plan: which sessions to work and what invalidates the week</li>
+          </ul>
         </div>
-        <div className="lp-weekend">
-          <div className="stack">
-            <span className="label">Each outlook includes</span>
-            <ul className="factor-list">
-              <li>Bias and conviction from monthly down to H1</li>
-              <li>
-                Support and resistance worth marking, with distance from price
-              </li>
-              <li>
-                Bull, base and bear scenarios, each with a trigger and a target
-              </li>
-              <li>The week's scheduled catalysts for USD, EUR and JPY</li>
-              <li>
-                The carry bias: which side earns the interest-rate gap, tracked
-                live as research
-              </li>
-              <li>
-                A plan: which sessions to work and what invalidates the week
-              </li>
-            </ul>
-          </div>
-          <div className="stack">
-            <span className="label">Example scenarios · EUR/USD</span>
-            <div>
-              <div className="scenario">
-                <b className="up">Bull</b>
-                <p>
-                  H1 closes and holds above 1.1280, breaking the intraday bear
-                  structure
-                </p>
-                <span className="num">→ 1.13310</span>
-              </div>
-              <div className="scenario">
-                <b>Base</b>
-                <p>
-                  Rejection in the 1.1267–1.1280 band, then a grind back toward
-                  the swing low
-                </p>
-                <span className="num">→ 1.12160</span>
-              </div>
-              <div className="scenario">
-                <b className="down">Bear</b>
-                <p>Daily close below 1.1216 with H1 holding lower highs</p>
-                <span className="num">→ 1.11800</span>
-              </div>
+      </div>
+      <div className="sx-split-col sx-scenarios-col">
+        <span className="sx-col-label">Example scenarios · EUR/USD</span>
+        <div className="sx-scenarios">
+          {scenarios.map((s) => (
+            <div key={s.name} className={`sx-scenario ${s.tone}`}>
+              <strong>{s.name}</strong>
+              <p>{s.copy}</p>
+              <span className="sx-scenario-target">
+                <span>Target</span>
+                <b>{s.target}</b>
+              </span>
             </div>
-            <span className="faint" style={{ fontSize: 15 }}>
-              Illustrative.
-            </span>
-          </div>
+          ))}
         </div>
+        <span className="sx-fine">Illustrative.</span>
+      </div>
+    </section>
+  );
+}
+
+function Scoreboard() {
+  const [data, setData] = useState<PublicTrackRecord | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getPublicTrackRecord(365, ctrl.signal)
+      .then(setData)
+      .catch(() => undefined);
+    return () => ctrl.abort();
+  }, []);
+  const t = data?.totals;
+  const r = data?.rStats;
+  const tiles = [
+    {
+      label: 'Hit rate',
+      value: t?.hitRate !== null && t?.hitRate !== undefined ? `${t.hitRate.toFixed(1)}%` : '—',
+      note: t ? `${t.hits} target${t.hits === 1 ? '' : 's'} · ${t.misses} stop${t.misses === 1 ? '' : 's'}` : 'Loading…',
+    },
+    {
+      label: 'Net pips',
+      value: t ? signedPips(t.netPips) : '—',
+      note: 'Scored trades, both pairs',
+      mono: true,
+    },
+    {
+      label: 'Signals published',
+      value: t ? String(t.signals) : '—',
+      note: t ? `${t.neutral} were stand-asides` : '',
+    },
+    {
+      label: 'Average per trade',
+      value:
+        r?.avgR !== null && r?.avgR !== undefined
+          ? `${r.avgR >= 0 ? '+' : '−'}${Math.abs(r.avgR).toFixed(2)}R`
+          : '—',
+      note: 'Before spread and commission',
+      mono: true,
+    },
+  ];
+  return (
+    <section className="sx-score" aria-label="Track record so far">
+      <div className="sx-score-head">
+        <h2>The scoreboard stays up, hits and misses alike.</h2>
+        <Link to="/track-record" className="btn btn-secondary">
+          See the track record
+        </Link>
+      </div>
+      <div className="sx-score-tiles">
+        {tiles.map((tile) => (
+          <div className="sx-stat" key={tile.label}>
+            <span>{tile.label}</span>
+            <strong className={tile.mono ? 'mono' : undefined}>{tile.value}</strong>
+            <em>{tile.note}</em>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -416,7 +510,7 @@ function Pricing() {
         'Personal trade journal',
       ],
       cta: 'Start free',
-      primary: false,
+      dark: false,
     },
     {
       name: 'Pro',
@@ -430,45 +524,43 @@ function Pricing() {
         'Up to 200 history rows per query',
       ],
       cta: 'Start with Pro',
-      primary: true,
+      dark: true,
     },
   ];
   return (
-    <section className="lp-section" id="pricing">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-eyebrow">Pricing</span>
-            <h2>Every signal is free. Pro is for the record.</h2>
-          </div>
-          <p>Upgrade or move back to Free at any time from your account.</p>
-        </div>
-        <div className="plans">
-          {plans.map((plan) => (
-            <div className="plan" key={plan.name}>
-              <div className="plan-name">{plan.name}</div>
-              <div className="plan-price">
-                <strong>{plan.price}</strong>
-                <span>{plan.cadence}</span>
-              </div>
-              <p>{plan.blurb}</p>
-              <ul>
-                {plan.features.map((feature) => (
-                  <li key={feature}>
-                    <Icon name="check" size={14} />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/register"
-                className={`btn btn-lg ${plan.primary ? 'btn-primary' : 'btn-secondary'}`}
-              >
-                {plan.cta}
-              </Link>
+    <section className="sx-section" id="pricing">
+      <SectionHead
+        tag="Pricing"
+        title="Every signal is free. Pro is for the record."
+        copy="Upgrade or move back to Free at any time from your account."
+      />
+      <div className="sx-plans">
+        {plans.map((plan) => (
+          <section className={`sx-plan${plan.dark ? ' dark' : ''}`} key={plan.name}>
+            <span className="sx-plan-name">{plan.name}</span>
+            <div className="sx-plan-price">
+              <strong>{plan.price}</strong>
+              <span>{plan.cadence}</span>
             </div>
-          ))}
-        </div>
+            <p>{plan.blurb}</p>
+            <ul>
+              {plan.features.map((feature) => (
+                <li key={feature}>
+                  <span className="sx-check">
+                    <Icon name="check" size={14} />
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/register"
+              className={`btn btn-xl sx-plan-cta${plan.dark ? ' btn-primary' : ' sx-btn-outline'}`}
+            >
+              {plan.cta}
+            </Link>
+          </section>
+        ))}
       </div>
     </section>
   );
@@ -476,107 +568,88 @@ function Pricing() {
 
 function Faq() {
   const faqs = [
-    [
-      'Is this financial advice?',
-      'No. FXSignal is market context for research and education. It does not know your account, does not place trades and does not recommend buying or selling anything.',
-    ],
-    [
-      'Why only two pairs?',
-      'EUR/USD and USD/JPY are the deepest FX markets and are driven by three central banks whose calendars are easy to follow. A small watchlist keeps every call checkable.',
-    ],
-    [
-      'How is the hit rate calculated?',
-      'Only trades that actually filled are scored. Reaching the target first is a hit, reaching the stop first is a miss, and a candle that touches both counts as a miss. After TP1 the stop moves to entry, so a trade can also end at breakeven; breakevens and early exits count in pips but not in the hit rate. Neutral calls and unfilled entries are listed but not scored. The track record also shows every result in R (pips divided by that trade’s stop), so both pairs count alike.',
-    ],
-    [
-      'Where does the data come from?',
-      'Live prices come from Twelve Data, the economic calendar from ForexFactory, and interest rates from the US Federal Reserve’s FRED database. The research behind the rules was tested on Dukascopy bid/ask history. If a provider is down, no signal is published for that window rather than an invented one.',
-    ],
-    [
-      'Do the signals make money?',
-      'That is not proven, and we would rather say so. Tested over 2018–2026 with real spreads, the intraday rules came out around break-even, and costs decide the rest. Every call is kept in the public track record so you can judge it yourself, and research we are still testing (like the carry bias) is labelled as such.',
-    ],
-    [
-      'What does "Model-reviewed" mean?',
-      'The rule engine always runs. When enabled, a language model reviews its output with the same indicator data, may adjust it, and writes the session playbook. Its levels go through the same limits.',
-    ],
-    [
-      'What happens on weekends?',
-      'Spot FX closes Friday 22:00 UTC and reopens Sunday 22:00 UTC. Over the weekend each pair gets a week-ahead outlook instead of intraday signals.',
-    ],
+    ['Is this financial advice?', 'No. FXSignal is market context for research and education. It does not know your account, does not place trades and does not recommend buying or selling anything.'],
+    ['Why only two pairs?', 'EUR/USD and USD/JPY are the deepest FX markets and are driven by three central banks whose calendars are easy to follow. A small watchlist keeps every call checkable.'],
+    ['How is the hit rate calculated?', 'Only trades that actually filled are scored. Reaching the target first is a hit, reaching the stop first is a miss, and a candle that touches both counts as a miss. After TP1 the stop moves to entry, so a trade can also end at breakeven; breakevens and early exits count in pips but not in the hit rate. Neutral calls and unfilled entries are listed but not scored. The track record also shows every result in R (pips divided by that trade’s stop), so both pairs count alike.'],
+    ['Where does the data come from?', 'Live prices come from Twelve Data, the economic calendar from ForexFactory, and interest rates from the US Federal Reserve’s FRED database. The research behind the rules was tested on Dukascopy bid/ask history. If a provider is down, no signal is published for that window rather than an invented one.'],
+    ['Do the signals make money?', 'That is not proven, and we would rather say so. Tested over 2018–2026 with real spreads, the intraday rules came out around break-even, and costs decide the rest. Every call is kept in the public track record so you can judge it yourself, and research we are still testing (like the carry bias) is labelled as such.'],
+    ['What does “Model-reviewed” mean?', 'The rule engine always runs. When enabled, a language model reviews its output with the same indicator data, may adjust it, and writes the session playbook. Its levels go through the same limits.'],
+    ['What happens on weekends?', 'Spot FX closes Friday 22:00 UTC and reopens Sunday 22:00 UTC. Over the weekend each pair gets a week-ahead outlook instead of intraday signals.'],
   ];
   return (
-    <section className="lp-section" id="faq">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <div>
-            <span className="lp-eyebrow">FAQ</span>
-            <h2>Questions</h2>
-          </div>
-        </div>
-        <div className="lp-faq">
-          {faqs.map(([q, a], index) => (
-            <details key={q} open={index === 0}>
-              <summary>
-                {q}
-                <Icon name="plus" size={16} />
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
+    <section className="sx-section" id="faq">
+      <SectionHead tag="FAQ" title="Questions" />
+      <div className="sx-faq">
+        {faqs.map(([q, a], index) => (
+          <details key={q} open={index === 0}>
+            <summary>
+              <span>{q}</span>
+              <span className="sx-faq-icon">
+                <Icon name="plus" size={18} />
+              </span>
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
 }
 
+export function SiteFooter() {
+  return (
+    <footer className="sx-footer">
+      <div className="sx-footer-top">
+        <Link to="/" className="sx-brand" aria-label="FXSignal home">
+          <BrandGlyph className="sx-glyph" /> FXSignal
+        </Link>
+        <nav aria-label="Footer">
+          <Link to="/track-record">Track record</Link>
+          <a href="/#method">Method</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#faq">FAQ</a>
+          <Link to="/login">Sign in</Link>
+        </nav>
+      </div>
+      <p>
+        Trading foreign exchange on margin carries a high level of risk and may
+        not be suitable for all investors. FXSignal publishes algorithmic market
+        analysis for research and education only. It is not investment advice,
+        past results do not guarantee future results, and you are solely
+        responsible for your trading decisions.
+      </p>
+      <span>© {new Date().getFullYear()} FXSignal</span>
+    </footer>
+  );
+}
+
 export default function Landing() {
   return (
-    <div className="lp">
-      <Nav />
+    <div className="sx">
       <Hero />
-      <Facts />
+      <div className="sx-body">
+        <Facts />
+        <Preview />
+      </div>
       <Method />
       <Anatomy />
       <Weekend />
+      <Scoreboard />
       <Pricing />
       <Faq />
-      <section className="lp-cta">
-        <div className="lp-container">
-          <h2>See the next window’s call before the London open.</h2>
-          <p>Free account, both pairs, the full method.</p>
-          <div className="lp-hero-ctas">
-            <Link to="/register" className="btn btn-primary btn-lg">
-              Create a free account
-            </Link>
-            <Link to="/login" className="btn btn-ghost btn-lg">
-              Sign in
-            </Link>
-          </div>
+      <section className="sx-cta">
+        <h2>See the next window’s call before the London open.</h2>
+        <p>Free account, both pairs, the full method.</p>
+        <div className="sx-ctas">
+          <Link to="/register" className="btn btn-secondary btn-xl">
+            Create a free account
+          </Link>
+          <Link to="/login" className="btn sx-btn-white btn-xl">
+            Sign in
+          </Link>
         </div>
       </section>
-      <footer className="lp-footer">
-        <div className="lp-container">
-          <div style={{ display: 'grid', gap: 10 }}>
-            <Brand />
-            <span>© {new Date().getFullYear()} FXSignal</span>
-          </div>
-          <nav aria-label="Footer">
-            <Link to="/track-record">Track record</Link>
-            <a href="#method">Method</a>
-            <a href="#pricing">Pricing</a>
-            <a href="#faq">FAQ</a>
-            <Link to="/login">Sign in</Link>
-          </nav>
-          <p className="risk">
-            Trading foreign exchange on margin carries a high level of risk and
-            may not be suitable for all investors. FXSignal publishes
-            algorithmic market analysis for research and education only. It is
-            not investment advice, past results do not guarantee future results,
-            and you are solely responsible for your trading decisions.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

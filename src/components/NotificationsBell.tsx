@@ -117,7 +117,7 @@ export function NotificationsBell() {
 
   // Alerts are connected to the journal: anything about a signal you hold
   // (TP1/trailing-stop management, fills, closes — and always your own
-  // journal closes) lands on that journal trade with its drawer open, so a
+  // journal closes) lands on that trade's plan page, so a
   // breakeven takes one tap. Everything else opens the signals.
   const openFrom = (n: AppNotification) => {
     const held =

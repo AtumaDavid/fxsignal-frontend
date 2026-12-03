@@ -18,10 +18,11 @@ import Performance from './pages/app/Performance';
 import Billing from './pages/app/Billing';
 import Settings from './pages/app/Settings';
 import Methodology from './pages/app/Methodology';
+import TradePlan from './pages/app/TradePlan';
 import MyJournal from './pages/app/MyJournal';
 import Recap from './pages/app/Recap';
 import Notifications from './pages/app/Notifications';
-import Admin from './pages/app/Admin';
+import Admin, { AdminUserPage } from './pages/app/Admin';
 import { AdminLayout } from './components/AdminLayout';
 import './index.css';
 import { registerServiceWorker } from './lib/push';
@@ -53,6 +54,7 @@ createRoot(document.getElementById('root')!).render(
                 }
               >
                 <Route index element={<Admin />} />
+                <Route path="users/:id" element={<AdminUserPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>
@@ -71,6 +73,7 @@ createRoot(document.getElementById('root')!).render(
                 }
               >
                 <Route index element={<Admin />} />
+                <Route path="users/:id" element={<AdminUserPage />} />
               </Route>
               <Route
                 path="/app"
@@ -82,6 +85,7 @@ createRoot(document.getElementById('root')!).render(
               >
                 <Route index element={<Overview />} />
                 <Route path="signals" element={<Signals />} />
+                <Route path="plan/:id" element={<TradePlan />} />
                 <Route path="outlook" element={<Outlook />} />
                 <Route path="calendar" element={<Calendar />} />
                 <Route path="performance" element={<Performance />} />

@@ -219,7 +219,7 @@ export function AlertSettings() {
   const { prefs } = settings;
 
   return (
-    <div className="settings-form" style={{ maxWidth: 520 }}>
+    <div className="settings-form">
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}

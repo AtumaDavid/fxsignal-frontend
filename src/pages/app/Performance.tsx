@@ -27,7 +27,9 @@ export function Breakdown({
           <table className="table">
             <thead>
               <tr>
-                <th>{title.replace('By ', '')}</th>
+                <th>
+                  {title.replace('By ', '').replace(/^./, (c) => c.toUpperCase())}
+                </th>
                 <th className="r">Signals</th>
                 <th className="r">Scored</th>
                 <th className="r">Hit rate</th>
@@ -77,7 +79,7 @@ export default function Performance() {
         <div className="page-actions">
           <Link
             to="/track-record"
-            className="btn btn-secondary"
+            className="btn btn-outline"
             target="_blank"
           >
             Public track record <Icon name="external" size={13} />

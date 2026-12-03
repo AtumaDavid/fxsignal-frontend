@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import {
   FeedBanner,
@@ -7,8 +6,8 @@ import {
   OutcomeTag,
   SessionMap,
 } from '../../components/Market';
-import { openDrawerHistory, SignalDrawer } from '../../components/SignalDrawer';
 import { OpenTrades } from '../../components/OpenTrades';
+import { SessionDial } from '../../components/SessionDial';
 import { GettingStarted } from '../../components/GettingStarted';
 import { AlertsBanner } from '../../components/AlertsBanner';
 import { GuardrailBanner } from '../../components/Guardrails';
@@ -26,7 +25,11 @@ import {
   signedPips,
   time,
   tzLabel,
+  useMedia,
   useNow,
+  PAIRS,
+  price,
+  signedPercent,
 } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
 import { usePerformance } from '../../lib/usePerformance';
@@ -41,27 +44,39 @@ export default function Overview() {
   const { timeZone } = usePrefs();
   const now = useNow(30_000);
   const perf = usePerformance(365);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [focusTrade, setFocusTrade] = useState(false);
+  const navigate = useNavigate();
+  const phone = useMedia('(max-width: 760px)');
 
   const open = data?.marketStatus === 'OPEN';
   const next = data ? new Date(data.stats.nextRefresh) : null;
-  const selected = data?.predictions.find((p) => p.id === openId) ?? null;
   const totals = perf.data?.totals;
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">
+      <div className="m-ticker" aria-label="Last prices">
+        {PAIRS.map((pair) => {
+          const q = data?.prices.find((x) => x.pairCode === pair);
+          const ch = q?.changePercent ?? null;
+          return (
+            <div key={pair}>
+              <b>{pair}</b>
+              <span>
+                <strong className="num">{price(pair, q?.price)}</strong>
+                <em className={`num ${ch === null ? '' : ch >= 0 ? 'up' : 'down'}`}>
+                  {signedPercent(ch)}
+                </em>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <section className="ov-hero" aria-label="Session now">
+        <SessionDial size={phone ? 120 : 210} marketOpen={open || !data} label="UTC" />
+        <div className="ov-hero-copy">
+          <span className="ov-hero-eyebrow">
             {longDate(new Date(now), timeZone)}
-            {data && (
-              <>
-                <span>·</span>
-                {open ? `${data.currentSession} session` : 'Weekend'}
-              </>
-            )}
-          </div>
+            {data && (open ? ` · ${data.currentSession} session` : ' · Weekend')}
+          </span>
           <h1>
             {!data
               ? 'Overview'
@@ -77,7 +92,16 @@ export default function Overview() {
                 : `Spot FX reopens ${dayDate(data.stats.nextRefresh, timeZone)} at ${time(data.stats.nextRefresh, timeZone)} ${tzLabel(timeZone)}. Use the weekend for next week's preparation.`}
           </p>
         </div>
-      </div>
+        <div className="ov-hero-next">
+          <span>{open ? 'Next signal in' : 'Market opens in'}</span>
+          <strong>{next ? duration(next.getTime() - now) : '—'}{phone && next ? ` · ${time(next, timeZone)}` : ''}</strong>
+          <em>
+            {next
+              ? `${dayDate(next, timeZone)}, ${time(next, timeZone)} ${tzLabel(timeZone)}`
+              : 'Asia, London and New York windows'}
+          </em>
+        </div>
+      </section>
 
       <div className="stack">
         <FeedBanner />
@@ -143,7 +167,7 @@ export default function Overview() {
                 : 'In the history window'}
             </span>
           </div>
-          <div className="kpi">
+          <div className="kpi kpi-lilac">
             <span
               className="label"
               data-tip="When the next session window opens: Asia 00:00, London 07:00, New York 12:00 UTC."
@@ -161,11 +185,20 @@ export default function Overview() {
           </div>
         </section>
 
-        <div className="section-title">
-          <h2>{open || !data ? 'Current signals' : 'Week ahead'}</h2>
+        <div className="ov-section-head">
+          <div>
+            <h2>{open || !data ? 'Current signals' : 'Week ahead'}</h2>
+            {open && data && (
+              <p>
+                {data.currentSession} window
+                {data.predictions[0]
+                  ? ` · until ${time(data.predictions[0].expiresAt, timeZone)} ${tzLabel(timeZone)}`
+                  : ''}
+              </p>
+            )}
+          </div>
           <Link to={open || !data ? '/app/signals' : '/app/outlook'}>
-            {open || !data ? 'Charts & reasoning' : 'Full outlook'}{' '}
-            <Icon name="arrowRight" size={13} />
+            {open || !data ? 'Charts & reasoning' : 'Full outlook'}
           </Link>
         </div>
 
@@ -183,16 +216,8 @@ export default function Overview() {
                   prediction={prediction}
                   last={lastPrice(data, prediction.pairCode)}
                   size={<TicketSize prediction={prediction} />}
-                  onOpen={() => {
-                    openDrawerHistory();
-                    setFocusTrade(false);
-                    setOpenId(prediction.id);
-                  }}
-                  onLogTrade={() => {
-                    openDrawerHistory();
-                    setFocusTrade(true);
-                    setOpenId(prediction.id);
-                  }}
+                  onOpen={() => navigate(`/app/plan/${prediction.id}`)}
+                  onLogTrade={() => navigate(`/app/plan/${prediction.id}?log=1`)}
                 />
               ))}
             </div>
@@ -228,21 +253,22 @@ export default function Overview() {
 
         <SessionMap marketOpen={open} />
 
-        <div className="grid-split">
-          <section className="panel">
-            <div className="panel-head">
+        <div className="ov-pair">
+          <section className="card ov-list">
+            <div className="card-row-head">
               <div>
                 <h2>Upcoming catalysts</h2>
-                <p>USD, EUR and JPY releases · {tzLabel(timeZone)}</p>
+                <p>
+                  USD, EUR and JPY releases · {longDate(new Date(now), timeZone)} ·{' '}
+                  {tzLabel(timeZone)}
+                </p>
               </div>
-              <Link to="/app/calendar" className="btn btn-ghost btn-sm">
-                Calendar <Icon name="arrowRight" size={13} />
-              </Link>
+              <Link to="/app/calendar">Calendar</Link>
             </div>
             {data && data.events.length > 0 ? (
-              <div className="rows">
+              <div className="ev-list">
                 {data.events.slice(0, 5).map((event) => (
-                  <EventRow key={event.id} event={event} showDay />
+                  <EventRow key={event.id} event={event} />
                 ))}
               </div>
             ) : (
@@ -252,43 +278,40 @@ export default function Overview() {
             )}
           </section>
 
-          <section className="panel">
-            <div className="panel-head">
+          <section className="card ov-list">
+            <div className="card-row-head">
               <div>
                 <h2>Recent outcomes</h2>
                 <p>Settled against the price path</p>
               </div>
-              <Link to="/app/performance" className="btn btn-ghost btn-sm">
-                History <Icon name="arrowRight" size={13} />
-              </Link>
+              <Link to="/app/performance">History</Link>
             </div>
             {data && data.history.length > 0 ? (
-              <div className="rows">
-                {data.history.slice(0, 5).map((p) => (
-                  <div className="row" key={p.id}>
-                    <span className={`tag tag-${directionTone(p.direction)}`}>
-                      {callLabel(p)}
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="row-title mono">{p.pairCode}</div>
-                      <div className="row-sub">
-                        {dayDate(p.validFrom, timeZone)} · {p.session}
-                      </div>
-                    </div>
-                    <div
-                      className="row-end"
-                      style={{ display: 'grid', justifyItems: 'end', gap: 3 }}
-                    >
-                      <OutcomeTag status={p.outcome?.status ?? 'PENDING'} />
-                      <span className="num">
-                        {p.outcome?.movementPips !== null &&
-                        p.outcome?.movementPips !== undefined
-                          ? `${signedPips(p.outcome.movementPips)}p`
-                          : ''}
+              <div className="ev-list">
+                {data.history.slice(0, 5).map((p) => {
+                  const pips = p.outcome?.movementPips;
+                  return (
+                    <Link className="oc-row" key={p.id} to={`/app/plan/${p.id}`}>
+                      <span className={`chip chip-${directionTone(p.direction)}`}>
+                        {callLabel(p)}
                       </span>
-                    </div>
-                  </div>
-                ))}
+                      <span className="ev-copy">
+                        <strong>{p.pairCode}</strong>
+                        <span>
+                          {dayDate(p.validFrom, timeZone)} · {p.session}
+                        </span>
+                      </span>
+                      <OutcomeTag status={p.outcome?.status ?? 'PENDING'} />
+                      <span
+                        className={`num oc-pips${pips ? (pips > 0 ? ' up' : ' down') : ''}`}
+                      >
+                        {pips !== null && pips !== undefined && pips !== 0
+                          ? signedPips(pips)
+                          : '—'}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
               <Empty icon="activity" title="No settled signals yet">
@@ -306,14 +329,6 @@ export default function Overview() {
         </p>
       </div>
 
-      {selected && (
-        <SignalDrawer
-          prediction={selected}
-          last={lastPrice(data, selected.pairCode)}
-          onClose={() => setOpenId(null)}
-          focus={focusTrade ? 'trade' : undefined}
-        />
-      )}
     </>
   );
 }

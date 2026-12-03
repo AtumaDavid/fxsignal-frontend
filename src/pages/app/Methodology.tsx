@@ -26,9 +26,20 @@ export default function Methodology() {
         </div>
       </div>
 
+      <div className="doc-layout">
+        <nav className="doc-nav" aria-label="On this page">
+          <span>On this page</span>
+          <a href="#m1">1. Context, execution, confirmation</a>
+          <a href="#m2">2. Levels</a>
+          <a href="#m3">3. Cadence</a>
+          <a href="#m4">4. The H1 checkpoint</a>
+          <a href="#m5">5. Scoring</a>
+          <a href="#m6">6. Sessions and killzones</a>
+          <a href="#m7">Limits</a>
+        </nav>
       <article className="doc">
-        <section>
-          <h2>1. Context, execution, confirmation</h2>
+        <section className="doc-card" id="m1">
+          <h2 className="doc-h"><span className="doc-num">1</span>Context, execution, confirmation</h2>
           <p>
             Each timeframe has one job. For each pair the engine computes EMA
             20/50/200, RSI 14, ATR 14 and swing structure on four timeframes and
@@ -103,8 +114,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section>
-          <h2>2. Levels: H1 execution, at least 1:2 after costs</h2>
+        <section className="doc-card" id="m2">
+          <h2 className="doc-h"><span className="doc-num">2</span>Levels: H1 execution, at least 1:2 after costs</h2>
           <ul>
             <li>
               The entry zone is centred on the current price and sized from H1
@@ -165,8 +176,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section>
-          <h2>3. Cadence</h2>
+        <section className="doc-card" id="m3">
+          <h2 className="doc-h"><span className="doc-num">3</span>Cadence</h2>
           <p>
             Signals follow the trading sessions, not a fixed clock. Each pair
             gets one call per window: <strong>Asia</strong> 00:00–07:00 UTC (a
@@ -186,8 +197,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section>
-          <h2>4. The H1 checkpoint</h2>
+        <section className="doc-card" id="m4">
+          <h2 className="doc-h"><span className="doc-num">4</span>The H1 checkpoint</h2>
           <p>
             H1 is the execution timeframe, so every closed H1 candle is a
             checkpoint for each open signal and trade. No model calls are
@@ -218,8 +229,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section>
-          <h2>5. Scoring</h2>
+        <section className="doc-card" id="m5">
+          <h2 className="doc-h"><span className="doc-num">5</span>Scoring</h2>
           <p>
             After a window closes, its signal is replayed against M15 candles
             (H1 if M15 is unavailable):
@@ -281,8 +292,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section>
-          <h2>6. Sessions and killzones</h2>
+        <section className="doc-card" id="m6">
+          <h2 className="doc-h"><span className="doc-num">6</span>Sessions and killzones</h2>
           <p>
             All windows are fixed in UTC, the clock the FX market is scheduled
             on. The last column shows the same window in your time zone (
@@ -327,8 +338,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section>
-          <h2>Limits</h2>
+        <section className="doc-card" id="m7">
+          <h2 className="doc-h"><span className="doc-num">i</span>Limits</h2>
           <p>
             Two pairs only. Prices come from Twelve Data on a rate-limited
             plan and the calendar from ForexFactory's public feed, so a
@@ -348,6 +359,7 @@ export default function Methodology() {
           </p>
         </section>
       </article>
+      </div>
     </>
   );
 }

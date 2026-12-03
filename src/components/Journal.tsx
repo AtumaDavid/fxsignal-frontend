@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from './Icon';
 import { OutcomeTag } from './Market';
-import { SignalDrawer } from './SignalDrawer';
 import { Select, type SelectOption } from './ui/Select';
 import { Empty } from './ui/Empty';
 import { getHistory } from '../lib/api';
@@ -64,7 +63,7 @@ export function Journal() {
   const [page, setPage] = useState<HistoryPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -104,7 +103,6 @@ export function Journal() {
       ),
     [page, result]
   );
-  const selected = rows.find((p) => p.id === openId) ?? null;
 
   return (
     <section className="panel">
@@ -222,6 +220,7 @@ export function Journal() {
                 >
                   Pips
                 </th>
+                <th className="r">Details</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +229,7 @@ export function Journal() {
                 return (
                   <tr
                     key={p.id}
-                    onClick={() => setOpenId(p.id)}
+                    onClick={() => navigate(`/app/plan/${p.id}`)}
                     style={{ cursor: 'pointer' }}
                   >
                     <td>
@@ -243,7 +242,7 @@ export function Journal() {
                     </td>
                     <td className="strong mono">{p.pairCode}</td>
                     <td>
-                      <span className={`tag tag-${directionTone(p.direction)}`}>
+                      <span className={`chip chip-${directionTone(p.direction)}`}>
                         {callLabel(p)}
                       </span>
                     </td>
@@ -266,6 +265,15 @@ export function Journal() {
                     >
                       {move === null ? '—' : signedPips(move)}
                     </td>
+                    <td className="r">
+                      <Link
+                        className="open-pill"
+                        to={`/app/plan/${p.id}`}
+                        onClick={(ev) => ev.stopPropagation()}
+                      >
+                        Open
+                      </Link>
+                    </td>
                   </tr>
                 );
               })}
@@ -280,9 +288,6 @@ export function Journal() {
         reasoning.
       </div>
 
-      {selected && (
-        <SignalDrawer prediction={selected} onClose={() => setOpenId(null)} />
-      )}
     </section>
   );
 }

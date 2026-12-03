@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { time, tzLabel } from '../lib/format';
 import { blackoutOf, explain, pairsFor, pausesEntries } from '../lib/news';
 import { usePrefs } from '../lib/prefs';
@@ -17,16 +18,19 @@ export function NewsNote({ event }: { event: MarketEvent }) {
     <div className="news-note">
       {pauses && (
         <div className="news-pause">
-          No new {pairsFor(event.currency).join(' or ')} entries{' '}
+          <strong>No new {pairsFor(event.currency).join(' or ')} entries</strong>
           <span className="num">
-            {time(new Date(window.from), timeZone)}–{time(new Date(window.to), timeZone)}
-          </span>{' '}
-          {tzLabel(timeZone)}
+            {time(new Date(window.from), timeZone)}–{time(new Date(window.to), timeZone)}{' '}
+            {tzLabel(timeZone)}
+          </span>
         </div>
       )}
       {entry && (
         <details className="news-explain">
-          <summary>What is {entry.name}?</summary>
+          <summary>
+            <span>What is {entry.name}?</span>
+            <Icon name="chevron" size={20} />
+          </summary>
           <p>{entry.what}</p>
           <p>
             <strong>Why it matters: </strong>

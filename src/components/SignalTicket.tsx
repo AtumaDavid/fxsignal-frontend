@@ -91,6 +91,7 @@ export function PriceLadder({
         <span className="ladder-zone" style={span(p.entryLow, p.entryHigh)} />
         <span
           className="ladder-tick stop"
+          data-label="Stop"
           style={{ left: `${pos(p.invalidationPrice)}%` }}
         />
         {tps ? (
@@ -98,6 +99,7 @@ export function PriceLadder({
             <span
               key={i}
               className={`ladder-tick target tp${i + 1}${hits > i ? ' hit' : ''}`}
+              data-label={`TP${i + 1}`}
               style={{ left: `${pos(level)}%` }}
               data-tip={`TP${i + 1} ${price(p.pairCode, level)}: close a third here.`}
             />
@@ -105,6 +107,7 @@ export function PriceLadder({
         ) : (
           <span
             className="ladder-tick target"
+            data-label="Target"
             style={{ left: `${pos(p.targetPrice)}%` }}
           />
         )}
@@ -685,7 +688,7 @@ export function SignalTicket({
         </div>
         {onLogTrade && tradeable && (
           <button
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost"
             onClick={onLogTrade}
             data-tip="Save this trade to your journal, prefilled from the signal. The exit is filled in automatically when your stop or target is hit."
           >
@@ -694,11 +697,11 @@ export function SignalTicket({
         )}
         {onOpen && (
           <button
-            className="btn btn-primary btn-sm"
+            className="btn btn-secondary"
             onClick={onOpen}
             data-tip="The full plan: chart, position size for your account, your trade and why this call was made."
           >
-            Open plan <Icon name="arrowRight" size={13} />
+            Open plan
           </button>
         )}
       </div>
