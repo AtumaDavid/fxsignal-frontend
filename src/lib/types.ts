@@ -925,3 +925,109 @@ export interface NgxStockDetail {
   history: NgxDailyPrice[];
   disclosures: NgxDisclosure[];
 }
+
+export type NgxHorizon = 'WEEK' | 'MONTH' | 'QUARTER' | 'LONG';
+
+export interface NgxPickResult {
+  last: number | null;
+  lastDate: string | null;
+  returnPct: number | null;
+  asiPct: number | null;
+  outcome: 'TARGET' | 'STOP' | 'OPEN' | 'ENDED';
+  outcomeDate: string | null;
+}
+
+export interface NgxPick {
+  id: number;
+  symbol: string;
+  name: string;
+  sector: string | null;
+  action: 'BUY' | 'HOLD' | 'SELL' | 'AVOID';
+  conviction: number;
+  entryPrice: number;
+  target: number | null;
+  stop: number | null;
+  rationale: string;
+  catalysts: string[];
+  risks: string[];
+  result: NgxPickResult;
+}
+
+export interface NgxPickRun {
+  id: number;
+  horizon: NgxHorizon;
+  period: string;
+  status: 'RUNNING' | 'DONE' | 'FAILED';
+  priceDate: string | null;
+  asiAtRun: number | null;
+  marketView: string | null;
+  model: string | null;
+  newsCount: number;
+  createdAt: string;
+  finishedAt: string | null;
+  label: string;
+  picks: NgxPick[];
+}
+
+export interface NgxPicksOverview {
+  horizon: NgxHorizon;
+  label: string;
+  enabled: boolean;
+  running: boolean;
+  lastError: string | null;
+  latest: NgxPickRun | null;
+  history: {
+    id: number;
+    period: string;
+    createdAt: string;
+    picks: number;
+    buyAvgReturn: number | null;
+    asiReturn: number | null;
+    targets: number;
+    stops: number;
+  }[];
+}
+
+export interface NgxNewsItem {
+  id: number;
+  link: string;
+  source: string;
+  title: string;
+  summary: string | null;
+  symbols: string;
+  publishedAt: string;
+}
+
+/** A stock idea as Pro users see it (no model internals). */
+export interface StockIdea {
+  symbol: string;
+  name: string;
+  sector: string | null;
+  action: 'BUY' | 'HOLD' | 'SELL' | 'AVOID';
+  conviction: number;
+  entryPrice: number;
+  target: number | null;
+  stop: number | null;
+  rationale: string;
+  catalysts: string[];
+  risks: string[];
+  result: NgxPickResult;
+}
+
+export interface StockPicksRun {
+  period: string;
+  createdAt: string;
+  priceDate: string | null;
+  marketView: string | null;
+  buys: StockIdea[];
+  others: StockIdea[];
+}
+
+export interface StockPicks {
+  horizon: NgxHorizon;
+  label: string;
+  locked: boolean;
+  /** Pro: the full run. Free: only its period and how many buy ideas it has. */
+  run: StockPicksRun | { period: string; createdAt: string; buyCount: number } | null;
+  previous?: { period: string; buyAvgReturn: number; asiReturn: number | null } | null;
+}

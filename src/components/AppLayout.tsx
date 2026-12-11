@@ -67,6 +67,12 @@ const MARKET_NAV: NavItem[] = [
     tip: 'The week in one page: results, best and worst trades, and how you did.',
   },
   {
+    to: '/app/stocks',
+    label: 'Stock ideas',
+    icon: 'arrowUpRight',
+    tip: 'Pro: AI picks of Nigerian stocks to buy this week, month and quarter.',
+  },
+  {
     to: '/app/journal',
     label: 'My journal',
     icon: 'book',
@@ -109,6 +115,7 @@ const TITLES: Record<string, string> = {
   '/app/performance': 'Performance',
   '/app/journal': 'My journal',
   '/app/recap': 'Weekly recap',
+  '/app/stocks': 'Stock ideas',
   '/app/notifications': 'Notifications',
   '/admin': 'Admin',
   '/app/billing': 'Plan & billing',

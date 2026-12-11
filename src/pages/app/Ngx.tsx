@@ -8,6 +8,7 @@ import { relative, useNow } from '../../lib/format';
 import type {
   NgxDisclosure,
   NgxMarket,
+  NgxNewsItem,
   NgxStatus,
   NgxStockDetail,
   NgxStockRow,
@@ -298,6 +299,54 @@ function Filings({ symbol }: { symbol?: string }) {
   );
 }
 
+function NewsCard({ symbol }: { symbol?: string }) {
+  const now = useNow(60_000);
+  const [items, setItems] = useState<NgxNewsItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    ngxApi
+      .news(symbol, c.signal)
+      .then((r) => setItems(r.items))
+      .catch((err) => {
+        if (!c.signal.aborted) setError(errorText(err, 'News unavailable.'));
+      });
+    return () => c.abort();
+  }, [symbol]);
+  return (
+    <section className="card ngx-card">
+      <div className="card-row-head">
+        <div>
+          <h3>{symbol ? 'In the news' : 'Market news'}</h3>
+          <p>Nairametrics, BusinessDay and Punch, every 2 hours. The AI reads these for its picks.</p>
+        </div>
+      </div>
+      {error ? (
+        <p className="ngx-note">{error}</p>
+      ) : !items ? (
+        <p className="ngx-note">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="ngx-note">{symbol ? 'No stories mention this company yet.' : 'No stories collected yet.'}</p>
+      ) : (
+        <div className="ngx-filings">
+          {items.slice(0, symbol ? 10 : 12).map((n) => (
+            <a key={n.id} className="ngx-filing no-sym" href={n.link} target="_blank" rel="noopener noreferrer">
+              <span className="ngx-filing-copy">
+                <strong>{n.title}</strong>
+                <span>
+                  {n.source} · {relative(n.publishedAt, now)}
+                  {n.symbols ? ` · ${n.symbols.split(',').join(', ')}` : ''}
+                </span>
+              </span>
+              <Icon name="external" size={16} />
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ---- stock table --------------------------------------------------------------
 
 type View = 'cap' | 'gainers' | 'losers' | 'volume';
@@ -502,6 +551,9 @@ export default function NgxPage() {
               {status.enabled ? 'Collecting daily' : 'API key missing'}
             </span>
           )}
+          <Link to="/admin/ngx/picks" className="btn btn-plum">
+            <Icon name="sparkle" size={18} /> AI picks
+          </Link>
           <button
             type="button"
             className="btn btn-white"
@@ -619,7 +671,10 @@ export default function NgxPage() {
             <StocksTable stocks={stocks.stocks} date={stocks.date} />
           )}
 
-          <Filings />
+          <div className="ngx-cols">
+            <Filings />
+            <NewsCard />
+          </div>
 
           <p className="ngx-foot">
             Data: NGN Market (free plan, end of day). Last filing synced{' '}
@@ -783,7 +838,10 @@ export function NgxStockPage() {
                 </div>
               )}
             </section>
-            <Filings symbol={data.symbol} />
+            <div className="stack">
+              <Filings symbol={data.symbol} />
+              <NewsCard symbol={data.symbol} />
+            </div>
           </div>
         </>
       )}

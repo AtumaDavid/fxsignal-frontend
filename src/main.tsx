@@ -24,6 +24,8 @@ import Recap from './pages/app/Recap';
 import Notifications from './pages/app/Notifications';
 import Admin, { AdminUserPage } from './pages/app/Admin';
 import NgxPage, { NgxStockPage } from './pages/app/Ngx';
+import NgxPicks from './pages/app/NgxPicks';
+import Stocks from './pages/app/Stocks';
 import { AdminLayout } from './components/AdminLayout';
 import './index.css';
 import { registerServiceWorker } from './lib/push';
@@ -57,6 +59,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route index element={<Admin />} />
                 <Route path="users/:id" element={<AdminUserPage />} />
                 <Route path="ngx" element={<NgxPage />} />
+                <Route path="ngx/picks" element={<NgxPicks />} />
                 <Route path="ngx/:symbol" element={<NgxStockPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -78,6 +81,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route index element={<Admin />} />
                 <Route path="users/:id" element={<AdminUserPage />} />
                 <Route path="ngx" element={<NgxPage />} />
+                <Route path="ngx/picks" element={<NgxPicks />} />
                 <Route path="ngx/:symbol" element={<NgxStockPage />} />
               </Route>
               <Route
@@ -96,6 +100,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="performance" element={<Performance />} />
                 <Route path="journal" element={<MyJournal />} />
                 <Route path="recap" element={<Recap />} />
+                <Route path="stocks" element={<Stocks />} />
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="admin" element={<Navigate to="/admin" replace />} />
                 <Route path="billing" element={<Billing />} />

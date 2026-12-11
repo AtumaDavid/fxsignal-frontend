@@ -36,6 +36,11 @@ import type {
   NgxStockRow,
   NgxStockDetail,
   NgxDisclosure,
+  NgxHorizon,
+  StockPicks,
+  NgxPicksOverview,
+  NgxPickRun,
+  NgxNewsItem,
 } from './types';
 import type { RiskPrefs } from './guardrails';
 
@@ -378,6 +383,11 @@ export const riskApi = {
 
 // ---- NGX (Nigerian Exchange), admin only --------------------------------------
 
+export const stocksApi = {
+  picks: (horizon: NgxHorizon, signal?: AbortSignal) =>
+    request<StockPicks>(`/stocks/picks?horizon=${horizon}`, { signal }),
+};
+
 export const ngxApi = {
   status: (signal?: AbortSignal) => request<NgxStatus>('/ngx/status', { signal }),
   market: (days = 365, signal?: AbortSignal) =>
@@ -394,6 +404,15 @@ export const ngxApi = {
   collect: () =>
     request<{ captured: string | null; disclosuresAdded: number; status: NgxStatus }>('/ngx/collect', {
       method: 'POST',
+    }),
+  picks: (horizon: NgxHorizon, signal?: AbortSignal) =>
+    request<NgxPicksOverview>(`/ngx/picks?horizon=${horizon}`, { signal }),
+  pickRun: (id: number, signal?: AbortSignal) => request<NgxPickRun>(`/ngx/picks/runs/${id}`, { signal }),
+  runPicks: (horizon: NgxHorizon) =>
+    request<{ started: boolean }>('/ngx/picks/run', { method: 'POST', body: { horizon } }),
+  news: (symbol?: string, signal?: AbortSignal) =>
+    request<{ items: NgxNewsItem[] }>(`/ngx/news?limit=30${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ''}`, {
+      signal,
     }),
 };
 
