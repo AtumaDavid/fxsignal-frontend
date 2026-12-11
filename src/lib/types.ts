@@ -831,3 +831,97 @@ export interface ResearchMilestone {
   reviewedAt: string | null;
   note: string | null;
 }
+
+// ---- NGX (Nigerian Exchange) research data, admin only ------------------------
+
+export interface NgxStatus {
+  enabled: boolean;
+  usage: { plan: string; calls_used: number; calls_remaining: number; reset_at: string } | null;
+  tradingDays: number;
+  firstDay: string | null;
+  lastDay: string | null;
+  companies: number;
+  priceRows: number;
+  disclosures: number;
+  lastDisclosureAt: string | null;
+}
+
+export interface NgxMarketDay {
+  date: string;
+  asi: number;
+  asiChange: number | null;
+  asiChangePercent: number | null;
+  deals: number | null;
+  volume: number | null;
+  valueTraded: number | null;
+  marketCapEquity: number | null;
+  advancers: number | null;
+  decliners: number | null;
+  unchanged: number | null;
+}
+
+export interface NgxIndexDay {
+  symbol: string;
+  date: string;
+  name: string | null;
+  value: number;
+  changePercent: number | null;
+}
+
+export interface NgxMarket {
+  latest: NgxMarketDay | null;
+  history: NgxMarketDay[];
+  indices: NgxIndexDay[];
+}
+
+export interface NgxStockRow {
+  symbol: string;
+  name: string;
+  sector: string | null;
+  close: number;
+  prevClose: number | null;
+  high: number | null;
+  low: number | null;
+  changePercent: number | null;
+  volume: number | null;
+  marketCap: number | null;
+}
+
+export interface NgxDailyPrice {
+  date: string;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  close: number;
+  prevClose: number | null;
+  volume: number | null;
+  valueTraded: number | null;
+  marketCap: number | null;
+  changePercent: number | null;
+  source: string;
+}
+
+export interface NgxDisclosure {
+  id: number;
+  documentUrl: string;
+  symbol: string | null;
+  companyName: string;
+  title: string;
+  category: string | null;
+  submissionType: string | null;
+  disclosedAt: string;
+}
+
+export interface NgxStockDetail {
+  symbol: string;
+  company: {
+    symbol: string;
+    name: string;
+    sector: string | null;
+    subSector: string | null;
+    classification: string | null;
+    sharesOutstanding: number | null;
+  } | null;
+  history: NgxDailyPrice[];
+  disclosures: NgxDisclosure[];
+}

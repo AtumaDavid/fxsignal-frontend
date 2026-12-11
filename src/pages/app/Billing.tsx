@@ -67,34 +67,30 @@ export default function Billing() {
   const current = account?.plan.id ?? 'FREE';
 
   return (
-    <>
-      <div className="page-head">
-        <div>
-          <h1>Plan & billing</h1>
-          <p>
-            Both plans get every signal and every weekly outlook. Pro adds depth
-            to the track record.
-          </p>
-        </div>
-      </div>
+    <div className="bl">
+      <header className="wa-head">
+        <h1>Plan &amp; billing</h1>
+        <p>
+          Both plans get every signal and every weekly outlook. Pro adds depth
+          to the track record.
+        </p>
+      </header>
 
       {error ? (
-        <div className="panel">
+        <section className="card">
           <Empty icon="card" title="Billing unavailable">
             {error}
           </Empty>
-        </div>
+        </section>
       ) : !account ? (
-        <div className="panel panel-body">
-          <div className="skeleton" style={{ height: 120 }} />
+        <div className="stack">
+          <div className="skeleton" style={{ height: 150, borderRadius: 28 }} />
+          <div className="skeleton" style={{ height: 420, borderRadius: 32 }} />
         </div>
       ) : (
-        <div className="stack">
-          <section
-            className="kpis"
-            style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
-          >
-            <div className="kpi">
+        <>
+          <section className="bl-kpis">
+            <div className="kpi kpi-plum">
               <span className="label">Current plan</span>
               <div className="kpi-value">{account.plan.name}</div>
               <span className="kpi-note">
@@ -105,7 +101,7 @@ export default function Billing() {
               <span className="label">History depth</span>
               <div className="kpi-value">
                 {account.plan.limits.historyDays}
-                <small>days</small>
+                <small> days</small>
               </div>
               <span className="kpi-note">
                 Up to {account.plan.limits.historyLimit} rows per query
@@ -115,7 +111,7 @@ export default function Billing() {
               <span className="label">Engine record</span>
               <div className="kpi-value">
                 {account.usage.hits}
-                <small>/ {account.usage.hits + account.usage.misses}</small>
+                <small> / {account.usage.hits + account.usage.misses}</small>
               </div>
               <span className="kpi-note">
                 Targets reached of scored trades, all time
@@ -124,63 +120,71 @@ export default function Billing() {
           </section>
 
           {notice && (
-            <div className={`alert alert-${notice.tone}`} role="status">
-              <Icon
-                name={notice.tone === 'success' ? 'check' : 'info'}
-                size={14}
-              />
+            <div className={`bl-notice ${notice.tone}`} role="status">
+              <Icon name={notice.tone === 'success' ? 'check' : 'info'} size={18} />
               {notice.text}
             </div>
           )}
 
-          <div className="plans">
-            {plans.map((plan) => {
-              const isCurrent = plan.id === current;
-              return (
-                <div className="plan" key={plan.id}>
-                  <div className="plan-name">
-                    {plan.name}
-                    {isCurrent && <span className="tag">Current</span>}
-                  </div>
-                  <div className="plan-price">
-                    <strong>{plan.price}</strong>
-                    <span>{plan.cadence}</span>
-                  </div>
-                  <p>{plan.blurb}</p>
-                  <ul>
-                    {plan.features.map((feature) => (
-                      <li key={feature}>
-                        <Icon name="check" size={14} />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    className={`btn btn-lg ${plan.id === 'PRO' && !isCurrent ? 'btn-primary' : 'btn-secondary'}`}
-                    disabled={isCurrent || busy !== null}
-                    onClick={() =>
-                      void change(plan.id === 'PRO' ? 'PRO' : 'FREE')
-                    }
-                  >
-                    {busy === plan.id && <Spinner />}
-                    {isCurrent
-                      ? 'Your plan'
-                      : plan.id === 'PRO'
-                        ? 'Upgrade to Pro'
-                        : 'Switch to Free'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <section className="bl-plans-wrap">
+            <h2 className="bl-h2">Your plan</h2>
+            <div className="bl-plans">
+              {plans.map((plan) => {
+                const isCurrent = plan.id === current;
+                const pro = plan.id === 'PRO';
+                return (
+                  <section className={`bl-plan${pro ? ' pro' : ''}`} key={plan.id}>
+                    <div className="bl-plan-name">
+                      <span>{plan.name}</span>
+                      {isCurrent && <span className="bl-current">Current plan</span>}
+                    </div>
+                    <div className="bl-price">
+                      <strong>{plan.price}</strong>
+                      <span>{plan.cadence}</span>
+                    </div>
+                    <p className="bl-blurb">{plan.blurb}</p>
+                    <ul className="bl-features">
+                      {plan.features.map((feature) => (
+                        <li key={feature}>
+                          <span className="bl-tick" aria-hidden="true">
+                            <Icon name="check" size={14} />
+                          </span>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    {!isCurrent && (
+                      <button
+                        className={`btn btn-lg ${pro ? 'btn-coral' : 'btn-outline'}`}
+                        disabled={busy !== null}
+                        onClick={() => void change(pro ? 'PRO' : 'FREE')}
+                      >
+                        {busy === plan.id && <Spinner />}
+                        {pro ? 'Upgrade to Pro' : 'Switch to Free'}
+                      </button>
+                    )}
+                    <p className="bl-foot">
+                      {pro
+                        ? 'Renews monthly. Cancel any time.'
+                        : isCurrent
+                          ? 'Your journal and alerts are included on every plan.'
+                          : 'Your journal and alerts stay. History beyond 7 days is hidden until you return to Pro.'}
+                    </p>
+                  </section>
+                );
+              })}
+            </div>
+          </section>
 
-          <p className="disclaimer">
-            <Icon name="info" size={14} />
-            Checkout is simulated in this build: plan changes apply immediately
-            and no card is charged. Connect Stripe in the API before taking real
-            payments.
-          </p>
-        </div>
+          <section className="bl-test">
+            <strong>Test mode</strong>
+            <span>
+              Checkout is simulated in this build: plan changes apply
+              immediately and no card is charged. Connect Stripe in the API
+              before taking real payments.
+            </span>
+          </section>
+        </>
       )}
 
       {pendingPlan === 'FREE' && (
@@ -194,6 +198,6 @@ export default function Billing() {
           onConfirm={() => void applyPlan('FREE')}
         />
       )}
-    </>
+    </div>
   );
 }

@@ -41,11 +41,20 @@ function Check({
   hint?: string;
 }) {
   return (
-    <div className="admin-check" data-tip={hint}>
-      <span className={`dot ${ok ? 'dot-up' : 'dot-down'}`} />
-      <span>{label}</span>
-      <strong className={ok ? 'up' : 'down'}>{ok ? 'OK' : 'Off'}</strong>
-    </div>
+    <details className="adm-check">
+      <summary>
+        <span className="adm-check-label">{label}</span>
+        <span className="adm-check-end">
+          <span className={`chip ${ok ? 'chip-up' : 'chip-flat'}`}>{ok ? 'OK' : 'Off'}</span>
+          <span className="adm-check-more">Details</span>
+        </span>
+      </summary>
+      <p>
+        {ok
+          ? 'Configured and running.'
+          : `Not configured on the server${hint ? ` (${hint} in the API .env)` : ''}.`}
+      </p>
+    </details>
   );
 }
 
@@ -152,179 +161,167 @@ function UserDetail({
   const u = detail?.user ?? null;
   const isSelf = me && u && me.id === u.id;
 
+  const closeLabel = (t: AdminUserDetail['trades'][number]) =>
+    t.exitPrice === null
+      ? 'Open'
+      : t.exitReason === 'target'
+        ? 'Target'
+        : t.exitReason === 'stop'
+          ? 'Stop'
+          : t.exitReason === 'breakeven'
+            ? 'Breakeven'
+            : 'Manual';
+
   return (
     <>
-      <div className="plan-page">
-        <button type="button" className="back-pill" onClick={onClose}>
-          <Icon name="arrowLeft" size={18} /> All users
-        </button>
-        <header className="plan-head">
-          <div className="plan-title">
-            <h1 style={{ fontSize: 44 }}>{u ? u.name || u.email : 'User'}</h1>
-            <p>{u ? `${u.email} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</p>
+      <div className="aus">
+        <header className="aus-head">
+          <div className="aus-title">
+            <button type="button" className="ngx-back" onClick={onClose}>
+              <Icon name="arrowLeft" size={16} /> Users
+            </button>
+            <h1>{u ? u.name || u.email : 'User'}</h1>
+            <span>{u ? `${u.email} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</span>
           </div>
           {u && (
-            <div className="plan-tiles">
-              <div className="plan-tile"><span>Plan</span><strong>{u.plan}</strong></div>
-              <div className="plan-tile"><span>Status</span><strong>{u.planStatus}</strong></div>
-            </div>
+            <label className="aus-plan">
+              <span>Plan</span>
+              {saving ? (
+                <Spinner size={18} />
+              ) : (
+                <Select
+                  label={`Plan for ${u.email}`}
+                  value={u.plan === 'PRO' ? 'PRO' : 'FREE'}
+                  onChange={(plan) => void setPlan(plan)}
+                  options={[
+                    { value: 'FREE', label: 'Free' },
+                    { value: 'PRO', label: 'Pro' },
+                  ]}
+                  size="md"
+                  minWidth={140}
+                />
+              )}
+            </label>
           )}
         </header>
-        <section className="card admin-user-body">
-          {error && !detail ? (
-            <div className="alert alert-error">{error}</div>
-          ) : !detail || !u ? (
+
+        {error && <div className="bl-notice error">{error}</div>}
+
+        {!detail || !u ? (
+          !error && (
             <div className="stack">
-              <div className="skeleton" style={{ height: 60 }} />
-              <div className="skeleton" style={{ height: 120 }} />
+              <div className="skeleton" style={{ height: 130, borderRadius: 28 }} />
+              <div className="skeleton" style={{ height: 300, borderRadius: 32 }} />
             </div>
-          ) : (
-            <>
-              {error && <div className="alert alert-error">{error}</div>}
-              <div className="kv">
-                <div>
-                  <span>Plan</span>
-                  <strong>{u.plan}</strong>
-                </div>
-                <div>
-                  <span>Status</span>
-                  <strong>{u.planStatus}</strong>
-                </div>
-                <div>
-                  <span>Last active</span>
-                  <strong>{u.lastSeenAt ? relative(u.lastSeenAt, Date.now()) : '—'}</strong>
-                </div>
-                <div>
-                  <span>Push devices</span>
-                  <strong>{u.pushDevices.length}</strong>
-                </div>
-                <div>
-                  <span>Unread alerts</span>
-                  <strong>{u.unreadNotifications}</strong>
-                </div>
-                <div>
-                  <span>Journal trades</span>
-                  <strong>{detail.trades.length} recent</strong>
-                </div>
-              </div>
-              <div className="detail-section">
+          )
+        ) : (
+          <>
+            <section className="aus-kpis">
+              <div className="kpi">
                 <span className="label">Plan</span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {saving ? (
-                    <Spinner />
-                  ) : (
-                    <Select
-                      label={`Plan for ${u.email}`}
-                      value={u.plan === 'PRO' ? 'PRO' : 'FREE'}
-                      onChange={(plan) => void setPlan(plan)}
-                      options={[
-                        { value: 'FREE', label: 'Free' },
-                        { value: 'PRO', label: 'Pro' },
-                      ]}
-                      active={u.plan === 'PRO'}
-                      minWidth={120}
-                    />
-                  )}
-                </div>
+                <div className="kpi-value">{u.plan === 'PRO' ? 'Pro' : 'Free'}</div>
+                <span className="kpi-note">Status: {u.planStatus.toLowerCase()}</span>
               </div>
-              <div className="detail-section">
-                <span className="label">Recent journal trades</span>
-                {detail.trades.length === 0 ? (
-                  <p className="faint" style={{ fontSize: 15 }}>
-                    No trades logged.
-                  </p>
-                ) : (
-                  <div className="table-wrap panel">
-                    <table className="table">
-                      <thead>
-                        <tr>
-                          <th>Pair</th>
-                          <th>Side</th>
-                          <th className="r">Entry → exit</th>
-                          <th className="r">Pips</th>
-                          <th>Close</th>
+              <div className="kpi">
+                <span className="label">Last active</span>
+                <div className="kpi-value">{u.lastSeenAt ? relative(u.lastSeenAt, Date.now()) : '—'}</div>
+              </div>
+              <div className="kpi">
+                <span className="label">Push devices</span>
+                <div className="kpi-value">{u.pushDevices.length}</div>
+              </div>
+              <div className="kpi">
+                <span className="label">Unread alerts</span>
+                <div className="kpi-value">{u.unreadNotifications}</div>
+              </div>
+              <div className="kpi">
+                <span className="label">Journal trades</span>
+                <div className="kpi-value">{detail.trades.length}</div>
+                <span className="kpi-note">recent</span>
+              </div>
+            </section>
+
+            <section className="card">
+              <h3 className="card-title">Recent journal trades</h3>
+              {detail.trades.length === 0 ? (
+                <p className="ngx-note">No trades logged.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Pair</th>
+                        <th>Side</th>
+                        <th className="r">Entry / exit</th>
+                        <th className="r">Pips</th>
+                        <th>Close</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detail.trades.map((t) => (
+                        <tr key={t.id}>
+                          <td className="strong">{t.pairCode}</td>
+                          <td>
+                            <span className={`chip ${t.side === 'LONG' ? 'chip-up' : 'chip-down'}`}>
+                              {t.side === 'LONG' ? 'Long' : 'Short'}
+                            </span>
+                          </td>
+                          <td className="r num">
+                            {t.entryPrice === null ? '—' : price(t.pairCode, t.entryPrice)} /{' '}
+                            {t.exitPrice === null ? 'open' : price(t.pairCode, t.exitPrice)}
+                          </td>
+                          <td
+                            className={`r num strong ${t.pips !== null && t.exitReason !== 'breakeven' ? (t.pips > 0 ? 'up' : t.pips < 0 ? 'down' : '') : 'faint'}`}
+                          >
+                            {t.pips === null ? '—' : t.exitReason === 'breakeven' ? 'BE' : signedPips(t.pips)}
+                          </td>
+                          <td>{closeLabel(t)}</td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {detail.trades.map((t) => (
-                          <tr key={t.id}>
-                            <td className="strong mono">{t.pairCode}</td>
-                            <td>{t.side === 'LONG' ? 'Long' : 'Short'}</td>
-                            <td className="r num">
-                              {t.entryPrice === null
-                                ? '—'
-                                : price(t.pairCode, t.entryPrice)}{' '}
-                              →{' '}
-                              {t.exitPrice === null
-                                ? 'open'
-                                : price(t.pairCode, t.exitPrice)}
-                            </td>
-                            <td className="r num">
-                              {t.pips === null
-                                ? '—'
-                                : t.exitReason === 'breakeven'
-                                  ? 'BE'
-                                  : signedPips(t.pips)}
-                            </td>
-                            <td className="faint">
-                              {t.exitPrice === null
-                                ? 'Open'
-                                : t.exitReason === 'target'
-                                  ? 'Target'
-                                  : t.exitReason === 'stop'
-                                    ? 'Stop'
-                                    : t.exitReason === 'breakeven'
-                                      ? 'Breakeven'
-                                      : 'Manual'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-              <div className="detail-section">
-                <span className="label">Recent notifications</span>
-                {detail.notifications.length === 0 ? (
-                  <p className="faint" style={{ fontSize: 15 }}>
-                    None.
-                  </p>
-                ) : (
-                  <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-                    {detail.notifications.map((n) => (
-                      <li key={n.id} className="faint" style={{ fontSize: 15 }}>
-                        <span className="strong" style={{ color: 'var(--text-2)' }}>
-                          {n.read ? '' : '● '}
-                          {n.title}
-                        </span>{' '}
-                        · <span className="mono">{n.kind}</span> ·{' '}
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="card">
+              <h3 className="card-title">Recent notifications</h3>
+              {detail.notifications.length === 0 ? (
+                <p className="ngx-note">None.</p>
+              ) : (
+                <div className="aus-notes">
+                  {detail.notifications.map((n) => (
+                    <div key={n.id} className={`aus-note${n.read ? '' : ' unread'}`}>
+                      <strong>{n.title}</strong>
+                      <span>
+                        <code>{n.kind}</code>
                         {relative(n.createdAt, Date.now())}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="detail-section">
-                <span className="label">Danger zone</span>
-                <p className="faint" style={{ fontSize: 15 }}>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="card aus-danger">
+              <div>
+                <h3 className="card-title">Danger zone</h3>
+                <p>
                   {isSelf
                     ? 'You cannot delete your own admin account.'
                     : 'Permanently deletes the account with all trades, alerts and devices. Cannot be undone.'}
                 </p>
-                <div>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    disabled={saving || !!isSelf}
-                    onClick={() => setConfirmDelete(true)}
-                  >
-                    Delete user
-                  </button>
-                </div>
               </div>
-            </>
-          )}
-        </section>
+              <button
+                className="btn btn-peach"
+                disabled={saving || !!isSelf}
+                onClick={() => setConfirmDelete(true)}
+              >
+                Delete user
+              </button>
+            </section>
+          </>
+        )}
       </div>
       {confirmDelete && detail && (
         <ConfirmModal
@@ -966,20 +963,28 @@ export default function Admin() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
+      <header className="ngx-head adm-head">
+        <div className="wa-head">
           <h1>Admin</h1>
           <p>
             Users, signals, announcements, jobs, data credits, alert delivery
             and server health. Refreshes every minute.
           </p>
         </div>
-        <div className="page-actions">
-          <button className="btn btn-secondary" onClick={() => void load()}>
-            <Icon name="refresh" size={14} /> Refresh
+        <div className="ngx-head-actions">
+          {data && (
+            <span className={`chip chip-lg ${problems.length ? 'chip-down' : 'chip-up'}`}>
+              <Icon name={problems.length ? 'info' : 'check'} size={16} />
+              {problems.length
+                ? `${problems.length} thing${problems.length === 1 ? '' : 's'} need${problems.length === 1 ? 's' : ''} attention`
+                : 'All systems normal'}
+            </span>
+          )}
+          <button className="btn btn-white" onClick={() => void load()}>
+            <Icon name="refresh" size={18} /> Refresh
           </button>
         </div>
-      </div>
+      </header>
 
       {error && !data ? (
         <div className="panel">
@@ -995,30 +1000,18 @@ export default function Admin() {
         </div>
       ) : (
         <div className="stack">
-          <section
-            className={`admin-status ${problems.length ? 'bad' : 'good'}`}
-            role="status"
-          >
-            <span
-              className={`dot ${problems.length ? 'dot-down' : 'dot-up'}`}
-            />
-            <div>
-              <strong>
-                {problems.length
-                  ? `${problems.length} thing${problems.length === 1 ? '' : 's'} need${problems.length === 1 ? 's' : ''} attention`
-                  : 'All systems normal'}
-              </strong>
-              {problems.length > 0 && (
-                <ul>
-                  {problems.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
+          {problems.length > 0 && (
+            <section className="adm-problems" role="status">
+              <strong>Needs attention</strong>
+              <ul>
+                {problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          <section className="kpis">
+          <section className="ngx-kpis adm-kpis">
             <div className="kpi">
               <span className="label">Users</span>
               <div className="kpi-value">{data.counts.users}</div>
@@ -1071,12 +1064,10 @@ export default function Admin() {
             </div>
           </section>
 
-          <div className="grid-2" style={{ alignItems: 'start' }}>
-            <section className="panel">
-              <div className="panel-head">
-                <h2>Server health</h2>
-              </div>
-              <div className="admin-facts">
+          <div className="adm-cols">
+            <section className="card adm-health">
+              <h3 className="card-title">Server health</h3>
+              <div className="adm-facts">
                 <div>
                   <span>Uptime</span>
                   <strong>{uptime(data.server.uptimeSec)}</strong>
@@ -1118,7 +1109,7 @@ export default function Admin() {
                   </strong>
                 </div>
               </div>
-              <div className="admin-checks">
+              <div className="adm-checks">
                 <Check
                   ok={data.config.liveData}
                   label="Live market data"
@@ -1147,69 +1138,33 @@ export default function Admin() {
               </div>
             </section>
 
-            <section className="panel">
-              <div className="panel-head">
-                <div>
-                  <h2>Market data</h2>
-                  <p>Newest candle in each cached series</p>
-                </div>
-              </div>
-              <div className="table-wrap">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Series</th>
-                      <th>Newest candle</th>
-                      <th className="r">Age</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.series.map((s) => (
-                      <tr key={s.key}>
-                        <td className="mono strong">{s.key}</td>
-                        <td className="num faint">{s.newest ?? '—'}</td>
-                        <td
-                          className={`r num ${s.backingOff || s.stale ? 'down' : ''}`}
-                        >
-                          {s.ageMinutes === null
-                            ? '—'
-                            : s.ageMinutes < 120
-                              ? `${s.ageMinutes}m`
-                              : `${Math.round(s.ageMinutes / 60)}h`}
-                          {s.backingOff ? ' · backing off' : ''}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="admin-lastsignals">
+            <section className="card adm-side">
+              <h3 className="card-title">Pairs</h3>
+              <div className="adm-pairs">
                 {data.signals.lastByPair.map((s) => (
-                  <div key={s.pairCode}>
-                    <span className="mono strong">{s.pairCode}</span>
-                    <span className="faint">
-                      last signal {relative(s.at, now)} ·{' '}
-                      {s.direction.toLowerCase()}
+                  <div key={s.pairCode} className="adm-pair">
+                    <span className="adm-pair-copy">
+                      <strong>{s.pairCode}</strong>
+                      <span>
+                        last signal {relative(s.at, now)} ·{' '}
+                        {s.direction.toLowerCase()}
+                      </span>
                     </span>
                     <OutcomeTag status={s.status} />
                   </div>
                 ))}
               </div>
-            </section>
-          </div>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <h2>Failed alerts</h2>
-                <p>Email and push deliveries that did not go through</p>
+              <div className="adm-side-head">
+                <div>
+                  <h3 className="card-title">Failed alerts</h3>
+                  <p>Email and push deliveries that did not go through</p>
+                </div>
+                {data.alerts.failures.length > 0 && (
+                  <ClearFailuresButton onCleared={() => void load()} />
+                )}
               </div>
-              {data.alerts.failures.length > 0 && (
-                <ClearFailuresButton onCleared={() => void load()} />
-              )}
-            </div>
             {data.alerts.failures.length === 0 ? (
-              <Empty icon="check" title="No failed deliveries" />
+              <div className="ngx-note adm-ok">No failed deliveries</div>
             ) : (
               <div className="table-wrap">
                 <table className="table">
@@ -1240,6 +1195,45 @@ export default function Admin() {
                 </table>
               </div>
             )}
+            </section>
+          </div>
+
+          <section className="card">
+            <div className="card-row-head">
+              <div>
+                <h2>Market data</h2>
+                <p>Newest candle in each cached series</p>
+              </div>
+            </div>
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Series</th>
+                      <th>Newest candle</th>
+                      <th className="r">Age</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.series.map((s) => (
+                      <tr key={s.key}>
+                        <td className="mono strong">{s.key}</td>
+                        <td className="num faint">{s.newest ?? '—'}</td>
+                        <td
+                          className={`r num ${s.backingOff || s.stale ? 'down' : ''}`}
+                        >
+                          {s.ageMinutes === null
+                            ? '—'
+                            : s.ageMinutes < 120
+                              ? `${s.ageMinutes}m`
+                              : `${Math.round(s.ageMinutes / 60)}h`}
+                          {s.backingOff ? ' · backing off' : ''}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
           </section>
 
           <ResearchReviewPanel />

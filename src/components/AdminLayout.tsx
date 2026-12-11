@@ -15,47 +15,68 @@ import { useAuth } from '../lib/auth';
  * admin.fxsignal.example) and add that origin to the API's FRONTEND_URL.
  * The API rejects every /api/admin call from non-admin accounts either way.
  */
+const LINKS = [
+  { to: '/admin', end: true, icon: 'shield', label: 'Overview' },
+  { to: '/admin/ngx', end: false, icon: 'globe', label: 'Nigerian stocks' },
+] as const;
+
+function initials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join('') || '?'
+  );
+}
+
 export function AdminLayout() {
   const { user, logout } = useAuth();
   if (user && !user.isAdmin) return <Navigate to="/app" replace />;
 
   return (
-    <div className="shell" style={{ gridTemplateColumns: '236px minmax(0, 1fr)' }}>
+    <div className="shell admin-shell">
       <aside className="sidebar" aria-label="Admin">
         <div className="sidebar-top">
-          <span className="brand">
+          <NavLink to="/admin" className="brand">
             <BrandGlyph />
             FXSignal
-          </span>
-          <span className="tag tag-solid">Admin</span>
+          </NavLink>
+          <span className="chip chip-plum">Admin</span>
         </div>
         <nav className="nav-group" aria-label="Admin">
-          <NavLink to="/admin" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            <Icon name="shield" size={16} />
-            Overview
-          </NavLink>
+          {LINKS.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+            >
+              <Icon name={l.icon} size={18} />
+              {l.label}
+            </NavLink>
+          ))}
           <NavLink to="/app" className="nav-link">
-            <Icon name="arrowLeft" size={16} />
+            <Icon name="arrowLeft" size={18} />
             Back to app
           </NavLink>
         </nav>
         <div className="sidebar-foot">
-          <div className="account-chip">
-            <span className="avatar">
-              {(user?.name ?? '?').slice(0, 1).toUpperCase()}
-            </span>
-            <div className="account-chip-copy">
-              <strong>{user?.name}</strong>
-              <span>{user?.email}</span>
+          <div className="account-card">
+            <div className="account-card-who">
+              <span className="avatar">{initials(user?.name ?? '')}</span>
+              <span className="account-chip-copy">
+                <strong>{user?.name}</strong>
+                <span>{user?.email}</span>
+              </span>
             </div>
-            <button
-              className="icon-btn"
-              onClick={() => void logout()}
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <Icon name="logout" size={15} />
-            </button>
+            <div className="account-card-actions">
+              <span className="plan-pill">Owner</span>
+              <button type="button" className="signout-pill" onClick={() => void logout()}>
+                <Icon name="logout" size={16} /> Sign out
+              </button>
+            </div>
           </div>
         </div>
       </aside>

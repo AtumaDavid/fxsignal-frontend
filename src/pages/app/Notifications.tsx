@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { Empty, Spinner } from '../../components/ui/Empty';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
@@ -8,25 +8,60 @@ import { useJournal } from '../../lib/journal';
 import { relative, useNow } from '../../lib/format';
 import type { AppNotification } from '../../lib/types';
 
-const TONE: Record<string, string> = {
-  TARGET_HIT: 'dot-up',
-  STOP_HIT: 'dot-down',
-  TP1_HIT: 'dot-up',
-  TP2_HIT: 'dot-up',
-  TP3_HIT: 'dot-up',
-  TRAIL_STOP_HIT: 'dot-up',
-  CLOSED_EARLY: 'dot-flat',
-  CANCELLED: 'dot-flat',
-  ENTRY_FILLED: 'dot-live',
-  APPROACHING_ZONE: 'dot-live',
-  ZONE_TOUCHED: 'dot-live',
-  CONFIRMATION_EXPIRED: 'dot-flat',
-  ENTRY_BLOCKED_NEWS: 'dot-flat',
-  SETUP_VOID: 'dot-flat',
-  TRADING_PAUSED: 'dot-down',
-  NEWS_SOON: 'dot-live',
-  RESEARCH_REVIEW: 'dot-live',
+/** Badge per alert kind (board: Notifications): colour family + glyph. */
+type Look = 'new' | 'zone' | 'entry' | 'tp' | 'close' | 'stop' | 'exit' | 'cancel' | 'info';
+const LOOK: Record<string, Look> = {
+  SIGNAL_NEW: 'new',
+  APPROACHING_ZONE: 'zone',
+  ZONE_TOUCHED: 'zone',
+  ENTRY_FILLED: 'entry',
+  TP1_HIT: 'tp',
+  TP2_HIT: 'tp',
+  TP3_HIT: 'close',
+  TARGET_HIT: 'close',
+  TRAIL_STOP_HIT: 'close',
+  MY_TRADE_CLOSED: 'close',
+  STOP_HIT: 'stop',
+  TRADING_PAUSED: 'stop',
+  CLOSED_EARLY: 'exit',
+  CANCELLED: 'cancel',
+  CONFIRMATION_EXPIRED: 'cancel',
+  ENTRY_BLOCKED_NEWS: 'cancel',
+  SETUP_VOID: 'cancel',
+  NEWS_SOON: 'info',
+  RESEARCH_REVIEW: 'info',
+  ADMIN_ANNOUNCE: 'info',
 };
+const GLYPH: Record<Look, string> = {
+  new: 'N',
+  zone: 'Z',
+  entry: 'E',
+  tp: '½',
+  close: '✓',
+  stop: '×',
+  exit: '!',
+  cancel: '–',
+  info: 'i',
+};
+const LEGEND: [Look, string, string][] = [
+  ['new', 'New signal', 'A call is published for a session window.'],
+  ['zone', 'Approaching or in the zone', 'Price is near or inside the entry zone; wait for the M15 close.'],
+  ['entry', 'Entry triggered', 'An M15 candle confirmed inside the zone.'],
+  ['tp', 'TP1 / TP2 hit', 'Book a third and move the stop.'],
+  ['close', 'Closed or target hit', 'The trade is finished, in profit or at entry.'],
+  ['stop', 'Stopped out', 'Price traded through the invalidation level.'],
+  ['exit', 'Exit suggested', 'The H1 checkpoint says to close early.'],
+  ['cancel', 'Cancelled, expired or void', 'The setup died before an entry.'],
+];
+
+/** Today / Yesterday / Earlier, by the viewer's own calendar day. */
+function groupOf(iso: string, now: number) {
+  const day = (t: number) => new Date(t).toDateString();
+  const d = new Date(iso).getTime();
+  if (day(d) === day(now)) return 'Today';
+  if (day(d) === day(now - 86_400_000)) return 'Yesterday';
+  return 'Earlier';
+}
 
 type PendingClear = 'read' | 'all' | null;
 
@@ -117,10 +152,18 @@ export default function Notifications() {
 
   const unread = items?.filter((n) => !n.read).length ?? 0;
 
+  const groups: { name: string; items: AppNotification[] }[] = [];
+  for (const n of items ?? []) {
+    const name = groupOf(n.createdAt, now);
+    let g = groups.find((x) => x.name === name);
+    if (!g) groups.push((g = { name, items: [] }));
+    g.items.push(n);
+  }
+
   return (
-    <>
-      <div className="page-head">
-        <div>
+    <div className="nt">
+      <header className="ngx-head">
+        <div className="wa-head">
           <h1>Notifications</h1>
           <p>
             Every signal, entry, target, stop and journal-trade alert. Old
@@ -128,91 +171,112 @@ export default function Notifications() {
             kept) — or delete them yourself here.
           </p>
         </div>
-        <div className="page-actions">
+        <div className="ngx-head-actions">
           {unread > 0 && (
-            <button
-              className="btn btn-secondary"
-              onClick={() => void markAllRead()}
-            >
-              <Icon name="check" size={14} /> Mark all read
+            <button className="btn btn-plum" onClick={() => void markAllRead()}>
+              <Icon name="check" size={18} /> Mark all read
             </button>
           )}
           <button
-            className="btn btn-ghost"
+            className="btn btn-white"
             onClick={() => setPendingClear('read')}
             disabled={!items || items.every((n) => !n.read)}
           >
             Clear read
           </button>
           <button
-            className="btn btn-ghost"
+            className="btn btn-peach"
             onClick={() => setPendingClear('all')}
             disabled={!items || items.length === 0}
           >
             Clear all
           </button>
         </div>
-      </div>
+      </header>
 
-      {error && !items ? (
-        <div className="panel">
-          <Empty icon="bell" title="Notifications unavailable">
-            {error}
-          </Empty>
+      <div className="nt-cols">
+        <div className="nt-list">
+          {error && !items ? (
+            <section className="card">
+              <Empty icon="bell" title="Notifications unavailable">
+                {error}
+              </Empty>
+            </section>
+          ) : !items ? (
+            [0, 1, 2, 3].map((i) => (
+              <div key={i} className="skeleton" style={{ height: 110, borderRadius: 24 }} />
+            ))
+          ) : items.length === 0 ? (
+            <div className="nt-empty">
+              <span className="nt-empty-icon">
+                <Icon name="bell" size={28} />
+              </span>
+              <strong>You’re all caught up</strong>
+              <span>
+                New signals, entries, targets and stops will land here and in
+                the bell at the top.
+              </span>
+              <Link to="/app/settings" className="btn btn-plum">
+                Alert settings
+              </Link>
+            </div>
+          ) : (
+            groups.map((g) => (
+              <section key={g.name} className="nt-group" aria-label={g.name}>
+                <h2>{g.name}</h2>
+                {g.items.map((n) => {
+                  const look = LOOK[n.kind] ?? 'info';
+                  return (
+                    <div key={n.id} className={`nt-item${n.read ? '' : ' unread'}`}>
+                      <button type="button" className="nt-open" onClick={() => openFrom(n)}>
+                        <span className={`nt-badge nt-k-${look}`} aria-hidden="true">
+                          {GLYPH[look]}
+                        </span>
+                        <span className="nt-copy">
+                          <strong>{n.title}</strong>
+                          <span>{n.body}</span>
+                          <em>
+                            {relative(n.createdAt, now)}
+                            {!n.read && <span className="nt-new">New</span>}
+                          </em>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="nt-del"
+                        aria-label={`Delete notification: ${n.title}`}
+                        disabled={busyId === n.id}
+                        onClick={() => void remove(n.id)}
+                      >
+                        {busyId === n.id ? <Spinner size={18} /> : <Icon name="close" size={18} />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </section>
+            ))
+          )}
         </div>
-      ) : !items ? (
-        <div className="panel panel-body stack">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton" style={{ height: 52 }} />
+
+        <aside className="card nt-legend" aria-label="What each alert means">
+          <h3 className="card-title">What each alert means</h3>
+          {LEGEND.map(([look, title, text]) => (
+            <div key={look} className="nt-legend-row">
+              <span className={`nt-badge nt-badge-sm nt-k-${look}`} aria-hidden="true">
+                {GLYPH[look]}
+              </span>
+              <span>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </span>
+            </div>
           ))}
-        </div>
-      ) : items.length === 0 ? (
-        <div className="panel">
-          <Empty icon="bell" title="No notifications">
-            New signals, entries, targets, stops and your journal trades will
-            appear here — and in the bell at the top.
-          </Empty>
-        </div>
-      ) : (
-        <section className="panel">
-          <div className="notif-list">
-            {items.map((n) => (
-              <div
-                key={n.id}
-                className={`notif-row${n.read ? '' : ' unread'}`}
-              >
-                <span className={`dot ${TONE[n.kind] ?? ''}`} />
-                <button
-                  type="button"
-                  className="notif-copy"
-                  style={{ textAlign: 'left' }}
-                  onClick={() => openFrom(n)}
-                >
-                  <strong>{n.title}</strong>
-                  <span>{n.body}</span>
-                  <em>{relative(n.createdAt, now)}</em>
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn notif-delete"
-                  aria-label={`Delete notification: ${n.title}`}
-                  disabled={busyId === n.id}
-                  onClick={() => void remove(n.id)}
-                >
-                  {busyId === n.id ? <Spinner /> : <Icon name="close" size={15} />}
-                </button>
-              </div>
-            ))}
-          </div>
-          <div className="footnote">
-            <Icon name="info" size={13} />
-            Select a notification to open it: alerts about a signal you hold
-            open your journal trade (so a breakeven is one tap), everything
-            else opens the signals. Read notifications can be cleared in bulk;
-            unread ones are kept until you read or delete them.
-          </div>
-        </section>
-      )}
+          <p className="nt-legend-foot">
+            Select a notification to open it. Alerts about a trade you hold
+            open your journal, so a breakeven is one tap.
+          </p>
+        </aside>
+      </div>
 
       {pendingClear && (
         <ConfirmModal
@@ -229,6 +293,6 @@ export default function Notifications() {
           onConfirm={() => void clear(pendingClear)}
         />
       )}
-    </>
+    </div>
   );
 }

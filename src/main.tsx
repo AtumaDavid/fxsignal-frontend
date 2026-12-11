@@ -23,6 +23,7 @@ import MyJournal from './pages/app/MyJournal';
 import Recap from './pages/app/Recap';
 import Notifications from './pages/app/Notifications';
 import Admin, { AdminUserPage } from './pages/app/Admin';
+import NgxPage, { NgxStockPage } from './pages/app/Ngx';
 import { AdminLayout } from './components/AdminLayout';
 import './index.css';
 import { registerServiceWorker } from './lib/push';
@@ -55,6 +56,8 @@ createRoot(document.getElementById('root')!).render(
               >
                 <Route index element={<Admin />} />
                 <Route path="users/:id" element={<AdminUserPage />} />
+                <Route path="ngx" element={<NgxPage />} />
+                <Route path="ngx/:symbol" element={<NgxStockPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Routes>
@@ -74,6 +77,8 @@ createRoot(document.getElementById('root')!).render(
               >
                 <Route index element={<Admin />} />
                 <Route path="users/:id" element={<AdminUserPage />} />
+                <Route path="ngx" element={<NgxPage />} />
+                <Route path="ngx/:symbol" element={<NgxStockPage />} />
               </Route>
               <Route
                 path="/app"

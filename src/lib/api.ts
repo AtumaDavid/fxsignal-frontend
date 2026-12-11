@@ -31,6 +31,11 @@ import type {
   CarryReport,
   ResearchMilestone,
   Prediction,
+  NgxStatus,
+  NgxMarket,
+  NgxStockRow,
+  NgxStockDetail,
+  NgxDisclosure,
 } from './types';
 import type { RiskPrefs } from './guardrails';
 
@@ -369,6 +374,27 @@ export const riskApi = {
   get: () => request<{ prefs: RiskPrefs; mt5: Mt5Account | null }>('/risk'),
   save: (prefs: RiskPrefs) =>
     request<{ prefs: RiskPrefs }>('/risk', { method: 'PUT', body: prefs }),
+};
+
+// ---- NGX (Nigerian Exchange), admin only --------------------------------------
+
+export const ngxApi = {
+  status: (signal?: AbortSignal) => request<NgxStatus>('/ngx/status', { signal }),
+  market: (days = 365, signal?: AbortSignal) =>
+    request<NgxMarket>(`/ngx/market?days=${days}`, { signal }),
+  stocks: (signal?: AbortSignal) =>
+    request<{ date: string | null; stocks: NgxStockRow[] }>('/ngx/stocks?sort=marketCap', { signal }),
+  stock: (symbol: string, signal?: AbortSignal) =>
+    request<NgxStockDetail>(`/ngx/stocks/${encodeURIComponent(symbol)}?days=730`, { signal }),
+  disclosures: (page = 1, symbol?: string, signal?: AbortSignal) =>
+    request<{ items: NgxDisclosure[]; page: number; limit: number; total: number }>(
+      `/ngx/disclosures?${new URLSearchParams({ page: String(page), limit: '25', ...(symbol ? { symbol } : {}) }).toString()}`,
+      { signal }
+    ),
+  collect: () =>
+    request<{ captured: string | null; disclosuresAdded: number; status: NgxStatus }>('/ngx/collect', {
+      method: 'POST',
+    }),
 };
 
 // ---- Admin --------------------------------------------------------------------
