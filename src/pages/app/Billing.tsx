@@ -155,7 +155,7 @@ export default function Billing() {
                     </ul>
                     {!isCurrent && (
                       <button
-                        className={`btn btn-lg ${pro ? 'btn-coral' : 'btn-outline'}`}
+                        className={`btn btn-lg ${pro ? 'btn-accent' : 'btn-outline'}`}
                         disabled={busy !== null}
                         onClick={() => void change(pro ? 'PRO' : 'FREE')}
                       >

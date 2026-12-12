@@ -127,7 +127,7 @@ export default function Calendar() {
                     event.previousValue ? `Prev ${event.previousValue}` : null,
                   ]
                     .filter(Boolean)
-                    .join(' · ');
+                    .join(', ');
                   const imp = event.impact.toLowerCase();
                   return (
                     <article key={event.id} className="cal-ev">

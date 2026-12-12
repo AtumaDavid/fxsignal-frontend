@@ -94,10 +94,10 @@ export function BacktestReport() {
   return (
     <div className="stack" id="backtest">
       <div className="bt-head">
-        <span className="eyebrow">Backtest</span>
         <h2>
+          Backtest:{' '}
           <span className={tone(s.netR)}>{signedR(s.netR)}</span> over{' '}
-          {data.months} month{data.months === 1 ? '' : 's'} · {s.trades} trades
+          {data.months} month{data.months === 1 ? '' : 's'}, {s.trades} trades
         </h2>
         <p>
           The same rules that publish today's signals, replayed over {range}: a
@@ -117,7 +117,7 @@ export function BacktestReport() {
           </span>
           <div className={`kpi-value ${tone(s.netR)}`}>{signedR(s.netR)}</div>
           <span className="kpi-note">
-            <span className={tone(s.netPips)}>{signedPips(s.netPips)}p</span> ·{' '}
+            <span className={tone(s.netPips)}>{signedPips(s.netPips)}p</span>,{' '}
             {signedR(s.avgR)} per trade
           </span>
           {s.monteCarlo && (
@@ -126,7 +126,7 @@ export function BacktestReport() {
               data-tip="The trades resampled 2,000 times: the range the net result falls in 90% of the time, and how often it ends above zero."
             >
               90% range {signedR(s.monteCarlo.netR.p5)} to{' '}
-              {signedR(s.monteCarlo.netR.p95)} ·{' '}
+              {signedR(s.monteCarlo.netR.p95)},{' '}
               {Math.round(s.monteCarlo.probProfit * 100)}% profitable
             </span>
           )}
@@ -149,7 +149,7 @@ export function BacktestReport() {
             )}
           </div>
           <span className="kpi-note">
-            {s.wins} targets · {s.losses} stops · {s.earlyExits + s.timeExits}{' '}
+            {s.wins} targets, {s.losses} stops, {s.earlyExits + s.timeExits}{' '}
             other exits
           </span>
         </div>
@@ -234,7 +234,7 @@ export function BacktestReport() {
                     month: 'short',
                     timeZone: 'UTC',
                   }).format(new Date(`${m.key}-15T00:00:00Z`))}{' '}
-                  · {m.trades}
+                  {m.trades}
                 </span>
               </div>
             ))}
@@ -252,7 +252,7 @@ export function BacktestReport() {
           <div>
             <h2>Every simulated trade</h2>
             <p>
-              Newest first · {trades.length} trades (stand-asides and unfilled
+              Newest first, {trades.length} trades (stand-asides and unfilled
               windows not listed)
             </p>
           </div>
@@ -311,7 +311,7 @@ export function BacktestReport() {
                       <span className={`tag ${meta.cls}`}>
                         {meta.label}
                         {t.tpHits > 0 && t.status === 'HIT'
-                          ? ` · ${t.tpHits}/3`
+                          ? `, ${t.tpHits}/3`
                           : ''}
                       </span>
                     </td>

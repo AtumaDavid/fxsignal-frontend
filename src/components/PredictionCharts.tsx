@@ -77,7 +77,7 @@ export function SignalChart({
   if (filledAt)
     events.push({
       at: filledAt,
-      label: p.entryTrigger === 'M15_CLOSE' ? 'Confirmed · entry' : 'Entry',
+      label: p.entryTrigger === 'M15_CLOSE' ? 'Confirmed, entry' : 'Entry',
       tone: 'ink',
       position: long ? 'belowBar' : 'aboveBar',
       shape: long ? 'arrowUp' : 'arrowDown',

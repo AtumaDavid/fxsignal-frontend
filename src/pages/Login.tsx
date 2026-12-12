@@ -40,7 +40,7 @@ export default function Login() {
         <>
           No account?{' '}
           <Link to="/register" className="link">
-            Create one — it's free
+            Create one, it's free
           </Link>
         </>
       }

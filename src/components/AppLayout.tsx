@@ -218,7 +218,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                     : 'Free plan: 7 days of history. Pro keeps a full year.'
                 }
               >
-                {isPro ? 'Pro' : 'Free · See Pro'}
+                {isPro ? 'Pro' : 'Free, See Pro'}
               </NavLink>
               <button
                 type="button"
@@ -235,7 +235,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-/** The coral "where are we in the day" card at the foot of the sidebar. */
+/** The teal "where are we in the day" card at the foot of the sidebar. */
 function SessionCard() {
   const { data } = useDashboard();
   const { timeZone } = usePrefs();
@@ -254,7 +254,7 @@ function SessionCard() {
       <span className="session-card-sub">
         {showLocal ? `${time(new Date(now), timeZone)} your time` : 'Signal windows run on UTC'}
         {Number.isFinite(next) && next > 0
-          ? ` · ${open ? 'next signal' : 'opens'} in ${duration(next)}`
+          ? `, ${open ? 'next signal' : 'opens'} in ${duration(next)}`
           : ''}
       </span>
     </div>

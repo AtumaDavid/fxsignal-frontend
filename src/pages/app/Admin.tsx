@@ -181,7 +181,7 @@ function UserDetail({
               <Icon name="arrowLeft" size={16} /> Users
             </button>
             <h1>{u ? u.name || u.email : 'User'}</h1>
-            <span>{u ? `${u.email} · joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</span>
+            <span>{u ? `${u.email}, joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</span>
           </div>
           {u && (
             <label className="aus-plan">
@@ -313,7 +313,7 @@ function UserDetail({
                 </p>
               </div>
               <button
-                className="btn btn-peach"
+                className="btn btn-loss"
                 disabled={saving || !!isSelf}
                 onClick={() => setConfirmDelete(true)}
               >
@@ -1016,8 +1016,8 @@ export default function Admin() {
               <span className="label">Users</span>
               <div className="kpi-value">{data.counts.users}</div>
               <span className="kpi-note">
-                {data.counts.pro} Pro · {data.counts.newThisWeek} new this week
-                · {data.counts.activeToday} active today
+                {data.counts.pro} Pro, {data.counts.newThisWeek} new this week,
+                {data.counts.activeToday} active today
               </span>
             </div>
             <div className="kpi">
@@ -1050,7 +1050,7 @@ export default function Admin() {
               <span
                 className={`kpi-note ${data.alerts.failedToday ? 'down' : ''}`}
               >
-                {data.alerts.failedToday} failed · {data.counts.pushDevices}{' '}
+                {data.alerts.failedToday} failed, {data.counts.pushDevices}{' '}
                 push devices
               </span>
             </div>
@@ -1058,7 +1058,7 @@ export default function Admin() {
               <span className="label">Signals</span>
               <div className="kpi-value">{data.signals.publishedToday}</div>
               <span className="kpi-note">
-                published today · {data.signals.open} open ·{' '}
+                published today, {data.signals.open} open,{' '}
                 {data.counts.journalTrades} journal trades
               </span>
             </div>
@@ -1096,7 +1096,7 @@ export default function Admin() {
                     }
                   >
                     {data.jobs.maintenance
-                      ? `${relative(data.jobs.maintenance.at, now)} · ${(data.jobs.maintenance.ms / 1000).toFixed(1)}s`
+                      ? `${relative(data.jobs.maintenance.at, now)}, ${(data.jobs.maintenance.ms / 1000).toFixed(1)}s`
                       : 'Not yet'}
                   </strong>
                 </div>
@@ -1146,7 +1146,7 @@ export default function Admin() {
                     <span className="adm-pair-copy">
                       <strong>{s.pairCode}</strong>
                       <span>
-                        last signal {relative(s.at, now)} ·{' '}
+                        last signal {relative(s.at, now)},{' '}
                         {s.direction.toLowerCase()}
                       </span>
                     </span>
@@ -1227,7 +1227,7 @@ export default function Admin() {
                             : s.ageMinutes < 120
                               ? `${s.ageMinutes}m`
                               : `${Math.round(s.ageMinutes / 60)}h`}
-                          {s.backingOff ? ' · backing off' : ''}
+                          {s.backingOff ? ', backing off' : ''}
                         </td>
                       </tr>
                     ))}

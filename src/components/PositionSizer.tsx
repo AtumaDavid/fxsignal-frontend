@@ -343,7 +343,7 @@ export function TicketSize({ prediction }: { prediction: Prediction }) {
       </span>
       <strong>
         {lots >= 0.01
-          ? `${lots.toFixed(2)} lots · ${money(lots * lossPerLot, prefs.currency)} at the stop`
+          ? `${lots.toFixed(2)} lots, ${money(lots * lossPerLot, prefs.currency)} at the stop`
           : 'Below 0.01 lots: risk too small for this stop'}
       </strong>
     </div>

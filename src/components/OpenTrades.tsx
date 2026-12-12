@@ -28,7 +28,7 @@ export function OpenTrades() {
         <div>
           <h2>Open trades from earlier windows</h2>
           <p>
-            Followed until target or stop · closed at the Friday close if still
+            Followed until target or stop, closed at the Friday close if still
             open
           </p>
         </div>

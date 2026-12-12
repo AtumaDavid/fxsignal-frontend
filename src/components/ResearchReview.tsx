@@ -94,8 +94,8 @@ export function ResearchReviewPanel() {
                   <div className="row-title">{m.title}</div>
                   <div className="row-sub">
                     {Math.min(m.have, m.need)} of {m.need} {m.unit}
-                    {m.status === 'waiting' && m.eta ? ` · due around ${day(m.eta)}` : ''}
-                    {m.status === 'reviewed' && m.reviewedAt ? ` · reviewed ${day(m.reviewedAt)}` : ''}
+                    {m.status === 'waiting' && m.eta ? `, due around ${day(m.eta)}` : ''}
+                    {m.status === 'reviewed' && m.reviewedAt ? `, reviewed ${day(m.reviewedAt)}` : ''}
                   </div>
                   <div className={`meter ${m.status === 'due' ? 'meter-down' : 'meter-ink'}`} style={{ marginTop: 6, maxWidth: 320 }}>
                     <span style={{ width: `${pct}%` }} />

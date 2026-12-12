@@ -3,7 +3,7 @@ import { useNow } from '../lib/format';
 /**
  * The signature 24-hour session dial: midnight UTC at the top, 15° per hour,
  * one ring segment per signal window (Asia 00–07, London 07–12, New York
- * 12–17, quiet 17–24) with 3° gaps. The live session is coral; a white marker
+ * 12–17, quiet 17–24) with 3° gaps. The live session is teal; a white marker
  * shows the time now.
  */
 export const DIAL_SESSIONS = [
@@ -44,7 +44,7 @@ export function SessionDial({
   const stops = DIAL_SESSIONS.flatMap((s) => {
     const a = s.start * 15;
     const b = s.end * 15;
-    const color = live?.name === s.name ? '#FF6A4D' : s.color;
+    const color = live?.name === s.name ? '#3fd0c9' : s.color;
     return [`${color} ${a}deg ${b - gap}deg`, `${ring} ${b - gap}deg ${b}deg`];
   });
   const thickness = Math.round(size * 0.15);
@@ -66,7 +66,7 @@ export function SessionDial({
           {hhmm}
         </span>
         <span className="dial-label">
-          {label ?? (live ? `UTC · ${live.name} live` : 'UTC')}
+          {label ?? (live ? `UTC, ${live.name} live` : 'UTC')}
         </span>
       </div>
       <span className="dial-now" style={{ left: x, top: y }} />

@@ -60,7 +60,7 @@ export function PlanChartCard({
   return (
     <section className="card card-chart">
       <div className="card-head">
-        <h2>{prediction.pairCode} · chart</h2>
+        <h2>{prediction.pairCode}, chart</h2>
         <p>
           The published levels over live candles. The “Published” marker shows
           when this call was made.
@@ -146,7 +146,7 @@ export function PlanTechCard({
             </span>
             <strong>
               {p.strategy
-                ? `${p.strategy.version} · ${p.strategy.fingerprint}`
+                ? `${p.strategy.version}, ${p.strategy.fingerprint}`
                 : 'unversioned'}
             </strong>
           </div>

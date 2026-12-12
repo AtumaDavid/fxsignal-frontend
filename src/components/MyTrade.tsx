@@ -118,7 +118,7 @@ function TradeForm({
       return;
     }
     if (!side) {
-      setError('This was a neutral call — choose the side you took.');
+      setError('This was a neutral call. Choose the side you took.');
       return;
     }
     setSaving(true);
@@ -474,7 +474,7 @@ export function MyTrade({
         !stopAtEntry && (
           <div className="trade-empty">
             <p>
-              TP1 booked — the plan moves the stop to your entry (
+              TP1 booked. The plan moves the stop to your entry (
               {price(pair, trade.entryPrice)}). Move yours too with one tap;
               if price comes back you scratch automatically at breakeven.
             </p>
@@ -518,9 +518,9 @@ export function MyTrade({
           </div>
           <p>
             {stopAtEntry
-              ? 'Breakeven-protected: your stop sits at your entry — a return scratches automatically at 0 pips and the journal records breakeven.'
+              ? 'Breakeven-protected: your stop sits at your entry. A return scratches automatically at 0 pips and the journal records breakeven.'
               : trade.stopPrice !== null || trade.targetPrice !== null
-                ? 'Your stop or target closes this trade automatically when a 15-minute candle closes through it — you will get a journal alert. Or leave early below.'
+                ? 'Your stop or target closes this trade automatically when a 15-minute candle closes through it. You will get a journal alert. Or leave early below.'
                 : 'No stop or target set, so this trade never closes on its own. Set them with Edit, or leave early below.'}
           </p>
           <div className="trade-close-row">
@@ -570,12 +570,12 @@ export function MyTrade({
             : trade.exitReason === 'stop'
               ? 'at your stop (automatic)'
               : trade.exitReason === 'breakeven'
-                ? 'at breakeven — scratched at entry, no gain no loss'
+                ? 'at breakeven, scratched at entry, no gain no loss'
                 : trade.exitReason === 'mt5'
                   ? 'via MT5 sync'
                   : 'manually'}
           {trade.exitedAt
-            ? ` · ${new Date(trade.exitedAt).toLocaleString()}`
+            ? `, ${new Date(trade.exitedAt).toLocaleString()}`
             : ''}
           . Edit to change the exit, or remove it from your journal.
         </p>
@@ -620,7 +620,7 @@ export function MyTrade({
           }
           message={
             confirmClose.reason === 'breakeven'
-              ? `Your exit will be recorded at your entry (${price(pair, confirmClose.price)}): 0 pips, counted as a breakeven scratch — not a win or loss.`
+              ? `Your exit will be recorded at your entry (${price(pair, confirmClose.price)}): 0 pips, counted as a breakeven scratch, not a win or loss.`
               : `Your exit will be recorded at ${price(pair, confirmClose.price)}. Pips are computed from your entry at ${price(pair, trade.entryPrice)}. You can edit the exit afterwards.`
           }
           confirmLabel={

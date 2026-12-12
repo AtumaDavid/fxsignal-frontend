@@ -198,7 +198,7 @@ export function PipsChart({
         >
           <span>
             {dateTime(active.at, timeZone)}
-            {active.pairCode ? ` · ${active.pairCode}` : ''}
+            {active.pairCode ? `, ${active.pairCode}` : ''}
           </span>
           <strong>
             {fmt(active.pips)}

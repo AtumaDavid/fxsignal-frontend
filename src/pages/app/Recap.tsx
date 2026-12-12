@@ -192,7 +192,7 @@ export default function Recap() {
                 )}
               </div>
               <span className="kpi-note">
-                {e.wins} wins · {e.losses} losses
+                {e.wins} win{e.wins === 1 ? '' : 's'}, {e.losses} loss{e.losses === 1 ? '' : 'es'}
               </span>
             </div>
             <div className="kpi">
@@ -204,8 +204,8 @@ export default function Recap() {
               </span>
               <div className="kpi-value">{e.signals}</div>
               <span className="kpi-note">
-                {e.closed} closed · {e.open} open · {e.notTriggered} not
-                triggered · {e.cancelled} cancelled
+                {e.closed} closed, {e.open} open, {e.notTriggered} not
+                triggered, {e.cancelled} cancelled
               </span>
             </div>
             <Link className="kpi kpi-lilac kpi-link" to="/app/journal">
@@ -220,8 +220,8 @@ export default function Recap() {
               </div>
               <span className="kpi-note strong">
                 {data.you.logged > 0
-                  ? `${data.you.wins} wins · ${data.you.losses} losses · ${data.you.logged - data.you.closed} open`
-                  : 'No trades logged · open your journal'}
+                  ? `${data.you.wins} win${data.you.wins === 1 ? '' : 's'}, ${data.you.losses} loss${data.you.losses === 1 ? '' : 'es'}, ${data.you.logged - data.you.closed} open`
+                  : 'No trades logged, open your journal'}
               </span>
             </Link>
           </section>
@@ -274,7 +274,7 @@ export default function Recap() {
                         weekday: 'short',
                         timeZone: 'UTC',
                       }).format(new Date(`${d.date}T12:00:00Z`))}
-                      {d.trades > 0 ? ` · ${d.trades} trade${d.trades === 1 ? '' : 's'}` : ''}
+                      {d.trades > 0 ? `, ${d.trades} trade${d.trades === 1 ? '' : 's'}` : ''}
                     </span>
                   </div>
                 );

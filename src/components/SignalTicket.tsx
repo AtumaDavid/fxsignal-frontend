@@ -168,7 +168,7 @@ export function PriceLadder({
             <div key={i} className={hits > i ? 'hit' : undefined}>
               <span data-tip={tip}>
                 TP{i + 1}
-                {hits > i ? ' ✓' : ' · ⅓'}
+                {hits > i ? ' ✓' : ', ⅓'}
               </span>
               <strong>{price(p.pairCode, level)}</strong>
               <em>+{pipsFromMid(level).toFixed(1)}p</em>
@@ -247,11 +247,11 @@ export function LiveStatus({
   let tone: 'up' | 'down' | 'flat' | '' = '';
   if (live.state === 'waiting' && live.stage === 'VOID') {
     headline = 'Setup void';
-    detail = `${reasonLabel(live.voidReason) ?? ''} — no entry`;
+    detail = `${reasonLabel(live.voidReason) ?? ''}: no entry`;
   } else if (live.state === 'waiting' && live.stage === 'IN_ZONE') {
     headline = 'In the zone';
     detail = `Waiting for an M15 candle to close ${p.direction === 'LONG' ? 'up' : 'down'} inside it${
-      live.touchedAt ? ` · touched ${time(live.touchedAt, timeZone)}` : ''
+      live.touchedAt ? `, touched ${time(live.touchedAt, timeZone)}` : ''
     }`;
   } else if (live.state === 'waiting') {
     const last = live.lastPrice;
@@ -267,25 +267,25 @@ export function LiveStatus({
     detail =
       distance === null
         ? 'Price has not traded into the entry zone yet'
-        : `Price ${price(p.pairCode, last)} · ${distance.toFixed(1)}p from the zone`;
+        : `Price ${price(p.pairCode, last)}, ${distance.toFixed(1)}p from the zone`;
   } else if (live.state === 'running') {
     tone = (live.pips ?? 0) > 0 ? 'up' : (live.pips ?? 0) < 0 ? 'down' : '';
     const hits = live.tpHits ?? 0;
     const stage =
       hits >= 2
-        ? 'TP1 + TP2 booked · stop at TP1'
+        ? 'TP1 + TP2 booked, stop at TP1'
         : hits === 1
-          ? 'TP1 booked · stop at entry'
+          ? 'TP1 booked, stop at entry'
           : null;
     const toward = managed ? 'TP3' : 'target';
     headline = `Running ${live.pips !== null ? signedPips(live.pips) : ''}`;
     detail = stage
-      ? `${stage}${live.progress !== null && live.progress >= 0 ? ` · ${live.progress}% of the way to ${toward}` : ''}`
+      ? `${stage}${live.progress !== null && live.progress >= 0 ? `, ${live.progress}% of the way to ${toward}` : ''}`
       : `Entry triggered ${live.filledAt ? time(live.filledAt, timeZone) : ''}${
           live.progress !== null
             ? live.progress >= 0
-              ? ` · ${live.progress}% of the way to ${toward}`
-              : ` · ${Math.abs(live.progress)}% of the way to the stop`
+              ? `, ${live.progress}% of the way to ${toward}`
+              : `, ${Math.abs(live.progress)}% of the way to the stop`
             : ''
         }`;
   } else {
@@ -299,11 +299,11 @@ export function LiveStatus({
         : hits >= 3
           ? 'All 3 targets hit'
           : hits === 2
-            ? 'TP2 hit · last third closed at TP1'
-            : 'TP1 hit · rest closed at entry';
-    detail = `${live.closedAt ? time(live.closedAt, timeZone) : ''} · ${
+            ? 'TP2 hit, last third closed at TP1'
+            : 'TP1 hit, rest closed at entry';
+    detail = `${live.closedAt ? time(live.closedAt, timeZone) : ''}, ${
       live.pips !== null ? signedPips(live.pips) : ''
-    } · final result is recorded when the window closes`;
+    }, final result is recorded when the window closes`;
   }
 
   const progress = live.progress ?? 0;
@@ -443,7 +443,7 @@ export function CheckpointStatus({ prediction }: { prediction: Prediction }) {
         <span className="live-detail">
           {o.evaluatedAt ? `H1 close ${time(o.evaluatedAt, timeZone)}` : ''}
           {!cancelled && o.resolvedPrice !== null
-            ? ` · at ${price(prediction.pairCode, o.resolvedPrice)}`
+            ? `, at ${price(prediction.pairCode, o.resolvedPrice)}`
             : ''}
         </span>
       </div>
@@ -589,8 +589,8 @@ export function SignalTicket({
             <h3>{p.pairCode}</h3>
             <p>
               {p.carried
-                ? `${p.session} ${time(p.validFrom, timeZone)} trade · ${p.carried.reconfirmed ? 're-confirmed' : 'checked'} by ${p.carried.window}`
-                : `${p.session} window · ${
+                ? `${p.session} ${time(p.validFrom, timeZone)} trade, ${p.carried.reconfirmed ? 're-confirmed' : 'checked'} by ${p.carried.window}`
+                : `${p.session} window, ${
                     left > 0
                       ? `until ${time(p.expiresAt, timeZone)} ${tzLabel(timeZone)}`
                       : 'ended'

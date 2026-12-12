@@ -157,7 +157,7 @@ function Locked({ data }: { data: StockPicks }) {
           Pro members get the AI’s Nigerian stock ideas each week, month and quarter: what to buy, where to take profit,
           where to get out, and why.
         </p>
-        <Link to="/app/billing" className="btn btn-coral">
+        <Link to="/app/billing" className="btn btn-accent">
           Upgrade to Pro
         </Link>
       </div>
@@ -192,7 +192,6 @@ export default function Stocks() {
   return (
     <div className="ngx sk">
       <header className="wa-head">
-        <span className="wa-eyebrow">Nigerian stocks · Pro</span>
         <h1>Stock ideas</h1>
         <p>
           The AI reads NGX prices, company filings and business news, then picks a few stocks worth buying for each

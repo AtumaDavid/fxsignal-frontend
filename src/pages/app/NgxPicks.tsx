@@ -87,7 +87,7 @@ function PickCard({ p }: { p: NgxPick }) {
             Since the pick <strong className={`num ${(r.returnPct ?? 0) >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
           </span>
           <span className="faint">
-            Index {pct(r.asiPct)} · last {naira(r.last)}
+            Index {pct(r.asiPct)}, last {naira(r.last)}
           </span>
           <span className={`chip ${r.outcome === 'TARGET' ? 'chip-up' : r.outcome === 'STOP' ? 'chip-down' : 'chip-flat'}`}>
             {OUTCOME[r.outcome]}
@@ -136,7 +136,7 @@ function RunView({ run, now }: { run: NgxPickRun; now: number }) {
         <div className="pk-hero-chips">
           <span className="chip chip-white">{run.period}</span>
           <span className="pk-hero-meta">
-            Made {relative(run.createdAt, now)} · prices of {run.priceDate ?? '—'} · {run.newsCount} news items read
+            Made {relative(run.createdAt, now)}, prices of {run.priceDate ?? '—'}, {run.newsCount} news items read
           </span>
         </div>
         <h2>Market view for {run.label}</h2>
@@ -234,7 +234,6 @@ export default function NgxPicks() {
     <div className="ngx">
       <header className="ngx-head">
         <div className="wa-head">
-          <span className="wa-eyebrow">Research · admin only</span>
           <h1>AI stock picks</h1>
           <p>
             The AI reads the latest NGX prices, its own indicators, company filings and business news, then makes its
@@ -249,7 +248,7 @@ export default function NgxPicks() {
             onClick={() => void runNow()}
             data-tip="Runs the AI now for the selected horizon. Takes about a minute."
           >
-            {data?.running || starting ? <Spinner size={18} /> : <Icon name="sparkle" size={18} />}
+            {data?.running || starting ? <Spinner size={18} /> : <Icon name="activity" size={18} />}
             {data?.running ? 'Analysing…' : 'Run now'}
           </button>
         </div>
@@ -292,7 +291,7 @@ export default function NgxPicks() {
 
       {error && !data ? (
         <section className="card">
-          <Empty icon="sparkle" title="Picks unavailable">
+          <Empty icon="activity" title="Picks unavailable">
             {error}
           </Empty>
         </section>
@@ -303,14 +302,14 @@ export default function NgxPicks() {
         </div>
       ) : !data.enabled ? (
         <section className="card">
-          <Empty icon="sparkle" title="AI analysis is off">
+          <Empty icon="activity" title="AI analysis is off">
             Set AI_ANALYSIS_ENABLED=true and DEEPSEEK_API_KEY in the API .env to turn on AI picks.
           </Empty>
         </section>
       ) : !run ? (
         !data.running && (
           <section className="card">
-            <Empty icon="sparkle" title={`No picks for ${data.label} yet`}>
+            <Empty icon="activity" title={`No picks for ${data.label} yet`}>
               Runs happen on their own: weekly picks every Monday from 07:00 Lagos time, monthly picks on the first
               trading day, quarterly and long-term picks at the start of each quarter. Or run one now.
             </Empty>

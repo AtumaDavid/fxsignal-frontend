@@ -188,10 +188,12 @@ export default function Outlook() {
   return (
     <div className="wa">
       <header className="wa-head">
-        <span className="wa-eyebrow">
-          {active ? `${active.weekKey} · ${weekRange(active)}` : 'Weekly preparation'}
-        </span>
         <h1>Week ahead</h1>
+        {active && (
+          <span className="wa-eyebrow">
+            {active.weekKey}, {weekRange(active)}
+          </span>
+        )}
         <p>
           Top-down preparation for the trading week: monthly to hourly
           structure, the levels worth marking, three scenarios and the
@@ -256,7 +258,7 @@ export default function Outlook() {
 
           <section className="card card-chart">
             <div className="card-head">
-              <h2>{active.pairCode} · chart</h2>
+              <h2>{active.pairCode}, chart</h2>
               <p>Key levels and the three scenario targets over the candles.</p>
             </div>
             <OutlookChart outlook={active} key={active.id} />
@@ -313,7 +315,7 @@ export default function Outlook() {
           </div>
           <p className="wa-foot">
             Generated {dateTime(active.createdAt, timeZone)} {tzLabel(timeZone)}
-            {active.modelName ? ` · ${active.modelName}` : ''}. Market analysis
+            {active.modelName ? `, ${active.modelName}` : ''}. Market analysis
             for research and education, not a recommendation to buy or sell.
           </p>
         </div>

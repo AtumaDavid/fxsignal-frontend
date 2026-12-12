@@ -143,7 +143,7 @@ export function AnalyticsPanel() {
           <p className="faint" style={{ fontSize: 15, margin: '10px 18px 14px' }}>
             {report.total} trades. A condition earns a rule only if it holds on
             data it was not chosen on (the locked holdout, or new live
-            results) — not because it looks good here.
+            results), not because it looks good here.
           </p>
         </>
       )}
@@ -267,8 +267,8 @@ export function ReplayPanel() {
               <strong className={s?.direction === 'LONG' ? 'up' : s?.direction === 'SHORT' ? 'down' : ''}>
                 {s
                   ? s.direction === 'NEUTRAL'
-                    ? `Stand aside${s.reasonCode ? ` — ${reasonLabel(s.reasonCode)}` : ''}`
-                    : `${s.direction === 'LONG' ? 'Long' : 'Short'} ${price(pair, s.entryLow)}–${price(pair, s.entryHigh)} · stop ${price(pair, s.stop)} · ${s.confidence}%`
+                    ? `Stand aside${s.reasonCode ? `: ${reasonLabel(s.reasonCode)}` : ''}`
+                    : `${s.direction === 'LONG' ? 'Long' : 'Short'} ${price(pair, s.entryLow)}–${price(pair, s.entryHigh)}, stop ${price(pair, s.stop)}, ${s.confidence}%`
                   : '—'}
               </strong>
             </div>
@@ -277,8 +277,8 @@ export function ReplayPanel() {
                 <span className="label">Now</span>
                 <strong>
                   {LIFECYCLE[stageIndex]?.label ?? (pr.stage === 'VOID' ? 'Void' : pr.stage)}
-                  {pr.fillPrice !== null && ` · filled ${price(pair, pr.fillPrice)}`}
-                  {pr.pips !== null && ` · ${pr.pips > 0 ? '+' : ''}${pr.pips.toFixed(1)}p`}
+                  {pr.fillPrice !== null && `, filled ${price(pair, pr.fillPrice)}`}
+                  {pr.pips !== null && `, ${pr.pips > 0 ? '+' : ''}${pr.pips.toFixed(1)}p`}
                 </strong>
               </div>
             )}
@@ -287,7 +287,7 @@ export function ReplayPanel() {
                 <span className="label">Actual outcome</span>
                 <strong>
                   {frame.outcome.status}
-                  {frame.outcome.pips !== null && ` · ${frame.outcome.pips > 0 ? '+' : ''}${frame.outcome.pips.toFixed(1)}p`}
+                  {frame.outcome.pips !== null && `, ${frame.outcome.pips > 0 ? '+' : ''}${frame.outcome.pips.toFixed(1)}p`}
                 </strong>
                 <em className="faint">{frame.outcome.note}</em>
               </div>
@@ -391,7 +391,7 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
       frame.window ? { at: Date.parse(frame.window.start), text: 'Window', color: THEME.muted } : null,
       frame.progress?.touchedAt ? { at: frame.progress.touchedAt, text: 'In zone', color: THEME.muted } : null,
       frame.progress?.filledAt ? { at: frame.progress.filledAt, text: 'Entry', color: THEME.ink } : null,
-      ...(s?.blackouts ?? []).map((b) => ({ at: b.from, text: 'News', color: THEME.coral })),
+      ...(s?.blackouts ?? []).map((b) => ({ at: b.from, text: 'News', color: THEME.accent })),
     ]
       .flatMap((m) => {
         if (!m) return [];

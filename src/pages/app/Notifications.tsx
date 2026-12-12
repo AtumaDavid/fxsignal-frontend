@@ -168,7 +168,7 @@ export default function Notifications() {
           <p>
             Every signal, entry, target, stop and journal-trade alert. Old
             notifications are deleted automatically after 30 days (max 200
-            kept) — or delete them yourself here.
+            kept), or delete them yourself here.
           </p>
         </div>
         <div className="ngx-head-actions">
@@ -185,7 +185,7 @@ export default function Notifications() {
             Clear read
           </button>
           <button
-            className="btn btn-peach"
+            className="btn btn-loss"
             onClick={() => setPendingClear('all')}
             disabled={!items || items.length === 0}
           >

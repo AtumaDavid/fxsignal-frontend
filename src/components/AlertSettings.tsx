@@ -228,7 +228,7 @@ export function AlertSettings() {
         <div className="pref-row">
           <div>
             <strong>In-app bell</strong>
-            <span>Always on — every alert is kept in the bell at the top.</span>
+            <span>Always on. Every alert is kept in the bell at the top.</span>
           </div>
           <span className="tag">On</span>
         </div>

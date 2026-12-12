@@ -163,7 +163,7 @@ export function Journal() {
         <div className="alert" style={{ margin: '12px 18px 0' }}>
           <Icon name="lock" size={14} />
           <div>
-            Showing the last <strong>{page.appliedDays} days</strong> — the
+            Showing the last <strong>{page.appliedDays} days</strong>, the
             limit on the {page.plan === 'PRO' ? 'Pro' : 'Free'} plan.{' '}
             <Link to="/app/billing" className="link">
               Pro keeps 365 days.

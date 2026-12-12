@@ -53,21 +53,21 @@ export function GuardrailBanner() {
       : 'Consider stopping until next week. The setups will still be there.';
   } else if (risk.lossLimitHit) {
     tone = 'stop';
-    title = `You've lost ${pct}% today — your daily limit is ${prefs.dailyLossPct}%`;
+    title = `You've lost ${pct}% today. Your daily limit is ${prefs.dailyLossPct}%`;
     body =
       'Consider stopping for today. The next session will still be there tomorrow.';
   } else if (heavy.length > 0) {
     tone = 'warn';
-    title = `${heavy.map((e) => `${e.currency} ${e.netLots > 0 ? '+' : ''}${e.netLots} lots`).join(', ')} — above your ${prefs.maxCurrencyLots}-lot limit`;
+    title = `${heavy.map((e) => `${e.currency} ${e.netLots > 0 ? '+' : ''}${e.netLots} lots`).join(', ')}: above your ${prefs.maxCurrencyLots}-lot limit`;
     body =
       'Your open trades stack the same currency. Consider closing or reducing one before adding more.';
   } else if (risk.openLimitHit) {
     tone = 'warn';
-    title = `${risk.openPositions} open trades — your limit is ${prefs.maxOpenPositions}`;
+    title = `${risk.openPositions} open trades. Your limit is ${prefs.maxOpenPositions}`;
     body = 'Consider managing what is open before adding another trade.';
   } else if (risk.tradeLimitHit) {
     tone = 'warn';
-    title = `You've taken ${risk.tradesToday} trade${risk.tradesToday === 1 ? '' : 's'} today — your limit is ${prefs.maxTradesPerDay}`;
+    title = `You've taken ${risk.tradesToday} trade${risk.tradesToday === 1 ? '' : 's'} today. Your limit is ${prefs.maxTradesPerDay}`;
     body = 'Consider waiting for tomorrow instead of adding another one.';
   } else if (risk.lossNear) {
     tone = 'warn';
@@ -118,7 +118,7 @@ export function GuardrailHint() {
     <div className="guardrail-hint">
       <Icon name="shield" size={15} />
       <span>
-        <strong>Risk guardrails</strong> — get a warning when you hit a daily
+        <strong>Risk guardrails</strong> give you a warning when you hit a daily
         loss limit or a maximum number of trades per day. Off until you turn
         them on.
       </span>
@@ -341,8 +341,8 @@ export function GuardrailSettings() {
         Counted from your journal, in your display time zone: trades logged
         today, results closed today and this week, open trades and their
         currency exposure. Drawdown uses your MT5 equity when the sync add-on
-        runs, otherwise your journal's last 30 days. It only warns — it never
-        blocks a trade — but past the drawdown limit with MT5 linked, new-signal
+        runs, otherwise your journal's last 30 days. It only warns. It never
+        blocks a trade, but past the drawdown limit with MT5 linked, new-signal
         alerts pause. Commission per lot is applied to hand-logged trades;
         MT5 trades use the broker's own.
         {risk &&
@@ -368,9 +368,9 @@ export function ExposurePanel() {
           <h2>Exposure</h2>
           <p>
             {risk.openPositions} open trade{risk.openPositions === 1 ? '' : 's'}
-            {prefs.maxOpenPositions != null && ` · limit ${prefs.maxOpenPositions}`}
+            {prefs.maxOpenPositions != null && `, limit ${prefs.maxOpenPositions}`}
             {risk.drawdownPct !== null &&
-              ` · drawdown ${risk.drawdownPct.toFixed(1)}% (${risk.drawdownSource === 'mt5' ? 'MT5 equity' : 'journal, 30 days'})`}
+              `, drawdown ${risk.drawdownPct.toFixed(1)}% (${risk.drawdownSource === 'mt5' ? 'MT5 equity' : 'journal, 30 days'})`}
           </p>
         </div>
       </div>
@@ -388,7 +388,7 @@ export function ExposurePanel() {
                 : e.netLots > 0
                   ? 'long'
                   : 'short'}
-              {e.positions > 0 && ` · ${e.positions} trade${e.positions === 1 ? '' : 's'}`}
+              {e.positions > 0 && `, ${e.positions} trade${e.positions === 1 ? '' : 's'}`}
             </em>
           </div>
         ))}

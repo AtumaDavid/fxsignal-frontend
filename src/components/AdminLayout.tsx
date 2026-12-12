@@ -18,7 +18,7 @@ import { useAuth } from '../lib/auth';
 const LINKS = [
   { to: '/admin', end: true, icon: 'shield', label: 'Overview' },
   { to: '/admin/ngx', end: true, icon: 'globe', label: 'Nigerian stocks' },
-  { to: '/admin/ngx/picks', end: false, icon: 'sparkle', label: 'AI stock picks' },
+  { to: '/admin/ngx/picks', end: false, icon: 'activity', label: 'AI stock picks' },
 ] as const;
 
 function initials(name: string) {

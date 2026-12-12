@@ -232,8 +232,8 @@ function FilingRow({ d, showCompany = true }: { d: NgxDisclosure; showCompany?: 
       <span className="ngx-filing-copy">
         <strong>{d.title}</strong>
         <span>
-          {showCompany ? `${d.companyName} · ` : ''}
-          {categoryLabel(d)} · {relative(d.disclosedAt, now)}
+          {showCompany ? `${d.companyName}, ` : ''}
+          {categoryLabel(d)}, {relative(d.disclosedAt, now)}
         </span>
       </span>
       <Icon name="external" size={16} />
@@ -334,8 +334,8 @@ function NewsCard({ symbol }: { symbol?: string }) {
               <span className="ngx-filing-copy">
                 <strong>{n.title}</strong>
                 <span>
-                  {n.source} · {relative(n.publishedAt, now)}
-                  {n.symbols ? ` · ${n.symbols.split(',').join(', ')}` : ''}
+                  {n.source}, {relative(n.publishedAt, now)}
+                  {n.symbols ? `, ${n.symbols.split(',').join(', ')}` : ''}
                 </span>
               </span>
               <Icon name="external" size={16} />
@@ -520,7 +520,7 @@ export default function NgxPage() {
     try {
       const r = await ngxApi.collect();
       setNotice(
-        `${r.captured ? `Captured the close of ${tradingDay(r.captured)}` : 'No new close to capture'} · ${r.disclosuresAdded} new filing${r.disclosuresAdded === 1 ? '' : 's'}.`
+        `${r.captured ? `Captured the close of ${tradingDay(r.captured)}` : 'No new close to capture'}, ${r.disclosuresAdded} new filing${r.disclosuresAdded === 1 ? '' : 's'}.`
       );
       await load();
     } catch (err) {
@@ -537,7 +537,6 @@ export default function NgxPage() {
     <div className="ngx">
       <header className="ngx-head">
         <div className="wa-head">
-          <span className="wa-eyebrow">Research · admin only</span>
           <h1>Nigerian stocks</h1>
           <p>
             End-of-day prices, indices and company filings from the Nigerian Exchange, saved after every close. Not
@@ -552,7 +551,7 @@ export default function NgxPage() {
             </span>
           )}
           <Link to="/admin/ngx/picks" className="btn btn-plum">
-            <Icon name="sparkle" size={18} /> AI picks
+            <Icon name="activity" size={18} /> AI picks
           </Link>
           <button
             type="button"
@@ -604,7 +603,7 @@ export default function NgxPage() {
               <span className="label">Breadth</span>
               <div className="kpi-value">
                 {latest?.advancers ?? '—'}
-                <small> up</small> · {latest?.decliners ?? '—'}
+                <small> up</small>, {latest?.decliners ?? '—'}
                 <small> down</small>
               </div>
               {breadthTotal > 0 && (
@@ -620,7 +619,7 @@ export default function NgxPage() {
               <span className="label">Turnover</span>
               <div className="kpi-value">₦{compact(latest?.valueTraded)}</div>
               <span className="kpi-note">
-                {compact(latest?.volume)} shares · {latest?.deals?.toLocaleString('en-NG') ?? '—'} deals
+                {compact(latest?.volume)} shares, {latest?.deals?.toLocaleString('en-NG') ?? '—'} deals
               </span>
             </div>
             <div className="kpi kpi-lilac">
@@ -630,8 +629,8 @@ export default function NgxPage() {
                 <small> day{status.tradingDays === 1 ? '' : 's'}</small>
               </div>
               <span className="kpi-note">
-                {status.companies} companies · {status.disclosures} filings
-                {status.usage ? ` · ${status.usage.calls_remaining.toLocaleString()} API calls left` : ''}
+                {status.companies} companies, {status.disclosures} filings
+                {status.usage ? `, ${status.usage.calls_remaining.toLocaleString()} API calls left` : ''}
               </span>
             </div>
           </section>
@@ -734,12 +733,12 @@ export function NgxStockPage() {
         <>
           <header className="ngx-head">
             <div className="wa-head">
-              <span className="wa-eyebrow">
-                {[data.company?.sector, data.company?.subSector].filter(Boolean).map(sectorLabel).join(' · ') || 'NGX'}
-              </span>
               <h1>
                 {data.symbol} <span className="ngx-h1-name">{data.company?.name}</span>
               </h1>
+              <span className="wa-eyebrow">
+                {[data.company?.sector, data.company?.subSector].filter(Boolean).map(sectorLabel).join(', ') || 'NGX'}
+              </span>
             </div>
             {last && (
               <div className="ngx-price">

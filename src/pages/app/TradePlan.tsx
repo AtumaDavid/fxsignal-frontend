@@ -162,7 +162,7 @@ export default function TradePlan() {
             )}
           </h1>
           <p>
-            {PAIR_NAMES[p.pairCode]} · {p.session} window ·{' '}
+            {PAIR_NAMES[p.pairCode]}, {p.session} window,{' '}
             {finished
               ? OUTCOME_LABEL[status].toLowerCase()
               : left > 0

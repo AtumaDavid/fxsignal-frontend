@@ -34,9 +34,9 @@ export default function TrackRecord() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    document.title = 'Track record — FXSignal';
+    document.title = 'Track record, FXSignal';
     return () => {
-      document.title = 'FXSignal — Intraday FX reads you can check';
+      document.title = 'FXSignal: intraday FX reads you can check';
     };
   }, []);
 
@@ -75,7 +75,7 @@ export default function TrackRecord() {
         <div className="tr-hero">
           <div className="tr-hero-copy">
             <span className="tr-pill">
-              <i /> Public · updated every 5 minutes
+              <i /> Public, updated every 5 minutes
             </span>
             <h1>Track record</h1>
             <p>
@@ -119,7 +119,7 @@ export default function TrackRecord() {
                 <strong>{t?.hitRate != null ? `${t.hitRate.toFixed(1)}%` : '—'}</strong>
                 <em>
                   {t
-                    ? `${t.hits} target${t.hits === 1 ? '' : 's'} · ${t.misses} stop${t.misses === 1 ? '' : 's'}`
+                    ? `${t.hits} target${t.hits === 1 ? '' : 's'}, ${t.misses} stop${t.misses === 1 ? '' : 's'}`
                     : '—'}
                 </em>
               </div>
@@ -133,7 +133,7 @@ export default function TrackRecord() {
                 <strong>{t?.signals ?? '—'}</strong>
                 <em>
                   {t
-                    ? `${t.breakeven ?? 0} breakeven · ${t.closedEarly ?? 0} closed early · ${t.cancelled ?? 0} cancelled · ${t.neutral} neutral · ${t.notTriggered} not triggered`
+                    ? `${t.breakeven ?? 0} breakeven, ${t.closedEarly ?? 0} closed early, ${t.cancelled ?? 0} cancelled, ${t.neutral} neutral, ${t.notTriggered} not triggered`
                     : '—'}
                 </em>
               </div>
@@ -201,11 +201,11 @@ export default function TrackRecord() {
                     {record.carry.positions > 0 ? (
                       <>
                         Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
-                        {record.carry.weeks} weeks · {record.carry.positions} pair-weeks ·{' '}
+                        {record.carry.weeks} weeks, {record.carry.positions} pair-weeks,{' '}
                         <span className="num">
                           {record.carry.avgUnits === null ? '—' : `${record.carry.avgUnits > 0 ? '+' : ''}${record.carry.avgUnits.toFixed(2)}`}
                         </span>{' '}
-                        of a normal week's move per position, after costs · up{' '}
+                        of a normal week's move per position, after costs, up{' '}
                         {Math.round((record.carry.upShare ?? 0) * 100)}% of the time.
                       </>
                     ) : (
@@ -225,7 +225,7 @@ export default function TrackRecord() {
               <div className="panel-head">
                 <div>
                   <h2>Cumulative net pips</h2>
-                  <p>Steps at each settlement · scored trades only</p>
+                  <p>Steps at each settlement, scored trades only</p>
                 </div>
               </div>
               {!record ? (

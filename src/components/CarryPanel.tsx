@@ -62,7 +62,7 @@ export function CarryPanel() {
                 <span className="carry-pair">
                   <strong>{c.pairCode}</strong>
                   <span>
-                    USD {pct(c.usdRate)} · {c.foreignCurrency} {pct(c.foreignRate)}
+                    USD {pct(c.usdRate)}, {c.foreignCurrency} {pct(c.foreignRate)}
                   </span>
                 </span>
                 <span className="carry-gap">
@@ -85,9 +85,9 @@ export function CarryPanel() {
         <strong>Since tracking began: </strong>
         {record && record.positions > 0 ? (
           <>
-            {record.weeks} weeks, {record.positions} pair-weeks ·{' '}
-            <span className="num">{signed(record.avgUnits)}</span> per position ·
-            net <span className="num">{signed(record.netUnits, 1)}</span> · up{' '}
+            {record.weeks} weeks, {record.positions} pair-weeks,{' '}
+            <span className="num">{signed(record.avgUnits)}</span> per position,
+            net <span className="num">{signed(record.netUnits, 1)}</span>, up{' '}
             {Math.round((record.upShare ?? 0) * 100)}% of the time
           </>
         ) : (

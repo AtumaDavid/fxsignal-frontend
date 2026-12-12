@@ -183,8 +183,8 @@ function SessionChips() {
         const until = ((s.start - h + 24) % 24) * 3_600_000;
         const status = live
           ? h - s.start < 2
-            ? 'is live — the open'
-            : 'is live — late session'
+            ? 'is live, the open'
+            : 'is live, late session'
           : h < s.start
             ? `opens its window in ${duration(until)}`
             : 'has clocked off';
@@ -207,9 +207,6 @@ function Hero() {
     <SiteHeader>
       <div className="sx-hero">
         <div className="sx-hero-copy">
-          <span className="sx-kicker">
-            EUR/USD · USD/JPY · London, New York &amp; Asia sessions
-          </span>
           <h1>
             Intraday FX reads, with the levels written down and{' '}
             <span>the results kept.</span>
@@ -244,22 +241,38 @@ function Hero() {
 }
 
 function Facts() {
-  const facts = [
-    ['2 pairs', 'EUR/USD and USD/JPY, nothing else', 'The deepest FX markets, three central banks.'],
-    ['D · H4 · H1 · M15', 'Context, execution, confirmation', 'Each timeframe has one job.'],
-    ['3 session windows', 'Asia 00 · London 07 · New York 12 UTC', 'Nothing from 17:00 UTC or at weekends.'],
-    ['Every call scored', 'Replayed against M15 candles', 'Hits and misses alike, kept forever.'],
+  const windows = [
+    ['Asia', '00:00', '07:00'],
+    ['London', '07:00', '12:00'],
+    ['New York', '12:00', '17:00'],
   ];
   return (
-    <div className="sx-facts">
-      {facts.map(([title, line, note]) => (
-        <div className="sx-fact" key={title}>
-          <strong>{title}</strong>
-          <span>{line}</span>
-          <em>{note}</em>
-        </div>
-      ))}
-    </div>
+    <section className="sx-facts" aria-label="What is covered">
+      <p>
+        Two pairs, <b>EUR/USD</b> and <b>USD/JPY</b>, and nothing else. Each is
+        read on four timeframes, and every call is replayed against 15-minute
+        candles afterwards. Hits and misses are both kept.
+      </p>
+      <table>
+        <caption>One call per pair in each window, in UTC</caption>
+        <thead>
+          <tr>
+            <th scope="col">Window</th>
+            <th scope="col">Opens</th>
+            <th scope="col">Closes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {windows.map(([name, from, to]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{from}</td>
+              <td>{to}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -268,7 +281,7 @@ function Preview() {
   return (
     <section className="sx-preview" aria-label="Overview, current window">
       <div className="sx-preview-head">
-        <h2>Overview · current window</h2>
+        <h2>Overview, current window</h2>
         <span className="chip chip-outline">illustrative data</span>
       </div>
       <div className="sx-preview-cards">
@@ -280,19 +293,16 @@ function Preview() {
 }
 
 function SectionHead({
-  tag,
   title,
   copy,
   dark,
 }: {
-  tag: string;
   title: string;
   copy?: string;
   dark?: boolean;
 }) {
   return (
     <div className={`sx-head${dark ? ' dark' : ''}`}>
-      <span className="sx-tag">{tag}</span>
       <h2>{title}</h2>
       {copy && <p>{copy}</p>}
     </div>
@@ -300,59 +310,50 @@ function SectionHead({
 }
 
 function Method() {
-  const steps = [
+  const moments = [
     {
-      n: '01',
-      title: 'Read the structure',
-      copy: 'EMA 20/50/200, RSI, ATR and swing structure on four timeframes, each with one job. The daily and 4-hour set the direction; the 1-hour must agree before anything is executed; the 15-minute only triggers the entry.',
-      list: [
-        'context · daily 55 / H4 45',
-        'execution · H1 must not oppose',
-        'trigger · M15 close confirms the entry',
-      ],
+      time: '07:00',
+      title: 'The charts are read',
+      copy: 'EMA 20/50/200, RSI, ATR and swing structure. The daily and 4-hour set the direction, and the 1-hour must not oppose it.',
+      level: 'EUR/USD short',
     },
     {
-      n: '02',
-      title: 'Commit to levels',
-      copy: 'The entry zone and stop come from H1 volatility and the last ten H1 bars of structure. The target is set at least twice the risk away after spread and slippage. No entries into high-impact news, and never the same USD bet on both pairs.',
-      list: [
-        'entry zone 8–28 pips (H1 ATR)',
-        'stop beyond H1 structure, ≤ 60 pips',
-        'target ≥ 2R after costs, always',
-      ],
+      time: '07:00',
+      title: 'The levels are written down',
+      copy: 'The entry zone and stop come from 1-hour volatility and structure. The target sits at least twice the risk away after spread and slippage. No entries into high-impact news.',
+      level: 'zone 1.12490–610, stop 1.12800, target 1.12000',
     },
     {
-      n: '03',
-      title: 'Score it honestly',
-      copy: 'Each call is replayed candle by candle. No fill in its window means no trade; a filled trade is followed until its target or stop trades, even after newer signals appear. If stop and target share a candle, the stop counts first.',
-      list: [
-        'fills on a confirming M15 close',
-        'followed to target or stop',
-        'results in pips and R, kept forever',
-      ],
+      time: '07:45',
+      title: 'A 15-minute close confirms it',
+      copy: 'Price reaching the zone is not enough. A candle has to close in the trade’s direction, or no trade is counted.',
+      level: 'filled at 1.12537',
+    },
+    {
+      time: 'Later',
+      title: 'It is scored, win or lose',
+      copy: 'The trade is followed until its target or stop trades, even after newer signals appear. If both sit inside one candle, the stop counts first.',
+      level: 'result kept in pips and R',
     },
   ];
   return (
     <section className="sx-section" id="method">
       <SectionHead
-        tag="Method"
-        title="Three steps, every one of them inspectable."
-        copy="No black box. Each signal shows the timeframe votes, the risk in pips and the reasoning, and the methodology page documents every rule, including how results are counted."
+        title="Follow one call from the chart to the record."
+        copy="The prices below are an example. The methodology page sets out every rule, including how results are counted."
       />
-      <div className="sx-steps">
-        {steps.map((step, i) => (
-          <article className={`sx-step${i === 1 ? ' coral' : ''}`} key={step.n}>
-            <span className="sx-step-n">{step.n}</span>
-            <h3>{step.title}</h3>
-            <p>{step.copy}</p>
-            <div className="sx-step-list">
-              {step.list.map((item) => (
-                <span key={item}>{item}</span>
-              ))}
+      <ol className="sx-life">
+        {moments.map((m) => (
+          <li key={m.title}>
+            <time>{m.time}</time>
+            <div>
+              <h3>{m.title}</h3>
+              <p>{m.copy}</p>
             </div>
-          </article>
+            <span className="sx-life-level">{m.level}</span>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
@@ -360,7 +361,7 @@ function Method() {
 function Anatomy() {
   const examples = useExampleSignals();
   const notes = [
-    ['A plain next step', 'Every card says what to do now — wait for the entry, hold, take profit, exit or skip — with the prices you need.'],
+    ['A plain next step', 'Every card says what to do now, with the prices you need: wait for the entry, hold, take profit, exit or skip.'],
     ['Levels on one line', 'Stop, entry zone and target, drawn in the trade’s direction with the last price marked, so you can see at a glance where price sits.'],
     ['Risk you can size', 'Your lot size on every card, from your balance and risk %. It allows for spread, slippage and your commission, so a stop-out costs what you chose and no more.'],
     ['Reasoning on demand', 'Open the plan for the chart, the timeframe votes (daily and H4 context, H1 execution, M15 confirmation) and why the call was made.'],
@@ -369,11 +370,10 @@ function Anatomy() {
   return (
     <section className="sx-anatomy" id="anatomy">
       <div className="sx-anatomy-copy">
-        <SectionHead tag="The signal" title="Everything you need to agree or disagree." dark />
+        <SectionHead title="Everything you need to agree or disagree." dark />
         <div className="sx-notes">
-          {notes.map(([title, copy], index) => (
+          {notes.map(([title, copy]) => (
             <div className="sx-note" key={title}>
-              <b>{String(index + 1).padStart(2, '0')}</b>
               <span>
                 <strong>{title}</strong>
                 <em>{copy}</em>
@@ -399,7 +399,6 @@ function Weekend() {
     <section className="sx-section sx-split">
       <div className="sx-split-col">
         <SectionHead
-          tag="Weekends"
           title="When the market closes, the preparation starts."
           copy="From Friday’s close to Sunday’s open there are no intraday calls. Instead, each pair gets a week-ahead outlook built from the higher timeframes and the economic calendar."
         />
@@ -416,7 +415,7 @@ function Weekend() {
         </div>
       </div>
       <div className="sx-split-col sx-scenarios-col">
-        <span className="sx-col-label">Example scenarios · EUR/USD</span>
+        <span className="sx-col-label">Example scenarios, EUR/USD</span>
         <div className="sx-scenarios">
           {scenarios.map((s) => (
             <div key={s.name} className={`sx-scenario ${s.tone}`}>
@@ -450,7 +449,7 @@ function Scoreboard() {
     {
       label: 'Hit rate',
       value: t?.hitRate !== null && t?.hitRate !== undefined ? `${t.hitRate.toFixed(1)}%` : '—',
-      note: t ? `${t.hits} target${t.hits === 1 ? '' : 's'} · ${t.misses} stop${t.misses === 1 ? '' : 's'}` : 'Loading…',
+      note: t ? `${t.hits} target${t.hits === 1 ? '' : 's'}, ${t.misses} stop${t.misses === 1 ? '' : 's'}` : 'Loading…',
     },
     {
       label: 'Net pips',
@@ -530,7 +529,6 @@ function Pricing() {
   return (
     <section className="sx-section" id="pricing">
       <SectionHead
-        tag="Pricing"
         title="Every signal is free. Pro is for the record."
         copy="Upgrade or move back to Free at any time from your account."
       />
@@ -578,7 +576,7 @@ function Faq() {
   ];
   return (
     <section className="sx-section" id="faq">
-      <SectionHead tag="FAQ" title="Questions" />
+      <SectionHead title="Questions" />
       <div className="sx-faq">
         {faqs.map(([q, a], index) => (
           <details key={q} open={index === 0}>

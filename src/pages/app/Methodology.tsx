@@ -206,7 +206,7 @@ export default function Methodology() {
           </p>
           <ul>
             <li>
-              <strong>Before entry — cancel.</strong> If the zone has not filled
+              <strong>Before entry: cancel.</strong> If the zone has not filled
               and H1 turns against the context, the daily/H4 context flips, or
               price closes beyond the invalidation level, the signal is{' '}
               <strong>cancelled</strong>. It was never a trade and is not
@@ -214,7 +214,7 @@ export default function Methodology() {
               entry needs H1 to clearly agree with the context again.
             </li>
             <li>
-              <strong>After entry — exit early, only on two signs.</strong> The
+              <strong>After entry: exit early, only on two signs.</strong> The
               trade is closed early only when, on the same H1 close, price is
               back through the far side of the entry zone <em>and</em> H1 or H4
               now points against the trade. Either sign alone is ignored; that

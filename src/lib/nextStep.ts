@@ -56,7 +56,7 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
   if (o?.status === 'HIT')
     return {
       tone: 'done',
-      title: 'Done — target hit',
+      title: 'Done: target hit',
       detail: tps
         ? `${o.note ?? 'Closed in profit.'} Result ${signedPips(o.movementPips)}p for the whole position.`
         : `Closed at ${target} (${signedPips(o.movementPips)}p).`,
@@ -64,25 +64,25 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
   if (o?.status === 'BREAKEVEN')
     return {
       tone: 'done',
-      title: 'Done — closed at entry',
-      detail: `Reached +1R, the stop moved to the entry, then price came back. 0p — no loss.`,
+      title: 'Done: closed at entry',
+      detail: `Reached +1R, the stop moved to the entry, then price came back. 0p, so no loss.`,
     };
   if (o?.status === 'MISSED')
     return {
       tone: 'done',
-      title: 'Done — stopped out',
+      title: 'Done: stopped out',
       detail: `Closed at ${stop} (${signedPips(o.movementPips)}p).`,
     };
   if (o?.status === 'EXPIRED')
     return o.movementPips === null
       ? {
           tone: 'skip',
-          title: o.reasonCode ? `No trade — ${reasonLabel(o.reasonCode)!.toLowerCase()}` : 'No trade',
+          title: o.reasonCode ? `No trade: ${reasonLabel(o.reasonCode)!.toLowerCase()}` : 'No trade',
           detail: o.note ?? 'The entry zone was never reached in its window.',
         }
       : {
           tone: 'done',
-          title: 'Done — window ended',
+          title: 'Done: window ended',
           detail: `Marked to the last price (${signedPips(o.movementPips)}p).`,
         };
 
@@ -96,7 +96,7 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
     return {
       tone: 'skip',
       title: p.reasonCode
-        ? `No trade this window — ${reasonLabel(p.reasonCode)!.toLowerCase()}`
+        ? `No trade this window: ${reasonLabel(p.reasonCode)!.toLowerCase()}`
         : 'No trade this window',
       detail: p.factors[0] ?? 'The timeframes do not line up. Stand aside.',
     };
@@ -106,7 +106,7 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
     return p.carried.reconfirmed
       ? {
           tone: 'hold',
-          title: 'Still valid — let it run',
+          title: 'Still valid, let it run',
           detail: `The ${p.carried.window} analysis agrees with this trade, so there is no new signal. Stop ${stopText(live.tpHits ?? 0)}, ${targets}${live.pips !== null ? `, now ${signedPips(live.pips)}p` : ''}.`,
         }
       : {
@@ -138,19 +138,19 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
   if (live?.state === 'running' && tps && hits >= 2)
     return {
       tone: 'act',
-      title: 'TP2 hit — move your stop to TP1',
+      title: 'TP2 hit: move your stop to TP1',
       detail: `Close another third at ${tp2} if you haven't, and move the stop to ${tp1} (TP1) to lock in profit. The last third runs to TP3 ${tp3}${live.pips !== null ? `. Now ${signedPips(live.pips)}p` : ''}.`,
     };
   if (live?.state === 'running' && tps && hits === 1)
     return {
       tone: 'act',
-      title: 'TP1 hit — move your stop to entry',
+      title: 'TP1 hit: move your stop to entry',
       detail: `Close a third at ${tp1} if you haven't, and move the stop to ${entry} (entry): the trade can no longer lose. Next: TP2 ${tp2}, then TP3 ${tp3}${live.pips !== null ? `. Now ${signedPips(live.pips)}p` : ''}.`,
     };
   if (live?.state === 'running')
     return {
       tone: 'hold',
-      title: 'In the trade — let it run',
+      title: 'In the trade, let it run',
       detail: tps
         ? `Stop ${stop}. ${targets}; at TP1 the stop moves to entry, at TP2 to TP1${live.pips !== null ? `. Now ${signedPips(live.pips)}p` : ''}. You'll get an alert at each step.`
         : `Stop ${stop}, target ${target}${live.pips !== null ? `, now ${signedPips(live.pips)}p` : ''}. You'll get an alert when it closes.`,
@@ -166,7 +166,7 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
   if (live?.stage === 'VOID')
     return {
       tone: 'skip',
-      title: `Skip this one — ${reasonLabel(live.voidReason)?.toLowerCase() ?? 'setup void'}`,
+      title: `Skip this one: ${reasonLabel(live.voidReason)?.toLowerCase() ?? 'setup void'}`,
       detail:
         live.voidReason === 'MOVED_AWAY'
           ? `Price reached TP1 before any confirmation. Don't chase it.`
@@ -175,7 +175,7 @@ export function nextStep(p: Prediction, now = Date.now()): NextStep {
   if (live?.stage === 'IN_ZONE')
     return {
       tone: 'act',
-      title: `In the zone — wait for the M15 close`,
+      title: `In the zone: wait for the M15 close`,
       detail: `Price is in ${zone}. ${long ? 'Buy' : 'Sell'} only after a 15-minute candle closes ${long ? 'up' : 'down'} inside the zone. Stop ${stop}, ${targets}.`,
     };
 

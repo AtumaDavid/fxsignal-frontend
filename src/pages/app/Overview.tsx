@@ -73,10 +73,6 @@ export default function Overview() {
       <section className="ov-hero" aria-label="Session now">
         <SessionDial size={phone ? 120 : 210} marketOpen={open || !data} label="UTC" />
         <div className="ov-hero-copy">
-          <span className="ov-hero-eyebrow">
-            {longDate(new Date(now), timeZone)}
-            {data && (open ? ` · ${data.currentSession} session` : ' · Weekend')}
-          </span>
           <h1>
             {!data
               ? 'Overview'
@@ -84,6 +80,10 @@ export default function Overview() {
                 ? (data.killzoneLabel ?? 'Market open')
                 : 'Markets are closed'}
           </h1>
+          <span className="ov-hero-eyebrow">
+            {longDate(new Date(now), timeZone)}
+            {data && (open ? `, ${data.currentSession} session` : ', Weekend')}
+          </span>
           <p>
             {!data
               ? 'Loading the current window…'
@@ -94,7 +94,7 @@ export default function Overview() {
         </div>
         <div className="ov-hero-next">
           <span>{open ? 'Next signal in' : 'Market opens in'}</span>
-          <strong>{next ? duration(next.getTime() - now) : '—'}{phone && next ? ` · ${time(next, timeZone)}` : ''}</strong>
+          <strong>{next ? duration(next.getTime() - now) : '—'}{phone && next ? `, ${time(next, timeZone)}` : ''}</strong>
           <em>
             {next
               ? `${dayDate(next, timeZone)}, ${time(next, timeZone)} ${tzLabel(timeZone)}`
@@ -163,7 +163,7 @@ export default function Overview() {
             </div>
             <span className="kpi-note">
               {totals
-                ? `${totals.breakeven ?? 0} breakeven · ${totals.closedEarly} closed early · ${totals.cancelled} cancelled · ${totals.neutral} neutral`
+                ? `${totals.breakeven ?? 0} breakeven, ${totals.closedEarly} closed early, ${totals.cancelled} cancelled, ${totals.neutral} neutral`
                 : 'In the history window'}
             </span>
           </div>
@@ -192,7 +192,7 @@ export default function Overview() {
               <p>
                 {data.currentSession} window
                 {data.predictions[0]
-                  ? ` · until ${time(data.predictions[0].expiresAt, timeZone)} ${tzLabel(timeZone)}`
+                  ? `, until ${time(data.predictions[0].expiresAt, timeZone)} ${tzLabel(timeZone)}`
                   : ''}
               </p>
             )}
@@ -259,7 +259,7 @@ export default function Overview() {
               <div>
                 <h2>Upcoming catalysts</h2>
                 <p>
-                  USD, EUR and JPY releases · {longDate(new Date(now), timeZone)} ·{' '}
+                  USD, EUR and JPY releases, {longDate(new Date(now), timeZone)},{' '}
                   {tzLabel(timeZone)}
                 </p>
               </div>
@@ -298,7 +298,7 @@ export default function Overview() {
                       <span className="ev-copy">
                         <strong>{p.pairCode}</strong>
                         <span>
-                          {dayDate(p.validFrom, timeZone)} · {p.session}
+                          {dayDate(p.validFrom, timeZone)}, {p.session}
                         </span>
                       </span>
                       <OutcomeTag status={p.outcome?.status ?? 'PENDING'} />

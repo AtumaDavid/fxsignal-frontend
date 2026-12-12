@@ -57,12 +57,12 @@ describe('next step', () => {
 
   it('says to move the stop to entry at TP1', () => {
     const step = nextStep(signal({ live: live({ tpHits: 1 }) }), NOW);
-    expect(step.title).toMatch(/TP1 hit — move your stop to entry/);
+    expect(step.title).toMatch(/TP1 hit: move your stop to entry/);
   });
 
   it('says to move the stop to TP1 at TP2', () => {
     const step = nextStep(signal({ live: live({ tpHits: 2 }) }), NOW);
-    expect(step.title).toMatch(/TP2 hit — move your stop to TP1/);
+    expect(step.title).toMatch(/TP2 hit: move your stop to TP1/);
   });
 
   it('reports a finished trade', () => {

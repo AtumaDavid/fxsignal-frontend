@@ -36,9 +36,9 @@ export function rsiSeries(closes: number[], period = 14): (number | null)[] {
 
 export const EMA_PERIODS = [20, 50, 200] as const;
 
-/** EMA lines (design system: coral, lilac, plum), distinct from the candles. */
+/** EMA lines (design system: teal, lilac, plum), distinct from the candles. */
 export const EMA_COLORS: Record<(typeof EMA_PERIODS)[number], string> = {
-  20: '#ff6a4d',
+  20: '#0b7f7a',
   50: '#8b7bf2',
   200: '#1e1546',
 };

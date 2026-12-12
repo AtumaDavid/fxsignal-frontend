@@ -120,7 +120,7 @@ export default function Performance() {
               )}
             </div>
             <span className="kpi-note">
-              {totals ? `${totals.hits} targets · ${totals.misses} stops` : '—'}
+              {totals ? `${totals.hits} targets, ${totals.misses} stops` : '—'}
             </span>
           </div>
           <div className="kpi">
@@ -147,7 +147,7 @@ export default function Performance() {
             <div className="kpi-value">{totals?.signals ?? '—'}</div>
             <span className="kpi-note">
               {totals
-                ? `${totals.breakeven ?? 0} breakeven · ${totals.closedEarly} closed early · ${totals.cancelled} cancelled · ${totals.neutral} neutral · ${totals.notTriggered} not triggered · ${totals.pending} open`
+                ? `${totals.breakeven ?? 0} breakeven, ${totals.closedEarly} closed early, ${totals.cancelled} cancelled, ${totals.neutral} neutral, ${totals.notTriggered} not triggered, ${totals.pending} open`
                 : '—'}
             </span>
           </div>
@@ -176,7 +176,7 @@ export default function Performance() {
           <div className="panel-head">
             <div>
               <h2>Cumulative net pips</h2>
-              <p>Steps at each settlement · scored trades only</p>
+              <p>Steps at each settlement, scored trades only</p>
             </div>
           </div>
           {error ? (

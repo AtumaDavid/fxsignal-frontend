@@ -54,7 +54,7 @@ export interface ChartEvent {
 
 const ZONE_COLORS = {
   support: 'rgba(59, 46, 133, 0.5)',
-  resistance: 'rgba(255, 106, 77, 0.6)',
+  resistance: 'rgba(176, 20, 90, 0.6)',
   context: 'rgba(133, 125, 160, 0.5)',
 } as const;
 
@@ -635,7 +635,7 @@ export function PriceChart({
           {!covers && (
             <p className="pchart-note">
               The {TF_LABEL[timeframe]} history no longer reaches back to this
-              signal's window — try a higher timeframe.
+              signal's window. Try a higher timeframe.
             </p>
           )}
         </>

@@ -278,9 +278,9 @@ export function accountRisk(
   const pauseReason = drawdownHit
     ? `Drawdown ${drawdownPct!.toFixed(1)}% is past your ${prefs.drawdownPausePct}% limit`
     : weekLimitHit
-      ? `Down ${weekLossPct.toFixed(1)}% this week — your weekly limit is ${prefs.weeklyLossPct}%`
+      ? `Down ${weekLossPct.toFixed(1)}% this week. Your weekly limit is ${prefs.weeklyLossPct}%`
       : today.lossLimitHit
-        ? `Down ${today.lossPct.toFixed(1)}% today — your daily limit is ${prefs.dailyLossPct}%`
+        ? `Down ${today.lossPct.toFixed(1)}% today. Your daily limit is ${prefs.dailyLossPct}%`
         : null;
   return {
     ...today,

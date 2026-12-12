@@ -76,7 +76,7 @@ function EdgeTable({
               <div className="edge-name">
                 <strong>{row.key}</strong>
                 <span className="faint num">
-                  {row.trades} {row.trades === 1 ? 'trade' : 'trades'} ·{' '}
+                  {row.trades} {row.trades === 1 ? 'trade' : 'trades'},{' '}
                   {row.winRate === null
                     ? '—'
                     : `${row.winRate.toFixed(0)}% won`}
@@ -194,7 +194,7 @@ export default function MyJournal() {
             <div className="kpi-value">{summary?.logged ?? '—'}</div>
             <span className="kpi-note">
               {summary
-                ? `${summary.closed} closed · ${summary.open} open`
+                ? `${summary.closed} closed, ${summary.open} open`
                 : '—'}
             </span>
           </div>
@@ -217,11 +217,11 @@ export default function MyJournal() {
             </div>
             <span className="kpi-note">
               {summary
-                ? `${summary.wins} wins · ${summary.losses} losses · ${summary.breakevens ?? 0} breakeven`
+                ? `${summary.wins} wins, ${summary.losses} losses, ${summary.breakevens ?? 0} breakeven`
                 : '—'}
             </span>
           </div>
-          <div className={`kpi ${(summary?.netPips ?? 0) < 0 ? 'kpi-peach' : (summary?.netPips ?? 0) > 0 ? 'kpi-lilac' : ''}`}>
+          <div className={`kpi ${(summary?.netPips ?? 0) < 0 ? 'kpi-loss' : (summary?.netPips ?? 0) > 0 ? 'kpi-lilac' : ''}`}>
             <span
               className="label"
               data-tip="Your pips from your own entries and exits, on closed trades."
@@ -245,7 +245,7 @@ export default function MyJournal() {
             </div>
             <span className="kpi-note">
               {data
-                ? `${engineCount('HIT')} targets · ${engineCount('MISSED')} stops · ${engineCount('BREAKEVEN')} breakeven · ${engineCount('CLOSED_EARLY')} closed early · ${engineCount('PENDING')} open`
+                ? `${engineCount('HIT')} targets, ${engineCount('MISSED')} stops, ${engineCount('BREAKEVEN')} breakeven, ${engineCount('CLOSED_EARLY')} closed early, ${engineCount('PENDING')} open`
                 : '—'}
             </span>
           </div>

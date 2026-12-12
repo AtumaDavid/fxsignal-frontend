@@ -106,7 +106,7 @@ export function AlertsBanner() {
             <strong>Don't miss the next move</strong>
             <span>
               Get notified the moment a signal is published, a take-profit is
-              hit, or the system says to move your stop or exit — even when
+              hit, or the system says to move your stop or exit, even when
               FXSignal is closed.
             </span>
             {error && <span className="alerts-banner-error">{error}</span>}

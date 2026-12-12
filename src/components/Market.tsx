@@ -74,11 +74,11 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
           <h2>Session map</h2>
           <p>
             Today in UTC
-            {showLocal ? ` with ${tzLabel('local')} below` : ''} · signals at
+            {showLocal ? ` with ${tzLabel('local')} below` : ''}, signals at
             Asia {utcHourAs(0, showLocal ? 'local' : 'utc')}, London{' '}
             {utcHourAs(7, showLocal ? 'local' : 'utc')}, New York{' '}
             {utcHourAs(12, showLocal ? 'local' : 'utc')}
-            {showLocal ? ` ${tzLabel('local')}` : ' UTC'} · none after{' '}
+            {showLocal ? ` ${tzLabel('local')}` : ' UTC'}, none after{' '}
             {utcHourAs(17, showLocal ? 'local' : 'utc')}
           </p>
         </div>
@@ -120,7 +120,7 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
               <span
                 className={`smap-now-pill${hour > 21 ? ' flip' : hour < 2 ? ' start' : ''}`}
               >
-                {marketOpen ? `Now · ${session?.name ?? 'quiet'}` : 'Market closed'}
+                {marketOpen ? `Now, ${session?.name ?? 'quiet'}` : 'Market closed'}
               </span>
             </div>
           </div>
@@ -158,7 +158,7 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
               <i className={`sw b-${s.name.split(' ')[0].toLowerCase()}`} />
               <strong>
                 {s.name}
-                {live(s) ? ' · now' : ''}
+                {live(s) ? ', now' : ''}
               </strong>
               <span className="num">
                 {utcHourAs(s.start, tz)}–{utcHourAs(s.end % 24, tz)}
@@ -171,7 +171,7 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
           {KILLZONES.map(
             (k) =>
               `${k.name.replace(' KZ', '')} ${utcHourAs(k.start, showLocal ? 'local' : 'utc')}–${utcHourAs(k.end, showLocal ? 'local' : 'utc')}`
-          ).join(' · ')}
+          ).join(', ')}
         </p>
       </div>
       {marketOpen ? (
@@ -187,9 +187,9 @@ export function SessionMap({ marketOpen }: { marketOpen: boolean }) {
             </strong>
             <em>
               {killzone
-                ? `${session?.name ?? ''} session · highest-volume hours`
+                ? `${session?.name ?? ''} session, highest-volume hours`
                 : nextKz && nextKzStart
-                  ? `${nextKz.name} · ${time(nextKzStart, timeZone)} ${tzLabel(timeZone)}`
+                  ? `${nextKz.name}, ${time(nextKzStart, timeZone)} ${tzLabel(timeZone)}`
                   : ''}
             </em>
           </div>
@@ -240,7 +240,7 @@ export function EventRow({
     event.previousValue ? `Prev ${event.previousValue}` : null,
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
   const imp = event.impact.toLowerCase();
   return (
     <div className="ev-row">
@@ -256,7 +256,7 @@ export function EventRow({
             {showDay ? `${dayDate(event.eventDate, timeZone)} ` : ''}
             {time(event.eventDate, timeZone)}
           </b>{' '}
-          · {relative(event.eventDate, now)}
+          {relative(event.eventDate, now)}
         </span>
       </span>
     </div>
