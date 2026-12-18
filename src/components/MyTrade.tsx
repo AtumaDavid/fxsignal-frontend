@@ -148,9 +148,9 @@ function TradeForm({
   );
 
   return (
-    <form className="trade-form" onSubmit={submit}>
+    <form className="grid gap-3" onSubmit={submit}>
       {prefilled && (
-        <p className="faint" style={{ fontSize: 15 }}>
+        <p className="text-[14px] text-ink-3">
           Filled from the signal: entry at the middle of the zone, stop and
           target from the plan
           {planned.exit
@@ -183,7 +183,7 @@ function TradeForm({
           ))}
         </div>
       </div>
-      <div className="trade-grid">
+      <div className="grid grid-cols-3 gap-2.5 max-[760px]:grid-cols-2 max-[560px]:grid-cols-1">
         <label className="field">
           <span>Entry price</span>
           <input
@@ -244,7 +244,7 @@ function TradeForm({
             onChange={(e) => setTarget(e.target.value)}
           />
         </label>
-        <div className="field trade-auto-hint">
+        <div className="field text-[12.5px] text-ink-3">
           <span>Auto exit</span>
           <small>
             With a stop or target set, the exit is filled in for you when price
@@ -337,7 +337,7 @@ export function MyTrade({
 
   if (error && !data)
     return (
-      <p className="faint" style={{ fontSize: 15 }}>
+      <p className="text-[14px] text-ink-3">
         {error}
       </p>
     );
@@ -352,7 +352,7 @@ export function MyTrade({
   }
   if (!trade && prediction.continuesId) {
     return (
-      <p className="faint" style={{ fontSize: 15 }}>
+      <p className="text-[14px] text-ink-3">
         This window holds an earlier open trade. Log it on that original signal
         so it is only counted once.
       </p>
@@ -360,7 +360,7 @@ export function MyTrade({
   }
   if (!trade) {
     return (
-      <div className="trade-empty">
+      <div className="flex flex-col items-start gap-3 border border-dashed border-line-strong bg-paper p-4 text-[13.5px] leading-[1.5] text-ink-2">
         <p>Took this one? Log it to compare your results with the engine's.</p>
         <button
           className="btn btn-primary"
@@ -405,8 +405,8 @@ export function MyTrade({
     setConfirmBEStop(false);
   }
   return (
-    <div className="trade-card">
-      <div className="kv">
+    <div className="grid gap-3 border border-line bg-sheet p-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-px overflow-hidden border border-line bg-line [&>div]:grid [&>div]:gap-0.5 [&>div]:bg-sheet [&>div]:px-3 [&>div]:py-2.5 [&_span]:font-mono [&_span]:text-[10.5px] [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-ink-3 [&_strong]:font-mono [&_strong]:text-[14px] [&_strong]:font-semibold [&_strong]:text-ink">
         <div>
           <span>Side</span>
           <strong>{trade.side === 'LONG' ? 'Long' : 'Short'}</strong>
@@ -467,12 +467,12 @@ export function MyTrade({
           </strong>
         </div>
       </div>
-      {trade.notes && <p className="trade-notes">{trade.notes}</p>}
+      {trade.notes && <p className="text-[12.5px] leading-[1.5] text-ink-3">{trade.notes}</p>}
       {trade.exitPrice === null &&
         trade.entryPrice !== null &&
         planProtects &&
         !stopAtEntry && (
-          <div className="trade-empty">
+          <div className="flex flex-col items-start gap-3 border border-dashed border-line-strong bg-paper p-4 text-[13.5px] leading-[1.5] text-ink-2">
             <p>
               TP1 booked. The plan moves the stop to your entry (
               {price(pair, trade.entryPrice)}). Move yours too with one tap;
@@ -488,7 +488,7 @@ export function MyTrade({
           </div>
         )}
       {trade.exitPrice === null && result && (
-        <div className="trade-empty">
+        <div className="flex flex-col items-start gap-3 border border-dashed border-line-strong bg-paper p-4 text-[13.5px] leading-[1.5] text-ink-2">
           <p>
             The signal has closed at its {result.label} (
             {price(pair, result.price)}). Close your trade there too?
@@ -505,8 +505,8 @@ export function MyTrade({
         </div>
       )}
       {trade.exitPrice === null && (
-        <div className="trade-close">
-          <div className="trade-close-head">
+        <div className="grid gap-2.5 border border-line-strong bg-sheet p-3.5 [&>p]:text-[13px] [&>p]:leading-[1.55] [&>p]:text-ink-3">
+          <div className="flex items-center justify-between gap-2.5 text-[14px] font-semibold text-ink">
             <span>
               {trade.stopPrice !== null || trade.targetPrice !== null
                 ? 'Stop / target watched'
@@ -523,7 +523,7 @@ export function MyTrade({
                 ? 'Your stop or target closes this trade automatically when a 15-minute candle closes through it. You will get a journal alert. Or leave early below.'
                 : 'No stop or target set, so this trade never closes on its own. Set them with Edit, or leave early below.'}
           </p>
-          <div className="trade-close-row">
+          <div className="flex flex-wrap gap-2 [&>.input]:min-w-[140px] [&>.input]:flex-1">
             <input
               className="input"
               inputMode="decimal"
@@ -563,7 +563,7 @@ export function MyTrade({
         </div>
       )}
       {trade.exitPrice !== null && (
-        <p className="faint" style={{ fontSize: 15 }}>
+        <p className="text-[14px] text-ink-3">
           Closed{' '}
           {trade.exitReason === 'target'
             ? 'at your target (automatic)'

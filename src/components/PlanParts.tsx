@@ -9,6 +9,7 @@ import { dateTime, price, tzLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { executionApi } from '../lib/api';
 import type { LiveSpreadInfo, Prediction } from '../lib/types';
+import { page } from './ui/page';
 
 /**
  * The cards a trade plan is made of. The full-page plan (/app/plan/:id) and
@@ -58,7 +59,7 @@ export function PlanChartCard({
   height?: number;
 }) {
   return (
-    <section className="card card-chart">
+    <section className={page.chartCard}>
       <div className="card-head">
         <h2>{prediction.pairCode}, chart</h2>
         <p>
@@ -75,8 +76,8 @@ export function PlanWhyCard({ prediction: p }: { prediction: Prediction }) {
   return (
     <section className="card">
       <h3 className="card-title">Why this trade</h3>
-      {p.playbook && <p className="why-playbook">{p.playbook}</p>}
-      <p className="why-text">{p.rationale}</p>
+      {p.playbook && <p className="flex flex-col gap-2">{p.playbook}</p>}
+      <p className="text-[13.5px] leading-[1.55] text-ink-2">{p.rationale}</p>
       {p.factors.length > 0 && (
         <ul className="dot-list">
           {p.factors.map((factor) => (
@@ -99,21 +100,21 @@ export function PlanTechCard({
   const spread = useLiveSpread(p.pairCode);
   const outcome = p.outcome;
   return (
-    <details className="card card-details" open={defaultOpen}>
-      <summary>
+    <details className="group card border-t border-line pt-3" open={defaultOpen}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 hover:text-ink [&::-webkit-details-marker]:hidden">
         <span>Technical details</span>
-        <span className="card-details-chev">
+        <span className="text-ink-3 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none">
           <Icon name="chevron" size={18} />
         </span>
       </summary>
-      <div className="card-details-body">
+      <div className="pt-3 text-[13.5px] leading-[1.55] text-ink-3">
         {p.timeframeBias && p.timeframeBias.length > 0 && (
           <>
             <span className="card-label">Timeframe votes</span>
             <TimeframeVotes votes={p.timeframeBias} />
           </>
         )}
-        <div className="kv-grid">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2 [&>div]:grid [&>div]:min-w-0 [&>div]:gap-[3px] [&>div]:bg-paper-2 [&>div]:px-3 [&>div]:py-2.5 [&_span]:font-mono [&_span]:text-[10.5px] [&_span]:font-semibold [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-ink-3 [&_strong]:font-mono [&_strong]:text-[14.5px] [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:[overflow-wrap:anywhere]">
           <div>
             <span>Published</span>
             <strong>{dateTime(p.validFrom, timeZone)}</strong>
@@ -180,9 +181,9 @@ export function PlanTechCard({
           )}
         </div>
         {outcome?.note && outcome.status !== 'PENDING' && (
-          <p className="card-note">{outcome.note}</p>
+          <p className="text-[13px] leading-[1.5] text-ink-3">{outcome.note}</p>
         )}
-        <p className="card-note">
+        <p className="text-[13px] leading-[1.5] text-ink-3">
           Times in {tzLabel(timeZone)}. Pips are measured from the middle of the
           entry zone.
         </p>

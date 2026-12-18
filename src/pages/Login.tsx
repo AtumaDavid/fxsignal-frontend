@@ -45,7 +45,7 @@ export default function Login() {
         </>
       }
     >
-      <form className="auth-form" onSubmit={handleSubmit}>
+      <form className="grid gap-5" onSubmit={handleSubmit}>
         {error && (
           <div className="alert alert-error" role="alert">
             <Icon name="info" size={14} />

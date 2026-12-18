@@ -13,9 +13,15 @@ import type {
   NgxStockDetail,
   NgxStockRow,
 } from '../../lib/types';
+import { page } from '../../components/ui/page';
+import { cx } from '../../components/ui/tw';
 
 // Nigerian Exchange research desk (admin only). Everything shown here comes
 // from our own tables, filled once a day from NGN Market's free plan, so
+const card = 'card gap-5 [&>.btn]:self-start';
+const cols = 'grid grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)] items-start gap-4 max-[1100px]:grid-cols-1';
+const rowCopy = 'flex min-w-0 flex-col gap-0.5';
+
 // opening the page never spends provider calls. "Collect now" does.
 
 // ---- formatting ---------------------------------------------------------------
@@ -104,7 +110,7 @@ function Indices({ indices, date }: { indices: NgxMarket['indices']; date: strin
     return t.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
   };
   return (
-    <section className="card ngx-card">
+    <section className={card}>
       <div className="card-row-head">
         <div>
           <h3>Indices</h3>
@@ -112,16 +118,19 @@ function Indices({ indices, date }: { indices: NgxMarket['indices']; date: strin
         </div>
       </div>
       {list.length === 0 ? (
-        <p className="ngx-note">No index values stored yet.</p>
+        <p className={page.note}>No index values stored yet.</p>
       ) : (
-        <div className="ngx-indices">
+        <div className="flex flex-col">
           {shown.map((i) => (
-            <div key={i.symbol} className="ngx-index">
-              <span className="ngx-index-name">
-                <strong>{tidy(i.name ?? i.symbol)}</strong>
-                <span>{i.symbol}</span>
+            <div
+              key={i.symbol}
+              className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3.5 border-t border-line py-3.5 first:border-t-0 first:pt-0"
+            >
+              <span className={rowCopy}>
+                <strong className="text-[14px] font-semibold text-ink">{tidy(i.name ?? i.symbol)}</strong>
+                <span className="font-mono text-[11px] text-ink-3">{i.symbol}</span>
               </span>
-              <span className="num strong">{nf(2).format(i.value)}</span>
+              <span className="num strong font-mono text-[14px] text-ink">{nf(2).format(i.value)}</span>
               <ChangeChip value={i.changePercent} />
             </div>
           ))}
@@ -158,7 +167,7 @@ function LineChart({
   const [hover, setHover] = useState<number | null>(null);
   if (points.length < 2) {
     return (
-      <div className="ngx-chart-empty">
+      <div className="flex min-h-[200px] flex-col items-start justify-center gap-1.5 bg-paper-2 p-6 text-[13px] leading-[1.5] text-ink-3 [&>strong]:text-[15px] [&>strong]:font-semibold [&>strong]:text-ink">
         <Icon name="chart" size={22} />
         <strong>History is building</strong>
         <span>
@@ -185,14 +194,17 @@ function LineChart({
   const ticks = [0, Math.floor((points.length - 1) / 2), points.length - 1];
 
   return (
-    <div className="ngx-chart">
-      <div className="ngx-chart-read" aria-live="polite">
-        <strong className="num">{format(points[active].value)}</strong>
-        <span>{tradingDay(points[active].date)}</span>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-baseline gap-3" aria-live="polite">
+        <strong className="num font-mono text-[24px] font-semibold tracking-[-0.02em] text-ink">
+          {format(points[active].value)}
+        </strong>
+        <span className="text-[12.5px] text-ink-3">{tradingDay(points[active].date)}</span>
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
+        className="block h-[260px] w-full cursor-crosshair max-[760px]:h-[210px]"
         role="img"
         aria-label={`${label}: ${format(points[0].value)} on ${points[0].date} to ${format(points[points.length - 1].value)} on ${points[points.length - 1].date}`}
         onMouseLeave={() => setHover(null)}
@@ -202,18 +214,18 @@ function LineChart({
           setHover(Math.max(0, Math.min(points.length - 1, Math.round(f * (points.length - 1)))));
         }}
       >
-        <path d={area} className={`ngx-area ${up ? 'up' : 'down'}`} />
-        <path d={line} className={`ngx-line ${up ? 'up' : 'down'}`} vectorEffect="non-scaling-stroke" />
+        <path d={area} className={up ? 'fill-cobalt-tint opacity-70' : 'fill-vermilion-tint opacity-80'} />
+        <path d={line} className={cx('fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]', up ? 'stroke-cobalt' : 'stroke-vermilion')} vectorEffect="non-scaling-stroke" />
         <line
           x1={x(active)}
           x2={x(active)}
           y1={pad.t}
           y2={H - pad.b}
-          className="ngx-cursor"
+          className="stroke-ink-3 stroke-1 [stroke-dasharray:3_4]"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <div className="ngx-chart-axis">
+      <div className="flex justify-between font-mono text-[10.5px] text-ink-3">
         {ticks.map((i) => (
           <span key={i}>{tradingDay(points[i].date)}</span>
         ))}
@@ -224,12 +236,19 @@ function LineChart({
 
 // ---- filings ------------------------------------------------------------------
 
+const filing =
+  'grid items-center gap-3.5 border-t border-line px-1 py-3.5 text-ink no-underline first:border-t-0 hover:bg-paper-2 hover:text-ink [&>svg]:text-ink-3';
+const filingCopy =
+  'flex min-w-0 flex-col gap-0.5 [&>strong]:text-[13.5px] [&>strong]:font-semibold [&>strong]:leading-[1.4] [&>strong]:text-ink [&>span]:font-mono [&>span]:text-[10.5px] [&>span]:text-ink-3';
+
 function FilingRow({ d, showCompany = true }: { d: NgxDisclosure; showCompany?: boolean }) {
   const now = useNow(60_000);
   return (
-    <a className={`ngx-filing${showCompany ? '' : ' no-sym'}`} href={d.documentUrl} target="_blank" rel="noopener noreferrer">
-      {showCompany && <span className="ngx-sym">{d.symbol ?? '—'}</span>}
-      <span className="ngx-filing-copy">
+    <a
+      className={cx(filing, showCompany ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]')}
+      href={d.documentUrl} target="_blank" rel="noopener noreferrer">
+      {showCompany && <span className="min-w-[72px] border border-cobalt-mist bg-cobalt-tint px-2.5 py-1.5 text-center font-mono text-[11.5px] font-semibold text-cobalt-deep">{d.symbol ?? '—'}</span>}
+      <span className={filingCopy}>
         <strong>{d.title}</strong>
         <span>
           {showCompany ? `${d.companyName}, ` : ''}
@@ -243,7 +262,7 @@ function FilingRow({ d, showCompany = true }: { d: NgxDisclosure; showCompany?: 
 
 function Filings({ symbol }: { symbol?: string }) {
   const [items, setItems] = useState<NgxDisclosure[]>([]);
-  const [page, setPage] = useState(1);
+  const [pageNo, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -271,7 +290,7 @@ function Filings({ symbol }: { symbol?: string }) {
   }, [load]);
 
   return (
-    <section className="card ngx-card">
+    <section className={card}>
       <div className="card-row-head">
         <div>
           <h3>Company filings</h3>
@@ -280,18 +299,18 @@ function Filings({ symbol }: { symbol?: string }) {
         <span className="chip chip-flat num">{total}</span>
       </div>
       {error ? (
-        <p className="ngx-note">{error}</p>
+        <p className={page.note}>{error}</p>
       ) : items.length === 0 ? (
-        <p className="ngx-note">{busy ? 'Loading…' : 'No filings stored yet.'}</p>
+        <p className={page.note}>{busy ? 'Loading…' : 'No filings stored yet.'}</p>
       ) : (
-        <div className="ngx-filings">
+        <div className="flex flex-col">
           {items.map((d) => (
             <FilingRow key={d.id} d={d} showCompany={!symbol} />
           ))}
         </div>
       )}
       {items.length < total && (
-        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void load(page + 1)}>
+        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void load(pageNo + 1)}>
           {busy ? <Spinner /> : null} Show more
         </button>
       )}
@@ -314,7 +333,7 @@ function NewsCard({ symbol }: { symbol?: string }) {
     return () => c.abort();
   }, [symbol]);
   return (
-    <section className="card ngx-card">
+    <section className={card}>
       <div className="card-row-head">
         <div>
           <h3>{symbol ? 'In the news' : 'Market news'}</h3>
@@ -322,16 +341,16 @@ function NewsCard({ symbol }: { symbol?: string }) {
         </div>
       </div>
       {error ? (
-        <p className="ngx-note">{error}</p>
+        <p className={page.note}>{error}</p>
       ) : !items ? (
-        <p className="ngx-note">Loading…</p>
+        <p className={page.note}>Loading…</p>
       ) : items.length === 0 ? (
-        <p className="ngx-note">{symbol ? 'No stories mention this company yet.' : 'No stories collected yet.'}</p>
+        <p className={page.note}>{symbol ? 'No stories mention this company yet.' : 'No stories collected yet.'}</p>
       ) : (
-        <div className="ngx-filings">
+        <div className="flex flex-col">
           {items.slice(0, symbol ? 10 : 12).map((n) => (
-            <a key={n.id} className="ngx-filing no-sym" href={n.link} target="_blank" rel="noopener noreferrer">
-              <span className="ngx-filing-copy">
+            <a key={n.id} className={cx(filing, 'grid-cols-[minmax(0,1fr)_auto]')} href={n.link} target="_blank" rel="noopener noreferrer">
+              <span className={filingCopy}>
                 <strong>{n.title}</strong>
                 <span>
                   {n.source}, {relative(n.publishedAt, now)}
@@ -389,7 +408,7 @@ function StocksTable({ stocks, date }: { stocks: NgxStockRow[]; date: string | n
   const visible = showAll || q ? rows : rows.slice(0, 25);
 
   return (
-    <section className="card ngx-card">
+    <section className={card}>
       <div className="card-row-head">
         <div>
           <h3>Stocks</h3>
@@ -398,7 +417,7 @@ function StocksTable({ stocks, date }: { stocks: NgxStockRow[]; date: string | n
           </p>
         </div>
       </div>
-      <div className="ngx-filters">
+      <div className="flex flex-wrap items-center gap-2.5">
         <div className="segmented segmented-white" role="group" aria-label="Order">
           {VIEWS.map(([key, text]) => (
             <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>
@@ -414,7 +433,7 @@ function StocksTable({ stocks, date }: { stocks: NgxStockRow[]; date: string | n
           options={[{ value: 'all', label: 'All sectors' }, ...sectors.map((s) => ({ value: s, label: sectorLabel(s) }))]}
         />
         <input
-          className="input ngx-search"
+          className="input min-h-[42px] max-w-[340px] flex-[1_1_220px] text-[14px]"
           type="search"
           placeholder="Search symbol or name"
           aria-label="Search stocks"
@@ -423,26 +442,26 @@ function StocksTable({ stocks, date }: { stocks: NgxStockRow[]; date: string | n
         />
       </div>
       {rows.length === 0 ? (
-        <p className="ngx-note">No stocks match.</p>
+        <p className={page.note}>No stocks match.</p>
       ) : (
         <div className="table-wrap">
-          <table className="table ngx-table">
+          <table className="table [&_td_.chip]:px-2 [&_td_.chip]:py-0.5 [&_td_.chip]:text-[11px]">
             <thead>
               <tr>
                 <th>Stock</th>
-                <th className="hide-sm">Sector</th>
+                <th className="max-[760px]:hidden">Sector</th>
                 <th className="r">Close</th>
                 <th className="r">Change</th>
-                <th className="r hide-sm">Day range</th>
+                <th className="r max-[760px]:hidden">Day range</th>
                 <th className="r">Volume</th>
-                <th className="r hide-sm">Market cap</th>
+                <th className="r max-[760px]:hidden">Market cap</th>
               </tr>
             </thead>
             <tbody>
               {visible.map((s) => (
                 <tr
                   key={s.symbol}
-                  className="ngx-row"
+                  className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber"
                   tabIndex={0}
                   onClick={() => navigate(`/admin/ngx/${encodeURIComponent(s.symbol)}`)}
                   onKeyDown={(e) => {
@@ -450,21 +469,21 @@ function StocksTable({ stocks, date }: { stocks: NgxStockRow[]; date: string | n
                   }}
                 >
                   <td>
-                    <span className="ngx-stock">
-                      <strong>{s.symbol}</strong>
-                      <span>{s.name}</span>
+                    <span className={rowCopy}>
+                      <strong className="font-mono text-[13.5px] font-semibold text-ink">{s.symbol}</strong>
+                      <span className="max-w-[280px] truncate text-[11.5px] text-ink-3">{s.name}</span>
                     </span>
                   </td>
-                  <td className="hide-sm faint">{sectorLabel(s.sector)}</td>
+                  <td className="faint max-[760px]:hidden">{sectorLabel(s.sector)}</td>
                   <td className="r num strong">{naira(s.close)}</td>
                   <td className="r">
                     <ChangeChip value={s.changePercent} />
                   </td>
-                  <td className="r num faint hide-sm">
+                  <td className="r num faint max-[760px]:hidden">
                     {s.low != null && s.high != null ? `${nf(2).format(s.low)} – ${nf(2).format(s.high)}` : '—'}
                   </td>
                   <td className="r num">{compact(s.volume)}</td>
-                  <td className="r num hide-sm">{s.marketCap ? `₦${compact(s.marketCap)}` : '—'}</td>
+                  <td className="r num max-[760px]:hidden">{s.marketCap ? `₦${compact(s.marketCap)}` : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -534,16 +553,16 @@ export default function NgxPage() {
   const breadthTotal = latest ? (latest.advancers ?? 0) + (latest.decliners ?? 0) + (latest.unchanged ?? 0) : 0;
 
   return (
-    <div className="ngx">
-      <header className="ngx-head">
-        <div className="wa-head">
+    <div className={page.stack}>
+      <header className={page.headRow}>
+        <div className={page.head}>
           <h1>Nigerian stocks</h1>
           <p>
             End-of-day prices, indices and company filings from the Nigerian Exchange, saved after every close. Not
             visible to users.
           </p>
         </div>
-        <div className="ngx-head-actions">
+        <div className={page.actions}>
           {status && (
             <span className={`chip chip-lg ${status.enabled ? 'chip-up' : 'chip-down'}`}>
               <Icon name={status.enabled ? 'check' : 'info'} size={16} />
@@ -567,7 +586,7 @@ export default function NgxPage() {
       </header>
 
       {notice && (
-        <div className="ngx-notice" role="status">
+        <div className={page.notice} role="status">
           {notice}
         </div>
       )}
@@ -580,12 +599,12 @@ export default function NgxPage() {
         </section>
       ) : !status || !market || !stocks ? (
         <div className="stack">
-          <div className="skeleton" style={{ height: 150, borderRadius: 28 }} />
-          <div className="skeleton" style={{ height: 360, borderRadius: 32 }} />
+          <div className="skeleton" style={{ height: 150 }} />
+          <div className="skeleton" style={{ height: 360 }} />
         </div>
       ) : (
         <>
-          <section className="ngx-kpis">
+          <section className={page.kpis}>
             <div className="kpi kpi-plum">
               <span className="label">All-Share Index</span>
               <div className="kpi-value">{latest ? nf(2).format(latest.asi) : '—'}</div>
@@ -607,10 +626,10 @@ export default function NgxPage() {
                 <small> down</small>
               </div>
               {breadthTotal > 0 && (
-                <div className="ngx-breadth" aria-hidden="true">
-                  <span className="adv" style={{ flex: latest?.advancers ?? 0 }} />
-                  <span className="unc" style={{ flex: latest?.unchanged ?? 0 }} />
-                  <span className="dec" style={{ flex: latest?.decliners ?? 0 }} />
+                <div className="my-1 flex h-2 gap-0.5 overflow-hidden bg-flat-soft" aria-hidden="true">
+                  <span className="bg-cobalt" style={{ flex: latest?.advancers ?? 0 }} />
+                  <span className="bg-flat" style={{ flex: latest?.unchanged ?? 0 }} />
+                  <span className="bg-vermilion" style={{ flex: latest?.decliners ?? 0 }} />
                 </div>
               )}
               <span className="kpi-note">{latest?.unchanged ?? 0} unchanged</span>
@@ -635,8 +654,8 @@ export default function NgxPage() {
             </div>
           </section>
 
-          <div className="ngx-cols">
-            <section className="card ngx-card">
+          <div className={cols}>
+            <section className={card}>
               <div className="card-row-head">
                 <div>
                   <h3>All-Share Index</h3>
@@ -661,7 +680,7 @@ export default function NgxPage() {
           </div>
 
           {stocks.stocks.length === 0 ? (
-            <section className="card ngx-card">
+            <section className={card}>
               <Empty icon="chart" title="No prices stored yet">
                 The first close is saved after 17:00 Lagos time on the next trading day, or use Collect now.
               </Empty>
@@ -670,12 +689,12 @@ export default function NgxPage() {
             <StocksTable stocks={stocks.stocks} date={stocks.date} />
           )}
 
-          <div className="ngx-cols">
+          <div className={cols}>
             <Filings />
             <NewsCard />
           </div>
 
-          <p className="ngx-foot">
+          <p className={page.foot}>
             Data: NGN Market (free plan, end of day). Last filing synced{' '}
             {status.lastDisclosureAt ? relative(status.lastDisclosureAt, now) : 'never'}. Research only: showing it to
             users needs NGN Market's Business plan and a view on SEC Nigeria rules.
@@ -713,8 +732,8 @@ export function NgxStockPage() {
   const lows = data?.history.map((h) => h.low ?? h.close) ?? [];
 
   return (
-    <div className="ngx">
-      <Link to="/admin/ngx" className="ngx-back">
+    <div className={page.stack}>
+      <Link to="/admin/ngx" className={page.back}>
         <Icon name="arrowLeft" size={16} /> Nigerian stocks
       </Link>
 
@@ -726,29 +745,29 @@ export function NgxStockPage() {
         </section>
       ) : !data ? (
         <div className="stack">
-          <div className="skeleton" style={{ height: 120, borderRadius: 28 }} />
-          <div className="skeleton" style={{ height: 360, borderRadius: 32 }} />
+          <div className="skeleton" style={{ height: 120 }} />
+          <div className="skeleton" style={{ height: 360 }} />
         </div>
       ) : (
         <>
-          <header className="ngx-head">
-            <div className="wa-head">
+          <header className={page.headRow}>
+            <div className={page.head}>
               <h1>
-                {data.symbol} <span className="ngx-h1-name">{data.company?.name}</span>
+                {data.symbol} <span className="ml-2 font-display text-[0.5em] font-medium tracking-[-0.02em] text-ink-3">{data.company?.name}</span>
               </h1>
-              <span className="wa-eyebrow">
+              <span className={page.eyebrow}>
                 {[data.company?.sector, data.company?.subSector].filter(Boolean).map(sectorLabel).join(', ') || 'NGX'}
               </span>
             </div>
             {last && (
-              <div className="ngx-price">
-                <strong className="num">{naira(last.close)}</strong>
+              <div className="flex items-center gap-3">
+                <strong className="num font-mono text-[32px] font-semibold tracking-[-0.03em] text-ink max-[760px]:text-[26px]">{naira(last.close)}</strong>
                 <ChangeChip value={last.changePercent} />
               </div>
             )}
           </header>
 
-          <section className="ngx-kpis">
+          <section className={page.kpis}>
             <div className="kpi kpi-plum">
               <span className="label">Last close</span>
               <div className="kpi-value">{naira(last?.close)}</div>
@@ -763,7 +782,7 @@ export function NgxStockPage() {
             </div>
             <div className="kpi">
               <span className="label">Stored range</span>
-              <div className="kpi-value ngx-range">
+              <div className="kpi-value !text-[22px]">
                 {highs.length ? `${nf(2).format(Math.min(...lows))} – ${nf(2).format(Math.max(...highs))}` : '—'}
               </div>
               <span className="kpi-note">Lowest low to highest high</span>
@@ -777,7 +796,7 @@ export function NgxStockPage() {
             </div>
           </section>
 
-          <section className="card ngx-card">
+          <section className={card}>
             <div className="card-row-head">
               <div>
                 <h3>Daily close</h3>
@@ -791,8 +810,8 @@ export function NgxStockPage() {
             />
           </section>
 
-          <div className="ngx-cols">
-            <section className="card ngx-card">
+          <div className={cols}>
+            <section className={card}>
               <div className="card-row-head">
                 <div>
                   <h3>Recent days</h3>
@@ -800,7 +819,7 @@ export function NgxStockPage() {
                 </div>
               </div>
               {data.history.length === 0 ? (
-                <p className="ngx-note">No prices stored yet.</p>
+                <p className={page.note}>No prices stored yet.</p>
               ) : (
                 <div className="table-wrap">
                   <table className="table">

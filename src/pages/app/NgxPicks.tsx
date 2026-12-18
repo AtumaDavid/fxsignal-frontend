@@ -6,6 +6,9 @@ import { ngxApi } from '../../lib/api';
 import { relative, useNow } from '../../lib/format';
 import type { NgxHorizon, NgxPick, NgxPickRun, NgxPicksOverview } from '../../lib/types';
 import { naira } from './Ngx';
+import { page, tab, statusNote } from '../../components/ui/page';
+import { cx } from '../../components/ui/tw';
+import { Meter, PickLevels, PickLists, pickWhy } from '../../components/PickParts';
 
 // AI stock picks (admin only). The model reads the stored NGX data, filings
 // and news, and makes its own calls per horizon; each pick is then scored
@@ -47,80 +50,67 @@ function PickCard({ p }: { p: NgxPick }) {
   const r = p.result;
   const scored = r.returnPct !== null;
   return (
-    <article className={`pk-card pk-${p.action.toLowerCase()}`}>
-      <header className="pk-head">
-        <Link to={`/admin/ngx/${encodeURIComponent(p.symbol)}`} className="pk-name">
-          <strong>{p.symbol}</strong>
-          <span>{p.name}</span>
+    <article className="flex min-w-0 flex-col gap-4 border border-line bg-sheet p-6 text-ink shadow-[var(--shadow-sheet)] max-[760px]:px-[18px] max-[760px]:py-5">
+      <header className="flex items-start justify-between gap-3">
+        <Link
+          to={`/admin/ngx/${encodeURIComponent(p.symbol)}`}
+          className="group flex min-w-0 flex-col gap-0.5 text-ink no-underline"
+        >
+          <strong className="font-mono text-[22px] font-semibold leading-[1.05] tracking-[-0.02em] text-ink group-hover:underline group-hover:underline-offset-3">
+            {p.symbol}
+          </strong>
+          <span className="truncate text-[12px] text-ink-3">{p.name}</span>
         </Link>
         <span className={`chip chip-lg ${a.tone}`}>{a.label}</span>
       </header>
 
-      <div className="pk-conv" aria-label={`Conviction ${p.conviction} of 100`}>
+      <div
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink-3"
+        aria-label={`Conviction ${p.conviction} of 100`}
+      >
         <span>Conviction</span>
-        <span className="pk-meter" aria-hidden="true">
-          <span style={{ width: `${p.conviction}%` }} />
-        </span>
-        <strong className="num">{p.conviction}</strong>
+        <Meter value={p.conviction} tone={p.action === 'BUY' || p.action === 'HOLD' ? 'up' : 'down'} />
+        <strong className="num font-mono text-[12px] font-bold text-ink">{p.conviction}</strong>
       </div>
 
-      <div className="pk-levels">
-        <div>
-          <span>Entry</span>
-          <strong className="num">{naira(p.entryPrice)}</strong>
-        </div>
-        <div className="pk-target">
-          <span>Target</span>
-          <strong className="num">{p.target === null ? '—' : naira(p.target)}</strong>
-          {p.target !== null && <em className="num">{pct(away(p.target, p.entryPrice))}</em>}
-        </div>
-        <div className="pk-stop">
-          <span>Stop</span>
-          <strong className="num">{p.stop === null ? '—' : naira(p.stop)}</strong>
-          {p.stop !== null && <em className="num">{pct(away(p.stop, p.entryPrice))}</em>}
-        </div>
-      </div>
+      <PickLevels
+        levels={[
+          { label: 'Entry', value: naira(p.entryPrice) },
+          {
+            label: 'Target',
+            value: p.target === null ? '—' : naira(p.target),
+            note: p.target !== null && pct(away(p.target, p.entryPrice)),
+            tone: 'target',
+          },
+          {
+            label: 'Stop',
+            value: p.stop === null ? '—' : naira(p.stop),
+            note: p.stop !== null && pct(away(p.stop, p.entryPrice)),
+            tone: 'stop',
+          },
+        ]}
+      />
 
       {scored && (
-        <div className="pk-result">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 bg-paper-2 px-3.5 py-3 text-[12.5px] text-ink-2">
           <span>
             Since the pick <strong className={`num ${(r.returnPct ?? 0) >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
           </span>
           <span className="faint">
             Index {pct(r.asiPct)}, last {naira(r.last)}
           </span>
-          <span className={`chip ${r.outcome === 'TARGET' ? 'chip-up' : r.outcome === 'STOP' ? 'chip-down' : 'chip-flat'}`}>
+          <span className={`chip ml-auto ${r.outcome === 'TARGET' ? 'chip-up' : r.outcome === 'STOP' ? 'chip-down' : 'chip-flat'}`}>
             {OUTCOME[r.outcome]}
           </span>
         </div>
       )}
 
-      <p className="pk-why">{p.rationale}</p>
+      <p className={pickWhy}>{p.rationale}</p>
 
-      {(p.catalysts.length > 0 || p.risks.length > 0) && (
-        <div className="pk-lists">
-          {p.catalysts.length > 0 && (
-            <div>
-              <span className="pk-list-label">Catalysts</span>
-              <ul>
-                {p.catalysts.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {p.risks.length > 0 && (
-            <div className="pk-risks">
-              <span className="pk-list-label">Risks</span>
-              <ul>
-                {p.risks.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
+      <PickLists
+        up={{ label: 'Catalysts', items: p.catalysts }}
+        down={{ label: 'Risks', items: p.risks }}
+      />
     </article>
   );
 }
@@ -132,36 +122,42 @@ function RunView({ run, now }: { run: NgxPickRun; now: number }) {
   const asi = run.picks.find((p) => p.result.asiPct !== null)?.result.asiPct ?? null;
   return (
     <>
-      <section className="pk-hero">
-        <div className="pk-hero-chips">
+      <section
+        className={cx(
+          'relative flex flex-col gap-4 overflow-hidden bg-[linear-gradient(115deg,#111318_0%,#1a1d23_60%,#0f1115_100%)] p-8 text-paper max-[760px]:px-5 max-[760px]:py-6',
+          "before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-[linear-gradient(90deg,var(--color-amber)_0_84px,rgba(245,246,248,0.14)_84px)] before:content-['']"
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="chip chip-white">{run.period}</span>
-          <span className="pk-hero-meta">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-on-dark-3">
             Made {relative(run.createdAt, now)}, prices of {run.priceDate ?? '—'}, {run.newsCount} news items read
           </span>
         </div>
-        <h2>Market view for {run.label}</h2>
-        <p>{run.marketView}</p>
-        <div className="pk-hero-stats">
-          <div>
-            <span>Picks</span>
-            <strong>{run.picks.length}</strong>
-          </div>
-          <div>
-            <span>Buy ideas</span>
-            <strong>{buys.length}</strong>
-          </div>
-          <div>
-            <span>Buys since</span>
-            <strong className="num">{avg === null ? 'Not yet' : pct(avg)}</strong>
-          </div>
-          <div>
-            <span>All-Share since</span>
-            <strong className="num">{asi === null ? 'Not yet' : pct(asi)}</strong>
-          </div>
+        <h2 className="font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-paper max-[760px]:text-[24px]">
+          Market view for {run.label}
+        </h2>
+        <p className="m-0 max-w-[1100px] text-[14.5px] leading-[1.6] text-on-dark-2 max-[760px]:text-[13.5px]">
+          {run.marketView}
+        </p>
+        <div className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 max-[760px]:grid-cols-2">
+          {(
+            [
+              ['Picks', run.picks.length],
+              ['Buy ideas', buys.length],
+              ['Buys since', avg === null ? 'Not yet' : pct(avg)],
+              ['All-Share since', asi === null ? 'Not yet' : pct(asi)],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5 border border-white/12 bg-white/6 px-4 py-3">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-on-dark-3">{label}</span>
+              <strong className="num font-mono text-[22px] font-semibold tracking-[-0.03em] text-paper">{value}</strong>
+            </div>
+          ))}
         </div>
       </section>
 
-      <div className="pk-grid">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,460px),1fr))] items-start gap-4">
         {run.picks.map((p) => (
           <PickCard key={p.id} p={p} />
         ))}
@@ -231,16 +227,16 @@ export default function NgxPicks() {
   const run = viewing ?? data?.latest ?? null;
 
   return (
-    <div className="ngx">
-      <header className="ngx-head">
-        <div className="wa-head">
+    <div className={page.stack}>
+      <header className={page.headRow}>
+        <div className={page.head}>
           <h1>AI stock picks</h1>
           <p>
             The AI reads the latest NGX prices, its own indicators, company filings and business news, then makes its
             calls for each horizon. Every pick is tracked against the All-Share Index afterwards.
           </p>
         </div>
-        <div className="ngx-head-actions">
+        <div className={page.actions}>
           <button
             type="button"
             className="btn btn-plum"
@@ -254,14 +250,14 @@ export default function NgxPicks() {
         </div>
       </header>
 
-      <div className="wa-tabs" role="tablist" aria-label="Horizon">
+      <div className={page.tabs} role="tablist" aria-label="Horizon">
         {TABS.map(([key, label]) => (
           <button
             key={key}
             type="button"
             role="tab"
             aria-selected={horizon === key}
-            className={horizon === key ? 'active' : ''}
+            className={tab(horizon === key)}
             onClick={() => setHorizon(key)}
           >
             {label}
@@ -270,7 +266,7 @@ export default function NgxPicks() {
       </div>
 
       {viewing && (
-        <div className="ngx-notice pk-viewing">
+        <div className={cx(page.notice, 'flex-wrap justify-between')}>
           Showing the {viewing.period} run from {relative(viewing.createdAt, now)}.
           <button type="button" className="btn btn-white" onClick={() => setViewing(null)}>
             Back to latest
@@ -279,12 +275,12 @@ export default function NgxPicks() {
       )}
 
       {data?.running && (
-        <div className="ngx-notice" role="status">
+        <div className={page.notice} role="status">
           <Spinner size={18} /> The AI is reading the market for {data.label}. This takes about a minute.
         </div>
       )}
       {data?.lastError && !data.running && (
-        <div className="bl-notice error" role="status">
+        <div className={statusNote('error')} role="status">
           Last run failed: {data.lastError}
         </div>
       )}
@@ -297,8 +293,8 @@ export default function NgxPicks() {
         </section>
       ) : !data ? (
         <div className="stack">
-          <div className="skeleton" style={{ height: 240, borderRadius: 32 }} />
-          <div className="skeleton" style={{ height: 420, borderRadius: 32 }} />
+          <div className="skeleton" style={{ height: 240 }} />
+          <div className="skeleton" style={{ height: 420 }} />
         </div>
       ) : !data.enabled ? (
         <section className="card">
@@ -356,7 +352,7 @@ export default function NgxPicks() {
                         {h.targets} / {h.stops}
                       </td>
                       <td className="r">
-                        <button type="button" className="open-pill" onClick={() => void open(h.id)}>
+                        <button type="button" className={page.pill} onClick={() => void open(h.id)}>
                           Open
                         </button>
                       </td>
@@ -369,7 +365,7 @@ export default function NgxPicks() {
         </section>
       )}
 
-      <p className="ngx-foot">
+      <p className={page.foot}>
         AI-generated research from public data, for internal use. Not investment advice. Picks are checked against real
         symbols and prices before they are saved; the model's reasoning can still be wrong.
       </p>

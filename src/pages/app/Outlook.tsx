@@ -15,8 +15,11 @@ import {
   tzLabel,
 } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
+import { cx } from '../../components/ui/tw';
+import { Stat, TicketHead, TicketStats, tk } from '../../components/ui/Ticket';
 import type { PairCode, WeeklyOutlook } from '../../lib/types';
 import { lastPrice } from './Overview';
+import { page, tab } from '../../components/ui/page';
 
 function biasLabel(bias: WeeklyOutlook['bias']) {
   return bias === 'BULLISH'
@@ -25,6 +28,12 @@ function biasLabel(bias: WeeklyOutlook['bias']) {
       ? 'Bearish'
       : 'Neutral';
 }
+
+const SCEN = {
+  bull: { card: 'bg-cobalt-tint text-ink ring-1 ring-inset ring-cobalt-mist', copy: 'text-ink-2', rule: 'border-ink/15', label: 'text-ink-3' },
+  base: { card: 'bg-ink text-paper', copy: 'text-on-dark-2', rule: 'border-white/15', label: 'text-on-dark-3' },
+  bear: { card: 'bg-vermilion-tint text-ink ring-1 ring-inset ring-vermilion-line', copy: 'text-vermilion-deep', rule: 'border-ink/15', label: 'text-ink-3' },
+} as const;
 
 function weekRange(outlook: WeeklyOutlook) {
   const fmt = (value: string) =>
@@ -52,49 +61,29 @@ export function OutlookSummary({
     .filter((s) => last === null || s < last)
     .sort((a, b) => b - a)[0];
   return (
-    <article className="ticket">
-      <div className="ticket-head">
-        <div className="ticket-pair">
-          <div>
-            <h3>{outlook.pairCode}</h3>
-            <p>Week of {weekRange(outlook)}</p>
-          </div>
-        </div>
+    <article className={tk.root}>
+      <TicketHead title={outlook.pairCode} sub={`Week of ${weekRange(outlook)}`}>
         <span className={`tag tag-${tone}`}>{biasLabel(outlook.bias)}</span>
-      </div>
-      <div className="panel-body stack" style={{ gap: 14 }}>
-        <p style={{ fontSize: 15, lineHeight: 1.45, fontWeight: 500 }}>
-          {outlook.headline}
-        </p>
-        <div className="ticket-confidence" style={{ maxWidth: 'none' }}>
-          <div className="ticket-confidence-top">
+      </TicketHead>
+      <div className="grid gap-3.5">
+        <p className="text-[15px] font-medium leading-[1.45]">{outlook.headline}</p>
+        <div className="grid gap-[7px]">
+          <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-ink-3">
             <span>Conviction</span>
-            <span className="num">{outlook.confidence}%</span>
+            <span className="num text-[13px] font-semibold text-ink">{outlook.confidence}%</span>
           </div>
           <div className="meter meter-ink">
             <span style={{ width: `${outlook.confidence}%` }} />
           </div>
         </div>
       </div>
-      <div
-        className="ticket-stats"
-        style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
-      >
-        <div>
-          <span>Resistance</span>
-          <strong>{price(outlook.pairCode, nearestRes)}</strong>
-        </div>
-        <div>
-          <span>Last</span>
-          <strong>{price(outlook.pairCode, last)}</strong>
-        </div>
-        <div>
-          <span>Support</span>
-          <strong>{price(outlook.pairCode, nearestSup)}</strong>
-        </div>
-      </div>
-      <div className="ticket-foot">
-        <span className="grow">{engineLabel(outlook.engine)}</span>
+      <TicketStats cols={3} className="max-[420px]:grid-cols-3">
+        <Stat label="Resistance" value={price(outlook.pairCode, nearestRes)} />
+        <Stat label="Last" value={price(outlook.pairCode, last)} />
+        <Stat label="Support" value={price(outlook.pairCode, nearestSup)} />
+      </TicketStats>
+      <div className={tk.foot}>
+        <span className={cx(tk.footGrow, 'text-[13px] text-ink-3')}>{engineLabel(outlook.engine)}</span>
         <Link
           to={`/app/outlook?pair=${encodeURIComponent(outlook.pairCode)}`}
           className="btn btn-secondary btn-sm"
@@ -123,20 +112,25 @@ function Levels({
   if (rows.length === 0)
     return <p className="faint">No confirmed swing levels yet.</p>;
   return (
-    <div className="lv-list">
+    <div className="flex flex-col gap-1.5">
       {rows.map((row) =>
         row.kind === 'now' ? (
-          <div key="now" className="lv-now">
-            <span>Last price</span>
-            <strong className="num">{price(pair, row.value)}</strong>
+          <div key="now" className="flex items-center justify-between gap-2.5 bg-amber px-3.5 py-[11px] text-white">
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.08em]">Last price</span>
+            <strong className="font-mono text-[16px] font-semibold tracking-[-0.02em] tabular-nums">{price(pair, row.value)}</strong>
           </div>
         ) : (
-          <div key={`${row.kind}-${row.value}`} className="lv-row">
-            <span className={`chip ${row.kind === 'res' ? 'chip-down' : 'chip-up'}`}>
+          <div
+            key={`${row.kind}-${row.value}`}
+            className="grid grid-cols-[124px_minmax(0,1fr)_auto] items-center gap-3 bg-paper-2 px-3.5 py-2.5 max-[760px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[760px]:px-3"
+          >
+            <span className={`chip justify-self-start ${row.kind === 'res' ? 'chip-down' : 'chip-up'}`}>
               {row.kind === 'res' ? 'Resistance' : 'Support'}
             </span>
-            <strong className="num">{price(pair, row.value)}</strong>
-            <em className="num">
+            <strong className="font-mono text-[15px] font-semibold tracking-[-0.02em] tabular-nums text-ink">
+              {price(pair, row.value)}
+            </strong>
+            <em className="text-right font-mono text-[11.5px] not-italic tabular-nums text-ink-3">
               {last === null
                 ? ''
                 : `${pipsBetween(pair, row.value, last) >= 0 ? '+' : '−'}${Math.abs(pipsBetween(pair, row.value, last)).toFixed(0)}p`}
@@ -186,11 +180,11 @@ export default function Outlook() {
   const tone = active ? directionTone(active.bias) : 'flat';
 
   return (
-    <div className="wa">
-      <header className="wa-head">
+    <div className="flex flex-col gap-6 max-[760px]:gap-[18px]">
+      <header className={page.head}>
         <h1>Week ahead</h1>
         {active && (
-          <span className="wa-eyebrow">
+          <span className={page.eyebrow}>
             {active.weekKey}, {weekRange(active)}
           </span>
         )}
@@ -202,14 +196,14 @@ export default function Outlook() {
       </header>
 
       {outlooks.length > 1 && (
-        <div className="wa-tabs" role="tablist" aria-label="Pair">
+        <div className={page.tabs} role="tablist" aria-label="Pair">
           {outlooks.map((o) => (
             <button
               key={o.pairCode}
               type="button"
               role="tab"
               aria-selected={active?.pairCode === o.pairCode}
-              className={active?.pairCode === o.pairCode ? 'active' : ''}
+              className={tab(active?.pairCode === o.pairCode)}
               onClick={() => setPair(o.pairCode)}
             >
               {o.pairCode}
@@ -238,25 +232,32 @@ export default function Outlook() {
           )}
         </div>
       ) : (
-        <div className="wa-panel" role="tabpanel" aria-label={active.pairCode}>
-          <section className="wa-hero">
-            <div className="wa-hero-copy">
-              <div className="wa-chips">
+        <div className="flex flex-col gap-4" role="tabpanel" aria-label={active.pairCode}>
+          <section className="relative flex flex-wrap items-center gap-7 overflow-hidden bg-plum px-8 py-[30px] text-paper max-[760px]:gap-4 max-[760px]:p-5">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-white/15">
+              <span className="block h-full w-[84px] bg-amber" />
+            </span>
+            <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-3">
+              <div className="flex flex-wrap gap-1.5">
                 <span className={`chip chip-${tone}`}>{biasLabel(active.bias)}</span>
-                <span className="chip chip-white">{engineLabel(active.engine)}</span>
+                <span className="chip border border-white/20 bg-white/10 text-paper">{engineLabel(active.engine)}</span>
               </div>
-              <h2>{active.headline}</h2>
+              <h2 className="text-[clamp(25px,2.6vw,33px)] font-semibold leading-[1.18] text-white max-[760px]:text-[24px]">
+                {active.headline}
+              </h2>
             </div>
-            <div className="wa-conv">
-              <span>Conviction</span>
-              <strong className="num">{active.confidence}%</strong>
-              <span className="wa-conv-bar" aria-hidden="true">
-                <span style={{ width: `${active.confidence}%` }} />
+            <div className="flex flex-[0_1_232px] flex-col gap-2 border border-l-2 border-white/15 border-l-amber bg-white/5 p-5 max-[760px]:flex-[1_1_100%]">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-sky">Conviction</span>
+              <strong className="font-mono text-[38px] font-semibold leading-[1.05] tracking-[-0.05em] tabular-nums text-white max-[760px]:text-[32px]">
+                {active.confidence}%
+              </strong>
+              <span className="h-1.5 overflow-hidden bg-white/15" aria-hidden="true">
+                <span className="block h-full bg-amber" style={{ width: `${active.confidence}%` }} />
               </span>
             </div>
           </section>
 
-          <section className="card card-chart">
+          <section className={page.chartCard}>
             <div className="card-head">
               <h2>{active.pairCode}, chart</h2>
               <p>Key levels and the three scenario targets over the candles.</p>
@@ -264,24 +265,24 @@ export default function Outlook() {
             <OutlookChart outlook={active} key={active.id} />
           </section>
 
-          <div className="wa-cols">
-            <div className="wa-main">
-              <section className="card wa-sec">
-                <h3>Top-down read</h3>
-                <p className="wa-prose">{active.narrative}</p>
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-4">
+              <section className="card gap-3">
+                <h3 className="text-[25px] leading-[1.1]">Top-down read</h3>
+                <p className="text-[14.5px] leading-[1.62] text-ink-2">{active.narrative}</p>
               </section>
-              <section className="card wa-sec">
-                <h3>Scenarios</h3>
-                <div className="wa-scen">
+              <section className="card gap-3">
+                <h3 className="text-[25px] leading-[1.1]">Scenarios</h3>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-2.5">
                   {(['bull', 'base', 'bear'] as const).map((key) => (
-                    <div className={`wa-scen-card s-${key}`} key={key}>
-                      <span className="wa-scen-name">
+                    <div className={cx('flex min-w-0 flex-col gap-2.5 p-[18px]', SCEN[key].card)} key={key}>
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
                         {key === 'bull' ? 'Bull' : key === 'bear' ? 'Bear' : 'Base'}
                       </span>
-                      <p>{active.scenarios[key].trigger}</p>
-                      <span className="wa-scen-target">
-                        <span>Target</span>
-                        <strong className="num">
+                      <p className={cx('flex-1 text-[13px] leading-[1.5]', SCEN[key].copy)}>{active.scenarios[key].trigger}</p>
+                      <span className={cx('flex items-baseline justify-between gap-2 border-t pt-2.5', SCEN[key].rule)}>
+                        <span className={cx('font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em]', SCEN[key].label)}>Target</span>
+                        <strong className="font-mono text-[17px] font-semibold tracking-[-0.03em] tabular-nums">
                           {price(active.pairCode, active.scenarios[key].target)}
                         </strong>
                       </span>
@@ -289,31 +290,34 @@ export default function Outlook() {
                   ))}
                 </div>
               </section>
-              <section className="card wa-sec wa-plan">
-                <h3>Day-trader plan</h3>
-                <p className="wa-prose">{active.tradingPlan}</p>
+              <section className="card gap-3 border-cobalt-mist bg-cobalt-tint">
+                <h3 className="text-[25px] leading-[1.1]">Day-trader plan</h3>
+                <p className="text-[14.5px] leading-[1.62] text-ink-2">{active.tradingPlan}</p>
               </section>
             </div>
-            <div className="wa-side">
-              <section className="card wa-sec">
-                <h3>Levels to mark</h3>
-                <p className="wa-note">Distance in pips from the last price.</p>
+            <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-4">
+              <section className="card gap-3">
+                <h3 className="text-[25px] leading-[1.1]">Levels to mark</h3>
+                <p className="text-[12.5px] leading-[1.5] text-ink-3">Distance in pips from the last price.</p>
                 <Levels outlook={active} last={last} />
               </section>
-              <section className="card wa-sec">
-                <h3>Catalysts</h3>
+              <section className="card gap-3">
+                <h3 className="text-[25px] leading-[1.1]">Catalysts</h3>
                 <ul className="dot-list">
                   {active.catalysts.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
                 </ul>
-                <Link to="/app/calendar" className="wa-link">
+                <Link
+                  to="/app/calendar"
+                  className="inline-flex items-center gap-[5px] self-start font-mono text-[11.5px] font-semibold uppercase tracking-[0.08em] text-amber-deep hover:text-ink hover:underline hover:underline-offset-3"
+                >
                   Open the calendar
                 </Link>
               </section>
             </div>
           </div>
-          <p className="wa-foot">
+          <p className="text-[12.5px] leading-[1.5] text-ink-3">
             Generated {dateTime(active.createdAt, timeZone)} {tzLabel(timeZone)}
             {active.modelName ? `, ${active.modelName}` : ''}. Market analysis
             for research and education, not a recommendation to buy or sell.

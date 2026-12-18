@@ -53,7 +53,7 @@ export function AnalyticsPanel() {
           <h2>Signal quality</h2>
           <p>{report?.note ?? 'Expectancy by condition, with sample size.'}</p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <Select
             label="Source"
             value={source}
@@ -210,7 +210,7 @@ export function ReplayPanel() {
           </p>
         </div>
       </div>
-      <div className="replay-bar">
+      <div className="flex flex-wrap items-center gap-2 px-1 pb-3">
         <Select
           label="Pair"
           value={pair}
@@ -253,7 +253,7 @@ export function ReplayPanel() {
       ) : frame ? (
         <>
           <ReplayChart frame={frame} />
-          <div className="replay-info">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-[18px] gap-y-2.5 px-1 py-3 [&>div]:grid [&>div]:gap-0.5 [&_strong]:font-mono [&_strong]:text-[14px] [&_strong]:font-semibold [&_strong]:text-ink [&_em]:text-[12.5px] [&_em]:not-italic [&_em]:text-ink-3">
             <div>
               <span className="label">Window</span>
               <strong>
@@ -294,7 +294,7 @@ export function ReplayPanel() {
             )}
           </div>
           {s && s.notes.length > 0 && (
-            <ul className="replay-notes">
+            <ul className="m-0 list-disc pl-5 text-[13px] leading-[1.55] text-ink-2">
               {s.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
@@ -411,5 +411,5 @@ function ReplayChart({ frame }: { frame: ReplayFrame }) {
     chartRef.current?.timeScale().scrollToRealTime();
   }, [frame]);
 
-  return <div ref={host} className="pchart-canvas" style={{ height: 320 }} />;
+  return <div ref={host} className="relative mt-3 block w-full" style={{ height: 320 }} />;
 }

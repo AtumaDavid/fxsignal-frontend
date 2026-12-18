@@ -30,6 +30,12 @@ import { dateTime, price, tzLabel } from '../lib/format';
 import { EMA_COLORS, EMA_PERIODS, ema, rsiSeries } from '../lib/indicators';
 import { usePrefs } from '../lib/prefs';
 import type { PairCode } from '../lib/types';
+import { cx } from './ui/tw';
+import { toggleBtn } from './ui/page';
+
+const indItem =
+  'inline-flex items-baseline gap-[5px] whitespace-nowrap font-mono text-[11px] text-ink-3 [&>b]:font-semibold [&>b]:text-ink [&>em]:not-italic [&>em]:text-ink-3 [&>i]:inline-block [&>i]:h-0.5 [&>i]:w-3';
+const indSep = 'h-3 w-px bg-line-strong';
 
 export type LevelTone = 'up' | 'down' | 'ink' | 'muted';
 
@@ -505,8 +511,8 @@ export function PriceChart({
     series.candles[0].time * 1000 <= new Date(focusFrom).getTime();
 
   return (
-    <div className="pchart">
-      <div className="pchart-bar">
+    <div className="grid">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-line px-0.5 pb-3.5">
         {timeframes.length > 1 && (
           <div className="segmented" aria-label="Timeframe">
             {timeframes.map((tf) => (
@@ -520,7 +526,7 @@ export function PriceChart({
             ))}
           </div>
         )}
-        <div className="pchart-legend" aria-label="Line key">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[12px] text-ink-3 [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5 [&_i]:inline-block [&_i]:w-4 [&_i]:border-t-2" aria-label="Line key">
           {dedupeTones(levels).map((level) => (
             <span key={level.label}>
               <i
@@ -538,16 +544,16 @@ export function PriceChart({
             </span>
           ))}
         </div>
-        <span className="pchart-meta">
+        <span className="ml-auto font-mono text-[11px] tracking-[0.02em] text-ink-3">
           {series?.asOf
             ? `Last candle ${dateTime(series.asOf, timeZone)} ${tzLabel(timeZone)}`
             : ''}
         </span>
       </div>
       {hasData && (
-        <div className="pchart-ind" aria-label="Indicators">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-0.5 pt-3 text-ink-3" aria-label="Indicators">
           <button
-            className="pchart-toggle"
+            className={toggleBtn(show.ema)}
             aria-pressed={show.ema}
             onClick={() => toggle('ema')}
           >
@@ -557,7 +563,7 @@ export function PriceChart({
             indicators.ema.map(({ period, values }) => {
               const value = valueAt(values);
               return (
-                <span key={period} className="pchart-ind-item">
+                <span key={period} className={indItem}>
                   <i style={{ background: EMA_COLORS[period] }} />
                   EMA {period}
                   <b className="num">
@@ -566,25 +572,25 @@ export function PriceChart({
                 </span>
               );
             })}
-          <span className="pchart-ind-sep" />
+          <span className={indSep} />
           <button
-            className="pchart-toggle"
+            className={toggleBtn(show.zones)}
             aria-pressed={show.zones}
             onClick={() => toggle('zones')}
             data-tip="The engine's zones: support/resistance (S/R), previous day/week/month highs and lows (PDH/PDL, PWH/PWL, PMH/PML), Asia range, demand/supply and H1 order blocks (OB). Green below price, red above."
           >
             Zones
           </button>
-          <span className="pchart-ind-sep" />
+          <span className={indSep} />
           <button
-            className="pchart-toggle"
+            className={toggleBtn(show.rsi)}
             aria-pressed={show.rsi}
             onClick={() => toggle('rsi')}
           >
             RSI
           </button>
           {show.rsi && (
-            <span className="pchart-ind-item">
+            <span className={indItem}>
               <i style={{ background: THEME.lilac }} />
               RSI 14
               <b className="num">
@@ -607,7 +613,7 @@ export function PriceChart({
               </em>
             </span>
           )}
-          <span className="pchart-ind-note">
+          <span className="ml-auto text-[11px] text-ink-3">
             {hoverIndex !== null ? 'At cursor' : 'Latest candle'}
           </span>
         </div>
@@ -625,7 +631,7 @@ export function PriceChart({
         <>
           <div
             ref={host}
-            className="pchart-canvas"
+            className="relative mt-3 block w-full"
             style={{ height: height + (show.rsi ? RSI_PANE_HEIGHT : 0) }}
             role="img"
             aria-label={`${pair} ${TF_LABEL[timeframe]} candles with the prediction's levels`}
@@ -633,7 +639,7 @@ export function PriceChart({
             {!series && <div className="skeleton" style={{ height: '100%' }} />}
           </div>
           {!covers && (
-            <p className="pchart-note">
+            <p className="px-0.5 pb-1 text-[13px] text-ink-3">
               The {TF_LABEL[timeframe]} history no longer reaches back to this
               signal's window. Try a higher timeframe.
             </p>

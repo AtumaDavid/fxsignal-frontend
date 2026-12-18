@@ -7,11 +7,28 @@ import { useJournal } from '../lib/journal';
 import { useRealtime } from '../lib/realtime';
 import { relative, useNow } from '../lib/format';
 import type { AppNotification } from '../lib/types';
+import { cx } from './ui/tw';
 
 /** Fallback only: new alerts arrive over the live connection. */
 const POLL_MS = 5 * 60_000;
 /** How long an in-app alert stays on screen. */
 const TOAST_MS = 9_000;
+
+/** Title, body and time of one alert. */
+function AlertCopy({ n, when, strong }: { n: AppNotification; when?: string; strong?: boolean }) {
+  return (
+    <span className="grid min-w-0 gap-0.5 text-left">
+      <strong className={cx('text-[13.5px] font-semibold leading-[1.35]', strong ? 'text-ink' : 'text-ink-2')}>
+        {n.title}
+      </strong>
+      <span className="text-[12px] leading-[1.45] text-ink-3 [overflow-wrap:anywhere]">{n.body}</span>
+      {when && <em className="font-mono text-[10px] not-italic text-ink-3">{when}</em>}
+    </span>
+  );
+}
+
+const panelBar =
+  'flex items-center justify-between gap-2.5 py-2.5 pl-4 pr-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3';
 
 const TONE: Record<string, string> = {
   TARGET_HIT: 'dot-up',
@@ -138,28 +155,25 @@ export function NotificationsBell() {
   };
 
   return (
-    <div className="bell" ref={wrap}>
+    <div className="relative" ref={wrap}>
       {toasts.length > 0 && (
-        <div className="toast-stack" role="status" aria-live="polite">
+        <div className="fixed right-4 top-16 z-[60] grid w-[min(380px,calc(100vw-32px))] gap-2" role="status" aria-live="polite">
           {toasts.map((n) => (
-            <div key={n.id} className="toast">
+            <div key={n.id} className="flex animate-[toast-in_220ms_cubic-bezier(0.2,0.8,0.2,1)] items-start gap-1 border border-line-strong bg-sheet p-1 text-ink shadow-[var(--shadow-pop)]">
               <button
                 type="button"
-                className="toast-main"
+                className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 border-0 bg-transparent p-2.5 text-left text-inherit"
                 onClick={() => {
                   dismiss(n.id);
                   openFrom(n);
                 }}
               >
-                <span className={`dot ${TONE[n.kind] ?? ''}`} />
-                <span className="bell-copy">
-                  <strong>{n.title}</strong>
-                  <span>{n.body}</span>
-                </span>
+                <span className={`dot mt-1.5 flex-none ${TONE[n.kind] ?? ''}`} />
+                <AlertCopy n={n} strong />
               </button>
               <button
                 type="button"
-                className="icon-btn toast-close"
+                className="icon-btn size-9 flex-none"
                 aria-label="Dismiss"
                 onClick={() => dismiss(n.id)}
               >
@@ -178,14 +192,19 @@ export function NotificationsBell() {
       >
         <Icon name="bell" size={17} />
         {unread > 0 && (
-          <span className="bell-count">{unread > 9 ? '9+' : unread}</span>
+          <span className="absolute -right-1 -top-1 h-[19px] min-w-[19px] bg-vermilion px-[5px] text-center font-mono text-[10px] font-bold leading-[19px] text-white shadow-[0_0_0_2px_var(--color-paper)]">{unread > 9 ? '9+' : unread}</span>
         )}
       </button>
       {open && (
-        <div className="bell-panel" role="dialog" aria-label="Alerts">
-          <div className="bell-head">
-            <strong>Alerts</strong>
-            <div style={{ display: 'flex', gap: 4 }}>
+        <div
+          className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(560px,calc(100dvh-90px))] w-[420px] flex-col border border-line-strong border-t-2 border-t-amber bg-sheet shadow-[var(--shadow-pop)] max-[560px]:fixed max-[560px]:inset-x-3 max-[560px]:top-[68px] max-[560px]:w-auto"
+          role="dialog"
+          aria-label="Alerts"
+          data-no-ptr
+        >
+          <div className={cx(panelBar, 'border-b border-line')}>
+            <strong className="text-ink">Alerts</strong>
+            <div className="flex gap-1">
               <button
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
@@ -207,36 +226,30 @@ export function NotificationsBell() {
             </div>
           </div>
           {items.length === 0 ? (
-            <p className="bell-empty">
+            <p className="px-4 py-[22px] text-[13px] leading-[1.55] text-ink-3">
               No alerts yet. You'll see new signals, entries, targets, stops and
               your journal trades here.
             </p>
           ) : (
             <>
-              <ul className="bell-list">
+              <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain p-1">
                 {items.slice(0, 20).map((n) => (
                   <li key={n.id}>
                     <button
-                      className={`bell-item${n.read ? '' : ' unread'}`}
+                      className="flex w-full cursor-pointer items-start gap-2.5 border-0 bg-transparent p-2.5 text-left hover:bg-paper-2"
                       onClick={() => {
                         setOpen(false);
                         openFrom(n);
                       }}
                     >
-                      <span className={`dot ${TONE[n.kind] ?? ''}`} />
-                      <span className="bell-copy">
-                        <strong>{n.title}</strong>
-                        <span>{n.body}</span>
-                        <em>{relative(n.createdAt, now)}</em>
-                      </span>
+                      <span className={`dot mt-1.5 flex-none ${TONE[n.kind] ?? ''}`} />
+                      <AlertCopy n={n} when={relative(n.createdAt, now)} strong={!n.read} />
                     </button>
                   </li>
                 ))}
               </ul>
-              <div className="bell-head" style={{ borderTop: '1px solid var(--line)', borderBottom: 0 }}>
-                <span className="faint" style={{ fontSize: 15 }}>
-                  Auto-deleted after 30 days
-                </span>
+              <div className={cx(panelBar, 'border-t border-line')}>
+                <span className="text-[10.5px]">Auto-deleted after 30 days</span>
                 <button
                   className="btn btn-secondary btn-sm"
                   onClick={() => {

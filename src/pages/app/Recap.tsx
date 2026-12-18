@@ -15,6 +15,8 @@ import {
 } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
 import type { Prediction, RecapGroup, WeeklyRecap } from '../../lib/types';
+import { page } from '../../components/ui/page';
+import { cx } from '../../components/ui/tw';
 
 function tone(value: number | null | undefined) {
   if (value === null || value === undefined) return 'faint';
@@ -121,7 +123,7 @@ export default function Recap() {
 
   return (
     <>
-      <div className="page-head">
+      <div className={page.titleBar}>
         <div>
           <h1>Weekly recap</h1>
           <p>
@@ -129,7 +131,7 @@ export default function Recap() {
             worst trades, and how your own trades went.
           </p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           {options.length > 0 && (
             <Select
               label="Week"
@@ -233,7 +235,7 @@ export default function Recap() {
                 <p>Net pips of the trades published each day</p>
               </div>
               {(e.best || e.worst) && (
-                <div className="recap-extremes">
+                <div className="flex flex-wrap gap-1.5">
                   {e.best && (
                     <button
                       type="button"
@@ -257,19 +259,19 @@ export default function Recap() {
                 </div>
               )}
             </div>
-            <div className="rc-days" role="img" aria-label={data.days.map((d) => `${d.date}: ${d.trades ? `${signedPips(d.netPips)} pips from ${d.trades} trade${d.trades === 1 ? '' : 's'}` : 'no trades'}`).join(', ')}>
+            <div className="grid min-h-[250px] grid-cols-5 items-end gap-3 px-[26px] pb-[26px] max-[760px]:min-h-[200px] max-[760px]:gap-1.5 max-[760px]:px-3 max-[760px]:pb-[18px]" role="img" aria-label={data.days.map((d) => `${d.date}: ${d.trades ? `${signedPips(d.netPips)} pips from ${d.trades} trade${d.trades === 1 ? '' : 's'}` : 'no trades'}`).join(', ')}>
               {data.days.map((d) => {
                 const h = d.trades ? Math.max(14, (Math.abs(d.netPips) / maxDay) * 180) : 6;
                 return (
-                  <div className="rc-day" key={d.date}>
-                    <strong className={`num ${d.trades ? tone(d.netPips) : 'faint'}`}>
+                  <div className="flex min-w-0 flex-col items-center justify-end gap-2" key={d.date}>
+                    <strong className={cx('num font-mono text-[13.5px] font-semibold tracking-[-0.02em]', d.trades ? (d.netPips > 0 ? 'text-cobalt-deep' : d.netPips < 0 ? 'text-vermilion-deep' : 'text-ink-3') : 'text-ink-3')}>
                       {d.trades ? `${signedPips(d.netPips)}p` : '—'}
                     </strong>
                     <span
-                      className={`rc-bar${d.trades ? (d.netPips >= 0 ? ' up' : ' down') : ''}`}
+                      className={cx('min-h-[3px] w-full max-w-[110px]', !d.trades ? 'bg-paper-3' : d.netPips >= 0 ? 'bg-[linear-gradient(180deg,var(--color-cobalt-bright),var(--color-cobalt))]' : 'bg-[linear-gradient(180deg,#e05a5a,var(--color-vermilion))]')}
                       style={{ height: h }}
                     />
-                    <span className="rc-label">
+                    <span className="text-center font-mono text-[10.5px] font-semibold uppercase leading-[1.3] tracking-[0.06em] text-ink-3">
                       {new Intl.DateTimeFormat('en-GB', {
                         weekday: 'short',
                         timeZone: 'UTC',
@@ -353,7 +355,7 @@ export default function Recap() {
                           <td className={`r num ${tone(r)}`}>{signedR(r)}</td>
                           <td className="r">
                             <Link
-                              className="open-pill"
+                              className={page.pill}
                               to={`/app/plan/${p.id}`}
                               onClick={(ev) => ev.stopPropagation()}
                             >
@@ -374,8 +376,8 @@ export default function Recap() {
             </div>
           </section>
 
-          <div className="recap-next">
-            <div>
+          <div className="flex items-center justify-between gap-4 border border-line bg-sheet px-[26px] py-[22px] shadow-[var(--shadow-1)] max-[760px]:flex-wrap max-[760px]:p-[18px]">
+            <div className="grid gap-1 [&>strong]:font-display [&>strong]:text-[23px] [&>strong]:font-medium [&>strong]:tracking-[-0.015em] [&>strong]:text-ink [&>span]:text-[13px] [&>span]:leading-[1.5] [&>span]:text-ink-3">
               <strong>Ready for next week?</strong>
               <span>
                 The week-ahead outlook is published over the weekend: bias, key

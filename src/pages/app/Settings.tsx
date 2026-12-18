@@ -10,6 +10,7 @@ import { authApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { dayDate, tzLabel } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
+import { page } from '../../components/ui/page';
 
 type Notice = { tone: 'success' | 'error'; text: string } | null;
 
@@ -37,7 +38,7 @@ function ProfileForm() {
   }
 
   return (
-    <form className="settings-form" onSubmit={submit}>
+    <form className={page.form} onSubmit={submit}>
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}
@@ -106,7 +107,7 @@ function PasswordForm() {
   }
 
   return (
-    <form className="settings-form" onSubmit={submit}>
+    <form className={page.form} onSubmit={submit}>
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}
@@ -147,6 +148,10 @@ function PasswordForm() {
   );
 }
 
+/** One settings block: a heading with its explainer, then the controls. */
+const section =
+  'flex scroll-mt-4 flex-col gap-5 border border-line bg-sheet px-[30px] py-7 shadow-[var(--shadow-sheet)] max-[760px]:gap-3.5 max-[760px]:px-5 max-[760px]:py-6 [&>div:first-child]:flex [&>div:first-child]:flex-col [&>div:first-child]:gap-[5px] [&>div:first-child_p]:mt-0 [&>div:first-child_p]:max-w-[76ch] [&>div:first-child_p]:text-[13.5px] [&>div:first-child_p]:leading-[1.55] [&>div:first-child_p]:text-ink-3 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2.5 [&_h2]:font-display [&_h2]:text-[27px] [&_h2]:font-medium [&_h2]:leading-[1.1] [&_h2]:tracking-[-0.02em] max-[760px]:[&_h2]:text-[23px] [&_.label]:mt-2.5 [&_.label]:text-[11.5px] [&_.label]:text-ink-3';
+
 export default function Settings() {
   const location = useLocation();
   // Deep links such as /app/settings#alerts (from the bell). Runs after the
@@ -168,14 +173,17 @@ export default function Settings() {
 
   return (
     <>
-      <div className="page-head">
+      <div className={page.titleBar}>
         <div>
           <h1>Settings</h1>
           <p>Your profile, sign-in and how times are shown.</p>
         </div>
       </div>
 
-      <nav className="section-nav" aria-label="Settings sections">
+      <nav
+        className="mb-1 flex w-fit max-w-full flex-wrap gap-1.5 self-start max-[760px]:-mx-4 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:pb-1"
+        aria-label="Settings sections"
+      >
         {[
           ['profile', 'Profile'],
           ['alerts', 'Alerts'],
@@ -185,14 +193,18 @@ export default function Settings() {
           ['password', 'Password'],
           ['session', 'Session'],
         ].map(([id, label]) => (
-          <a key={id} href={`#${id}`}>
+          <a
+            key={id}
+            href={`#${id}`}
+            className="inline-flex h-9 flex-none items-center whitespace-nowrap border border-line-strong bg-sheet px-[13px] text-[13.5px] font-semibold text-ink-2 no-underline transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+          >
             {label}
           </a>
         ))}
       </nav>
 
-      <div className="settings-stack">
-        <section className="settings-section" id="profile">
+      <div className="flex flex-col gap-4">
+        <section className={section} id="profile">
           <div>
             <h2>Profile</h2>
             <p>How you appear in the app.</p>
@@ -200,7 +212,7 @@ export default function Settings() {
           <ProfileForm />
         </section>
 
-        <section className="settings-section" id="alerts">
+        <section className={section} id="alerts">
           <div>
             <h2>Alerts</h2>
             <p>
@@ -212,7 +224,7 @@ export default function Settings() {
           <AlertSettings />
         </section>
 
-        <section className="settings-section" id="mt5">
+        <section className={section} id="mt5">
           <div>
             <h2>
               MT5 sync <span className="tag">Read-only</span>
@@ -226,7 +238,7 @@ export default function Settings() {
           <Mt5Sync />
         </section>
 
-        <section className="settings-section" id="risk">
+        <section className={section} id="risk">
           <div>
             <h2>
               Risk guardrails <span className="tag">Optional</span>
@@ -239,7 +251,7 @@ export default function Settings() {
           <GuardrailSettings />
         </section>
 
-        <section className="settings-section" id="display">
+        <section className={section} id="display">
           <div>
             <h2>Display</h2>
             <p>
@@ -247,7 +259,7 @@ export default function Settings() {
               in UTC.
             </p>
           </div>
-          <div className="settings-form">
+          <div className={page.form}>
             <div className="field">
               <span>Show times in</span>
               <div className="segmented" style={{ width: 'fit-content' }}>
@@ -268,7 +280,7 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="settings-section" id="password">
+        <section className={section} id="password">
           <div>
             <h2>Password</h2>
             <p>At least 8 characters. You stay signed in on this device.</p>
@@ -276,7 +288,7 @@ export default function Settings() {
           <PasswordForm />
         </section>
 
-        <section className="settings-section" id="session">
+        <section className={section} id="session">
           <div>
             <h2>Session</h2>
             <p>Sign out of FXSignal on this device.</p>

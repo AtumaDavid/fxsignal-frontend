@@ -3,14 +3,14 @@ import { useNow } from '../lib/format';
 /**
  * The signature 24-hour session dial: midnight UTC at the top, 15° per hour,
  * one ring segment per signal window (Asia 00–07, London 07–12, New York
- * 12–17, quiet 17–24) with 3° gaps. The live session is teal; a white marker
+ * 12–17, quiet 17–24) with 3° gaps. The live session is electric blue; a white marker
  * shows the time now.
  */
 export const DIAL_SESSIONS = [
-  { name: 'Asia', start: 0, end: 7, color: '#3B2E85' },
-  { name: 'London', start: 7, end: 12, color: '#8B7BF2' },
-  { name: 'New York', start: 12, end: 17, color: '#8B7BF2' },
-  { name: 'Quiet', start: 17, end: 24, color: '#2C2266' },
+  { name: 'Asia', start: 0, end: 7, color: '#3a4150' },
+  { name: 'London', start: 7, end: 12, color: '#5a6272' },
+  { name: 'New York', start: 12, end: 17, color: '#7d8594' },
+  { name: 'Quiet', start: 17, end: 24, color: '#1f232b' },
 ] as const;
 
 export function utcHour(now: number) {
@@ -28,7 +28,7 @@ export function SessionDial({
   size = 340,
   label,
   marketOpen = true,
-  ring = '#1E1546',
+  ring = '#0f1115',
 }: {
   size?: number;
   /** Small line under the time (defaults to "UTC"). */
@@ -44,7 +44,7 @@ export function SessionDial({
   const stops = DIAL_SESSIONS.flatMap((s) => {
     const a = s.start * 15;
     const b = s.end * 15;
-    const color = live?.name === s.name ? '#3fd0c9' : s.color;
+    const color = live?.name === s.name ? '#2f5bff' : s.color;
     return [`${color} ${a}deg ${b - gap}deg`, `${ring} ${b - gap}deg ${b}deg`];
   });
   const thickness = Math.round(size * 0.15);
@@ -60,7 +60,7 @@ export function SessionDial({
       aria-label={`Session dial: ${hhmm} UTC${live ? `, ${live.name} session live` : ''}`}
       style={{ width: size, height: size }}
     >
-      <div className="dial-ring" style={{ background: `conic-gradient(${stops.join(', ')})` }} />
+      <div className="absolute inset-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }} />
       <div className="dial-face" style={{ inset: thickness }}>
         <span className="dial-time" style={{ fontSize: Math.round(size * 0.15) }}>
           {hhmm}

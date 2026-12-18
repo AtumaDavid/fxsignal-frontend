@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../Icon';
+import { cx } from './tw';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -222,7 +223,17 @@ export function Select<T extends string>({
       <button
         ref={buttonRef}
         type="button"
-        className={`dd-trigger dd-${size}${attached ? ' dd-attached' : ''}${isActive ? ' dd-active' : ''}${open ? ' dd-open' : ''}`}
+        className={cx(
+          'inline-flex cursor-pointer items-center justify-between gap-2 border transition-colors',
+          attached
+            ? 'h-11 min-w-[84px] border-l-0 border-field bg-paper-2 px-[11px] font-mono text-[12px] font-semibold tracking-[0.02em] text-ink-2 hover:border-ink-3 hover:bg-paper-3 hover:text-ink'
+            : cx(
+                'border-line-strong bg-sheet pl-3 pr-2.5 text-[14px] font-semibold text-ink hover:border-ink-3',
+                size === 'md' ? 'h-11' : 'h-10'
+              ),
+          isActive && 'border-amber bg-amber-tint text-amber-deep',
+          open && 'border-amber shadow-[0_0_0_3px_rgba(47,91,255,0.16)]'
+        )}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}
@@ -230,8 +241,8 @@ export function Select<T extends string>({
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className="dd-value">{selected?.label}</span>
-        <Icon name="chevron" size={14} className="dd-chevron" />
+        <span className="min-w-0 flex-1 truncate text-left">{selected?.label}</span>
+        <Icon name="chevron" size={14} className="text-ink-3" />
       </button>
       {open &&
         position &&
@@ -239,7 +250,7 @@ export function Select<T extends string>({
           <ul
             ref={listRef}
             id={`${id}-list`}
-            className="dd-menu"
+            className="animate-[dd-in_120ms_cubic-bezier(0.2,0.8,0.2,1)] border border-line-strong bg-sheet p-1.5 shadow-[var(--shadow-pop)] outline-none"
             role="listbox"
             tabIndex={-1}
             aria-label={label}
@@ -263,16 +274,20 @@ export function Select<T extends string>({
                   data-index={index}
                   role="option"
                   aria-selected={isSelected}
-                  className={`dd-option${index === highlight ? ' dd-highlight' : ''}`}
+                  className={cx(
+                    'flex min-h-[38px] cursor-pointer select-none items-center gap-2 px-2.5 py-[7px] text-[14px] font-medium text-ink-2',
+                    index === highlight && 'bg-paper-2 text-ink',
+                    isSelected && 'bg-amber-tint font-semibold text-amber-deep'
+                  )}
                   onPointerMove={() => setHighlight(index)}
                   onClick={() => choose(index)}
                 >
-                  <span className="dd-check" aria-hidden="true">
+                  <span className="grid w-4 flex-none place-items-center text-ink" aria-hidden="true">
                     {isSelected && <Icon name="check" size={13} />}
                   </span>
-                  <span className="dd-label">{option.label}</span>
+                  <span className="flex-[1_0_auto] whitespace-nowrap">{option.label}</span>
                   {option.hint && (
-                    <span className="dd-hint">{option.hint}</span>
+                    <span className="whitespace-nowrap pl-4 font-mono text-[12px] text-ink-3">{option.hint}</span>
                   )}
                 </li>
               );

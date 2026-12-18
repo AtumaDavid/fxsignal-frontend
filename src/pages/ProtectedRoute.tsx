@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (initializing) {
     return (
-      <div className="splash" role="status">
+      <div className="grid min-h-screen place-items-center content-center gap-3.5 bg-paper font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3" role="status">
         <BrandGlyph />
         Loading your workspace
       </div>

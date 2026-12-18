@@ -22,7 +22,7 @@ export function PullToRefresh() {
       target instanceof Element &&
       Boolean(
         target.closest(
-          '.drawer, .bell-panel, .modal, canvas, input, textarea, select, [data-no-ptr]'
+          '.drawer, .modal, canvas, input, textarea, select, [data-no-ptr]'
         )
       );
 
@@ -76,13 +76,13 @@ export function PullToRefresh() {
   const ready = pull >= TRIGGER;
   return (
     <div
-      className="ptr"
+      className="pointer-events-none fixed left-1/2 top-0 z-[70] mt-[env(safe-area-inset-top,0px)] flex items-center gap-2 border border-line-strong bg-sheet px-3.5 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 shadow-[0_12px_32px_rgba(17,19,24,0.16)]"
       style={{ transform: `translate(-50%, ${pull - 44}px)` }}
       role="status"
       aria-live="polite"
     >
       <span
-        className={`ptr-icon${refreshing ? ' spinning' : ''}`}
+        className={`grid place-items-center text-ink${refreshing ? ' animate-[ptr-spin_0.8s_linear_infinite]' : ''}`}
         style={refreshing ? undefined : { transform: `rotate(${pull * 3}deg)` }}
       >
         <Icon name="refresh" size={16} />

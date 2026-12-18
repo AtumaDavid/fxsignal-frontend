@@ -16,6 +16,7 @@ import {
 } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import type { HistoryPage, OutcomeStatus, PairCode } from '../lib/types';
+import { page as ui, toggleBtn } from './ui/page';
 
 const RANGES = [
   { days: 1, label: '24h' },
@@ -115,7 +116,7 @@ export function Journal() {
           </p>
         </div>
       </div>
-      <div className="toolbar">
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-6 py-4 max-[760px]:px-[18px] max-[760px]:pb-3 max-[760px]:pt-0">
         <div className="segmented" aria-label="Range">
           {RANGES.map((range) => (
             <button
@@ -150,7 +151,7 @@ export function Journal() {
         />
         <button
           type="button"
-          className="pchart-toggle"
+          className={toggleBtn(standAsides)}
           aria-pressed={standAsides}
           onClick={() => setStandAsides((v) => !v)}
           data-tip="Windows where the engine stood aside (Neutral). They are not trades, so they are hidden by default."
@@ -267,7 +268,7 @@ export function Journal() {
                     </td>
                     <td className="r">
                       <Link
-                        className="open-pill"
+                        className={ui.pill}
                         to={`/app/plan/${p.id}`}
                         onClick={(ev) => ev.stopPropagation()}
                       >

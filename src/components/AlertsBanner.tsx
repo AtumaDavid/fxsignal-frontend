@@ -88,11 +88,14 @@ export function AlertsBanner() {
   }
 
   return (
-    <section className="alerts-banner" aria-label="Turn on alerts">
-      <span className="alerts-banner-icon">
+    <section
+      className="flex items-center gap-3.5 border border-l-[3px] border-line-strong border-l-amber bg-sheet px-4 py-3.5 shadow-[var(--shadow-sheet)] max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:gap-3 max-[760px]:p-[18px]"
+      aria-label="Turn on alerts"
+    >
+      <span className="grid size-10 flex-none place-items-center bg-amber-tint text-amber-deep max-[760px]:hidden">
         <Icon name="bell" size={16} />
       </span>
-      <div className="alerts-banner-copy">
+      <div className="grid min-w-0 flex-1 gap-0.5 [&>strong]:font-display [&>strong]:text-[20px] [&>strong]:font-medium [&>strong]:tracking-[-0.015em] [&>strong]:text-ink [&>span]:text-[13px] [&>span]:leading-[1.5] [&>span]:text-ink-2">
         {done ? (
           <>
             <strong>Alerts are on for this device</strong>
@@ -109,12 +112,12 @@ export function AlertsBanner() {
               hit, or the system says to move your stop or exit, even when
               FXSignal is closed.
             </span>
-            {error && <span className="alerts-banner-error">{error}</span>}
+            {error && <span className="!text-vermilion">{error}</span>}
           </>
         )}
       </div>
       {!done && (
-        <div className="alerts-banner-actions">
+        <div className="flex flex-none items-center gap-2 max-[760px]:w-full [&>*]:whitespace-nowrap max-[760px]:[&>*]:min-h-11 max-[760px]:[&>*]:flex-1 max-[760px]:[&>*]:justify-center [&_.btn-ghost]:bg-paper-2 [&_.btn-ghost]:text-ink hover:[&_.btn-ghost]:bg-paper-3">
           <button
             type="button"
             className="btn btn-primary btn-sm"

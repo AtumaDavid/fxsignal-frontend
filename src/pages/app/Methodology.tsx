@@ -4,6 +4,7 @@ import {
   tzLabel,
   utcHourAs,
 } from '../../lib/format';
+import { page } from '../../components/ui/page';
 
 const WINDOWS: [string, number, number, string][] = [
   ['Asia range', 0, 7, 'Mean reversion; mark the high and low for London'],
@@ -13,10 +14,20 @@ const WINDOWS: [string, number, number, string][] = [
   ['New York afternoon', 15, 22, 'Manage open risk; clean retests only'],
 ];
 
+/** Long-form document styles: numbered sections, square bullets, ruled tables. */
+const doc = {
+  layout: 'flex items-start gap-4 max-[900px]:flex-col',
+  nav: 'sticky top-4 flex max-w-[280px] flex-[1_1_240px] flex-col gap-0.5 border border-line bg-sheet p-2.5 shadow-[var(--shadow-1)] max-[900px]:static max-[900px]:w-full max-[900px]:max-w-none max-[900px]:flex-none [&>span]:px-2.5 [&>span]:py-2 [&>span]:font-mono [&>span]:text-[10.5px] [&>span]:font-semibold [&>span]:uppercase [&>span]:tracking-[0.12em] [&>span]:text-ink-3 [&>a]:px-2.5 [&>a]:py-2 [&>a]:text-[13.5px] [&>a]:font-medium [&>a]:text-ink-2 [&>a]:no-underline hover:[&>a]:bg-paper-2 hover:[&>a]:text-ink',
+  body: 'flex min-w-0 flex-[4_1_600px] flex-col gap-4',
+  card: "flex min-w-0 scroll-mt-4 flex-col gap-4 border border-line bg-sheet px-8 py-[30px] shadow-[var(--shadow-1)] max-[760px]:px-5 max-[760px]:py-6 [&_p]:text-[14.5px] [&_p]:leading-[1.62] [&_p]:text-ink-2 [&_li]:text-[14.5px] [&_li]:leading-[1.62] [&_li]:text-ink-2 [&>p:first-of-type]:text-[16px] [&_ul]:grid [&_ul]:list-none [&_ul]:gap-2 [&_ul]:pl-0 [&_ul>li]:relative [&_ul>li]:block [&_ul>li]:pl-[18px] [&_ul>li]:before:absolute [&_ul>li]:before:left-0 [&_ul>li]:before:top-2 [&_ul>li]:before:size-1.5 [&_ul>li]:before:bg-amber [&_ul>li]:before:content-[''] [&_.table]:w-full [&_.table]:border-separate [&_.table]:border-spacing-0 [&_.table]:overflow-hidden [&_.table]:border [&_.table]:border-line [&_.table_td]:whitespace-normal",
+  h: 'flex items-center gap-3.5 font-display text-[29px] font-medium leading-[1.1] tracking-[-0.02em] text-ink max-[760px]:text-[24px]',
+  num: 'inline-flex size-11 flex-none items-center justify-center bg-ink font-mono text-[16px] font-semibold tracking-[-0.02em] text-sky',
+};
+
 export default function Methodology() {
   return (
     <>
-      <div className="page-head">
+      <div className={page.titleBar}>
         <div>
           <h1>Methodology</h1>
           <p>
@@ -26,8 +37,8 @@ export default function Methodology() {
         </div>
       </div>
 
-      <div className="doc-layout">
-        <nav className="doc-nav" aria-label="On this page">
+      <div className={doc.layout}>
+        <nav className={doc.nav} aria-label="On this page">
           <span>On this page</span>
           <a href="#m1">1. Context, execution, confirmation</a>
           <a href="#m2">2. Levels</a>
@@ -37,9 +48,9 @@ export default function Methodology() {
           <a href="#m6">6. Sessions and killzones</a>
           <a href="#m7">Limits</a>
         </nav>
-      <article className="doc">
-        <section className="doc-card" id="m1">
-          <h2 className="doc-h"><span className="doc-num">1</span>Context, execution, confirmation</h2>
+      <article className={doc.body}>
+        <section className={doc.card} id="m1">
+          <h2 className={doc.h}><span className={doc.num}>1</span>Context, execution, confirmation</h2>
           <p>
             Each timeframe has one job. For each pair the engine computes EMA
             20/50/200, RSI 14, ATR 14 and swing structure on four timeframes and
@@ -114,8 +125,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="doc-card" id="m2">
-          <h2 className="doc-h"><span className="doc-num">2</span>Levels: H1 execution, at least 1:2 after costs</h2>
+        <section className={doc.card} id="m2">
+          <h2 className={doc.h}><span className={doc.num}>2</span>Levels: H1 execution, at least 1:2 after costs</h2>
           <ul>
             <li>
               The entry zone is centred on the current price and sized from H1
@@ -176,8 +187,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="doc-card" id="m3">
-          <h2 className="doc-h"><span className="doc-num">3</span>Cadence</h2>
+        <section className={doc.card} id="m3">
+          <h2 className={doc.h}><span className={doc.num}>3</span>Cadence</h2>
           <p>
             Signals follow the trading sessions, not a fixed clock. Each pair
             gets one call per window: <strong>Asia</strong> 00:00–07:00 UTC (a
@@ -197,8 +208,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section className="doc-card" id="m4">
-          <h2 className="doc-h"><span className="doc-num">4</span>The H1 checkpoint</h2>
+        <section className={doc.card} id="m4">
+          <h2 className={doc.h}><span className={doc.num}>4</span>The H1 checkpoint</h2>
           <p>
             H1 is the execution timeframe, so every closed H1 candle is a
             checkpoint for each open signal and trade. No model calls are
@@ -229,8 +240,8 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="doc-card" id="m5">
-          <h2 className="doc-h"><span className="doc-num">5</span>Scoring</h2>
+        <section className={doc.card} id="m5">
+          <h2 className={doc.h}><span className={doc.num}>5</span>Scoring</h2>
           <p>
             After a window closes, its signal is replayed against M15 candles
             (H1 if M15 is unavailable):
@@ -292,8 +303,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section className="doc-card" id="m6">
-          <h2 className="doc-h"><span className="doc-num">6</span>Sessions and killzones</h2>
+        <section className={doc.card} id="m6">
+          <h2 className={doc.h}><span className={doc.num}>6</span>Sessions and killzones</h2>
           <p>
             All windows are fixed in UTC, the clock the FX market is scheduled
             on. The last column shows the same window in your time zone (
@@ -338,8 +349,8 @@ export default function Methodology() {
           </p>
         </section>
 
-        <section className="doc-card" id="m7">
-          <h2 className="doc-h"><span className="doc-num">i</span>Limits</h2>
+        <section className={doc.card} id="m7">
+          <h2 className={doc.h}><span className={doc.num}>i</span>Limits</h2>
           <p>
             Two pairs only. Prices come from Twelve Data on a rate-limited
             plan and the calendar from ForexFactory's public feed, so a

@@ -50,7 +50,7 @@ export default function Register() {
         </>
       }
     >
-      <form className="auth-form" onSubmit={handleSubmit}>
+      <form className="grid gap-5" onSubmit={handleSubmit}>
         {error && (
           <div className="alert alert-error" role="alert">
             <Icon name="info" size={14} />
@@ -100,7 +100,7 @@ export default function Register() {
           {submitting && <Spinner />}
           {submitting ? 'Creating account' : 'Create account'}
         </button>
-        <p className="faint" style={{ fontSize: 15, lineHeight: 1.55 }}>
+        <p className="text-[13px] leading-[1.6] text-ink-4">
           FXSignal is for research and education. Signals are not financial
           advice and nothing here places trades.
         </p>

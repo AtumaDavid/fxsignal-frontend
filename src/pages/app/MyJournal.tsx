@@ -20,6 +20,9 @@ import {
 import { useJournal } from '../../lib/journal';
 import { usePrefs } from '../../lib/prefs';
 import type { JournalBreakdown, UserTrade } from '../../lib/types';
+import { Stat, TicketStats } from '../../components/ui/Ticket';
+import { page } from '../../components/ui/page';
+import { cx } from '../../components/ui/tw';
 
 function pipClass(value: number | null | undefined) {
   if (value === null || value === undefined) return 'faint';
@@ -68,12 +71,12 @@ function EdgeTable({
           <h2 data-tip={hint}>{title}</h2>
         </div>
       </div>
-      <div className="edge-list">
+      <div className="grid">
         {rows.map((row) => {
           const width = (Math.abs(row.netPips) / scale) * 50;
           return (
-            <div className="edge-row" key={row.key}>
-              <div className="edge-name">
+            <div className="grid grid-cols-[minmax(110px,1fr)_minmax(80px,1.3fr)_auto] items-center gap-4 border-t border-line px-2 py-3 first:border-t-0 max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:gap-x-3 max-[760px]:gap-y-2 max-[760px]:px-1" key={row.key}>
+              <div className="grid gap-0.5 [&>strong]:text-[13.5px] [&>strong]:font-medium [&>strong]:text-ink [&>span]:font-mono [&>span]:text-[10.5px] [&>span]:text-ink-3">
                 <strong>{row.key}</strong>
                 <span className="faint num">
                   {row.trades} {row.trades === 1 ? 'trade' : 'trades'},{' '}
@@ -82,10 +85,10 @@ function EdgeTable({
                     : `${row.winRate.toFixed(0)}% won`}
                 </span>
               </div>
-              <div className="edge-bar" aria-hidden="true">
-                <span className="edge-bar-mid" />
+              <div className="relative h-1.5 bg-paper-3 max-[760px]:col-span-full max-[760px]:row-start-2" aria-hidden="true">
+                <span className="absolute -inset-y-[3px] left-1/2 w-px bg-line-heavy" />
                 <span
-                  className={`edge-bar-fill ${row.netPips >= 0 ? 'up' : 'down'}`}
+                  className={cx('absolute inset-y-0', row.netPips >= 0 ? 'bg-cobalt' : 'bg-vermilion')}
                   style={
                     row.netPips >= 0
                       ? { left: '50%', width: `${width}%` }
@@ -93,7 +96,7 @@ function EdgeTable({
                   }
                 />
               </div>
-              <div className="edge-nums">
+              <div className="grid min-w-[72px] gap-0.5 text-right [&>strong]:font-mono [&>strong]:text-[14px] [&>strong]:font-medium [&>span]:font-mono [&>span]:text-[10.5px] [&>span]:text-ink-3">
                 <strong className={`num ${pipClass(row.netPips)}`}>
                   {signedPips(row.netPips)}
                 </strong>
@@ -164,7 +167,7 @@ export default function MyJournal() {
 
   return (
     <>
-      <div className="page-head">
+      <div className={page.titleBar}>
         <div>
           <h1>My journal</h1>
           <p>
@@ -173,7 +176,7 @@ export default function MyJournal() {
             account.
           </p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <Link to="/app/signals" className="btn btn-white">
             Current signals
           </Link>
@@ -262,39 +265,46 @@ export default function MyJournal() {
                 </p>
               </div>
             </div>
-            <div className="ticket-stats ticket-stats-3">
-              <div>
-                <span data-tip="Your entry against the signal's own fill. Positive = you paid more on a buy or got less on a sell.">
-                  Avg slippage
-                </span>
-                <strong className={pipClass(-(data.summary.avgSlippagePips ?? 0))}>
-                  {data.summary.avgSlippagePips == null
+            <TicketStats cols={3} className="m-5 mt-0">
+              <Stat
+                label={
+                  <span data-tip="Your entry against the signal's own fill. Positive = you paid more on a buy or got less on a sell.">
+                    Avg slippage
+                  </span>
+                }
+                valueClass={pipClass(-(data.summary.avgSlippagePips ?? 0)) || undefined}
+                value={
+                  data.summary.avgSlippagePips == null
                     ? '—'
-                    : `${data.summary.avgSlippagePips > 0 ? '+' : ''}${data.summary.avgSlippagePips.toFixed(2)}p`}
-                </strong>
-                <em className="faint">{data.summary.slippageTrades ?? 0} trades</em>
-              </div>
-              <div>
-                <span data-tip="Your pips minus the engine's on the same closed signals. Negative means execution (timing, slippage, early exits) cost you pips; positive means you did better than the rules.">
-                  Execution gap
-                </span>
-                <strong className={pipClass(data.summary.executionGapPips)}>
-                  {data.summary.executionGapPips == null
+                    : `${data.summary.avgSlippagePips > 0 ? '+' : ''}${data.summary.avgSlippagePips.toFixed(2)}p`
+                }
+                note={`${data.summary.slippageTrades ?? 0} trades`}
+              />
+              <Stat
+                label={
+                  <span data-tip="Your pips minus the engine's on the same closed signals. Negative means execution (timing, slippage, early exits) cost you pips; positive means you did better than the rules.">
+                    Execution gap
+                  </span>
+                }
+                valueClass={pipClass(data.summary.executionGapPips) || undefined}
+                value={
+                  data.summary.executionGapPips == null
                     ? '—'
-                    : `${signedPips(data.summary.executionGapPips)}p`}
-                </strong>
-                <em className="faint">{data.summary.executionGapTrades ?? 0} closed signals</em>
-              </div>
-              <div>
-                <span data-tip="Broker commission and swap from MT5, plus your configured commission on hand-logged trades.">
-                  Costs
-                </span>
-                <strong className={pipClass((data.summary.commission ?? 0) + (data.summary.swap ?? 0))}>
-                  {((data.summary.commission ?? 0) + (data.summary.swap ?? 0)).toFixed(2)}
-                </strong>
-                <em className="faint">commission + swap</em>
-              </div>
-            </div>
+                    : `${signedPips(data.summary.executionGapPips)}p`
+                }
+                note={`${data.summary.executionGapTrades ?? 0} closed signals`}
+              />
+              <Stat
+                label={
+                  <span data-tip="Broker commission and swap from MT5, plus your configured commission on hand-logged trades.">
+                    Costs
+                  </span>
+                }
+                valueClass={pipClass((data.summary.commission ?? 0) + (data.summary.swap ?? 0)) || undefined}
+                value={((data.summary.commission ?? 0) + (data.summary.swap ?? 0)).toFixed(2)}
+                note="commission + swap"
+              />
+            </TicketStats>
           </section>
         ) : null}
 
@@ -302,7 +312,7 @@ export default function MyJournal() {
 
         {data && data.summary.closed > 0 && (
           <>
-            <div className="edge-head">
+            <div className="mt-1 grid gap-1 [&>h2]:font-display [&>h2]:text-[22px] [&>h2]:font-medium [&>h2]:tracking-[-0.02em] [&>h2]:text-ink [&>p]:text-[12.5px] [&>p]:text-ink-3">
               <h2>Where you trade best</h2>
               <p>
                 {edgeInsight(data.bySession ?? [], data.byPair ?? []) ||

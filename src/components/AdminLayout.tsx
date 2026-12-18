@@ -1,6 +1,7 @@
-import { NavLink, Navigate, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
 import { Icon } from './Icon';
-import { BrandGlyph } from './ui/Brand';
+import { AccountBlock, RailFrame, RailGroup, RailLink } from './shell/Rail';
 import { useAuth } from '../lib/auth';
 
 /**
@@ -21,67 +22,58 @@ const LINKS = [
   { to: '/admin/ngx/picks', end: false, icon: 'activity', label: 'AI stock picks' },
 ] as const;
 
-function initials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase())
-      .join('') || '?'
-  );
-}
-
 export function AdminLayout() {
   const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
   if (user && !user.isAdmin) return <Navigate to="/app" replace />;
+  const close = () => setOpen(false);
 
   return (
-    <div className="shell admin-shell">
-      <aside className="sidebar" aria-label="Admin">
-        <div className="sidebar-top">
-          <NavLink to="/admin" className="brand">
-            <BrandGlyph />
-            FXSignal
-          </NavLink>
-          <span className="chip chip-plum">Admin</span>
-        </div>
-        <nav className="nav-group" aria-label="Admin">
-          {LINKS.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            >
-              <Icon name={l.icon} size={18} />
-              {l.label}
-            </NavLink>
-          ))}
-          <NavLink to="/app" className="nav-link">
-            <Icon name="arrowLeft" size={18} />
-            Back to app
-          </NavLink>
-        </nav>
-        <div className="sidebar-foot">
-          <div className="account-card">
-            <div className="account-card-who">
-              <span className="avatar">{initials(user?.name ?? '')}</span>
-              <span className="account-chip-copy">
-                <strong>{user?.name}</strong>
-                <span>{user?.email}</span>
+    <div className="grid min-h-screen bg-paper lg:grid-cols-[264px_minmax(0,1fr)]">
+      <RailFrame
+        open={open}
+        onClose={close}
+        label="Admin"
+        home="/admin"
+        foot={
+          <AccountBlock
+            name={user?.name}
+            email={user?.email}
+            onSignOut={() => void logout()}
+            plan={
+              <span className="inline-flex h-8 items-center bg-amber px-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-white">
+                Owner
               </span>
-            </div>
-            <div className="account-card-actions">
-              <span className="plan-pill">Owner</span>
-              <button type="button" className="signout-pill" onClick={() => void logout()}>
-                <Icon name="logout" size={16} /> Sign out
-              </button>
-            </div>
+            }
+          />
+        }
+      >
+        <RailGroup title="Admin console">
+          {LINKS.map((l) => (
+            <RailLink key={l.to} to={l.to} end={l.end} icon={l.icon} label={l.label} onClick={close} />
+          ))}
+        </RailGroup>
+        <RailGroup title="Switch">
+          <RailLink to="/app" icon="arrowLeft" label="Back to app" onClick={close} />
+        </RailGroup>
+      </RailFrame>
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-line-strong bg-white px-4 sm:px-8">
+          <button
+            className="grid size-10 place-items-center border border-line-strong text-ink-2 hover:border-ink hover:text-ink lg:hidden"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+          >
+            <Icon name="menu" size={20} />
+          </button>
+          <div className="flex flex-col">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-4">Owner console</span>
+            <span className="text-[17px] font-semibold text-ink">Admin</span>
           </div>
-        </div>
-      </aside>
-      <div className="main">
+          <span className="ml-auto bg-plum px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky">
+            Restricted
+          </span>
+        </header>
         <main className="content" id="main">
           <Outlet />
         </main>

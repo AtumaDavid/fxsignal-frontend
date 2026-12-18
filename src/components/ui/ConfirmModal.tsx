@@ -49,20 +49,20 @@ export function ConfirmModal({
   return (
     <>
       <div
-        className="modal-backdrop"
+        className="fixed inset-0 z-[120] animate-[fade-in_140ms_ease] bg-ink/60"
         onClick={() => {
           if (!busy) onCancel();
         }}
       />
       <div
-        className="modal"
+        className="fixed left-1/2 top-1/2 z-[130] w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 animate-[modal-in_160ms_cubic-bezier(0.2,0.8,0.2,1)] border border-line-strong border-t-2 border-t-amber bg-sheet text-ink shadow-[var(--shadow-pop)]"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-message"
       >
-        <div className="modal-head">
-          <h2 id="confirm-title">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-5 pt-4">
+          <h2 id="confirm-title" className="font-display text-[24px] font-medium leading-[1.15] tracking-[-0.015em] text-ink">{title}</h2>
           <button
             type="button"
             className="icon-btn"
@@ -73,10 +73,10 @@ export function ConfirmModal({
             <Icon name="close" size={16} />
           </button>
         </div>
-        <p id="confirm-message" className="modal-message">
+        <p id="confirm-message" className="px-5 pt-2 text-[14.5px] leading-[1.6] text-ink-2">
           {message}
         </p>
-        <div className="modal-actions">
+        <div className="flex justify-end gap-2 p-5">
           <button
             ref={cancelRef}
             type="button"

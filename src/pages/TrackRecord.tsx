@@ -19,6 +19,7 @@ import { usePrefs } from '../lib/prefs';
 import type { PublicTrackRecord } from '../lib/types';
 import { Breakdown } from './app/Performance';
 import { SiteFooter, SiteHeader } from './Landing';
+import { btn, container, cx } from '../components/ui/tw';
 
 const WINDOWS = [30, 90, 365] as const;
 
@@ -26,6 +27,11 @@ const WINDOWS = [30, 90, 365] as const;
  * Public, shareable track record: the same scored results signed-in users
  * see, with nothing filtered out.
  */
+const stat = 'flex flex-col gap-1.5 border p-6 text-ink';
+const statLabel = 'font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em]';
+const statValue = 'font-mono text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] text-ink max-[760px]:text-[28px]';
+const statNote = 'text-[12px] not-italic leading-[1.45]';
+
 export default function TrackRecord() {
   const { timeZone } = usePrefs();
   const [days, setDays] = useState<(typeof WINDOWS)[number]>(90);
@@ -70,25 +76,31 @@ export default function TrackRecord() {
   const t = record?.totals;
 
   return (
-    <div className="sx">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader active="/track-record">
-        <div className="tr-hero">
-          <div className="tr-hero-copy">
-            <span className="tr-pill">
-              <i /> Public, updated every 5 minutes
+        <div className={cx(container, 'flex flex-wrap items-end justify-between gap-6 pb-12 pt-10 sm:pb-14 sm:pt-14')}>
+          <div className="flex min-w-0 flex-[1_1_560px] flex-col items-start gap-3.5">
+            <span className="inline-flex items-center gap-2 border border-white/20 bg-white/8 px-3.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-paper">
+              <i className="inline-block size-2 rounded-full bg-amber" /> Public, updated every 5 minutes
             </span>
-            <h1>Track record</h1>
-            <p>
+            <h1 className="font-display text-[clamp(46px,7vw,80px)] font-medium leading-[0.95] tracking-[-0.04em] text-paper max-[760px]:text-[48px]">
+              Track record
+            </h1>
+            <p className="max-w-[68ch] text-[16px] leading-[1.6] text-on-dark-2">
               Every signal FXSignal published, replayed against the price path
               after its window closed. Losing calls stay in. Only trades whose
               entry zone actually traded count toward the hit rate.
             </p>
           </div>
-          <div className="tr-hero-actions">
-            <div className="segmented segmented-glass" role="group" aria-label="Period">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex gap-0.5 border border-white/24 bg-white/10 p-[3px]" role="group" aria-label="Period">
               {WINDOWS.map((w) => (
                 <button
                   key={w}
+                  className={cx(
+                    'h-8 cursor-pointer px-3 text-[13.5px] font-semibold transition-colors',
+                    days === w ? 'bg-paper text-ink' : 'text-on-dark-2 hover:text-paper'
+                  )}
                   aria-pressed={days === w}
                   onClick={() => setDays(w)}
                 >
@@ -96,7 +108,7 @@ export default function TrackRecord() {
                 </button>
               ))}
             </div>
-            <button className="btn sx-btn-white" onClick={() => void share()}>
+            <button className={cx(btn.md, 'border border-paper bg-paper text-ink hover:border-amber hover:bg-amber hover:text-white')} onClick={() => void share()}>
               <Icon name={copied ? 'check' : 'external'} size={16} />
               {copied ? 'Link copied' : 'Copy link'}
             </button>
@@ -104,7 +116,7 @@ export default function TrackRecord() {
         </div>
       </SiteHeader>
 
-      <main className="tr-body">
+      <main className={cx(container, 'flex-1 py-8 sm:py-10')}>
         {error ? (
           <div className="card">
             <Empty icon="activity" title="Track record unavailable">
@@ -112,49 +124,51 @@ export default function TrackRecord() {
             </Empty>
           </div>
         ) : (
-          <div className="tr-stack">
-            <section className="sx-score-tiles" aria-label="Summary">
-              <div className="sx-stat">
-                <span>Hit rate</span>
-                <strong>{t?.hitRate != null ? `${t.hitRate.toFixed(1)}%` : '—'}</strong>
-                <em>
+          <div className="flex flex-col gap-4">
+            <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3 max-[560px]:grid-cols-2" aria-label="Summary">
+              <div className={cx(stat, 'border-line bg-sheet')}>
+                <span className={cx(statLabel, 'text-ink-3')}>Hit rate</span>
+                <strong className={statValue}>{t?.hitRate != null ? `${t.hitRate.toFixed(1)}%` : '—'}</strong>
+                <em className={cx(statNote, 'text-ink-3')}>
                   {t
                     ? `${t.hits} target${t.hits === 1 ? '' : 's'}, ${t.misses} stop${t.misses === 1 ? '' : 's'}`
                     : '—'}
                 </em>
               </div>
-              <div className="sx-stat">
-                <span>Net pips</span>
-                <strong className="mono">{t ? signedPips(t.netPips) : '—'}</strong>
-                <em>Scored trades, both pairs</em>
+              <div className={cx(stat, 'border-line bg-sheet')}>
+                <span className={cx(statLabel, 'text-ink-3')}>Net pips</span>
+                <strong className={statValue}>{t ? signedPips(t.netPips) : '—'}</strong>
+                <em className={cx(statNote, 'text-ink-3')}>Scored trades, both pairs</em>
               </div>
-              <div className="sx-stat">
-                <span>Signals published</span>
-                <strong>{t?.signals ?? '—'}</strong>
-                <em>
+              <div className={cx(stat, 'border-line bg-sheet')}>
+                <span className={cx(statLabel, 'text-ink-3')}>Signals published</span>
+                <strong className={statValue}>{t?.signals ?? '—'}</strong>
+                <em className={cx(statNote, 'text-ink-3')}>
                   {t
                     ? `${t.breakeven ?? 0} breakeven, ${t.closedEarly ?? 0} closed early, ${t.cancelled ?? 0} cancelled, ${t.neutral} neutral, ${t.notTriggered} not triggered`
                     : '—'}
                 </em>
               </div>
-              <div className="sx-stat lilac">
-                <span>Window</span>
-                <strong>{days === 365 ? '1 year' : `${days} days`}</strong>
-                <em>EUR/USD and USD/JPY</em>
+              <div className={cx(stat, 'border-amber-line bg-amber-tint')}>
+                <span className={cx(statLabel, 'text-amber-deep')}>Window</span>
+                <strong className={statValue}>{days === 365 ? '1 year' : `${days} days`}</strong>
+                <em className={cx(statNote, 'text-amber-deep')}>EUR/USD and USD/JPY</em>
               </div>
             </section>
 
             {record?.rStats && record.rStats.trades > 0 && (
-              <section className="tr-r">
-                <div className="tr-r-head">
-                  <h2>In risk units (R)</h2>
-                  <p>
+              <section className="flex flex-col gap-5 bg-[linear-gradient(115deg,#111318_0%,#1a1d23_60%,#0f1115_100%)] p-8 text-paper max-[760px]:p-6">
+                <div className="flex max-w-[820px] flex-col gap-2">
+                  <h2 className="font-display text-[30px] font-medium tracking-[-0.025em] text-paper max-[760px]:text-[24px]">
+                    In risk units (R)
+                  </h2>
+                  <p className="text-[14.5px] leading-[1.6] text-on-dark-2">
                     Each result divided by that trade's own stop, so a win of 2R
                     made twice what a loss cost, whatever the pair. Before spread
                     and commission, which take roughly 0.05R a trade.
                   </p>
                 </div>
-                <div className="tr-r-tiles">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 max-[560px]:grid-cols-2 [&>div]:flex [&>div]:flex-col [&>div]:gap-1 [&>div]:border [&>div]:border-white/12 [&>div]:bg-plum-700 [&>div]:px-5 [&>div]:py-4 [&_span]:font-mono [&_span]:text-[10.5px] [&_span]:font-semibold [&_span]:uppercase [&_span]:tracking-[0.1em] [&_span]:text-on-dark-3 [&_strong]:font-mono [&_strong]:text-[30px] [&_strong]:font-semibold [&_strong]:leading-[1.1] [&_strong]:tracking-[-0.035em] [&_strong]:text-paper max-[560px]:[&_strong]:text-[24px]">
                   <div>
                     <span>Average per trade</span>
                     <strong>
@@ -176,7 +190,7 @@ export default function TrackRecord() {
                     <strong>{record.rStats.trades}</strong>
                   </div>
                 </div>
-                <p className="tr-r-note">
+                <p className="font-mono text-[11.5px] font-semibold tracking-[0.02em] text-sky">
                   At 1% risk per trade, the worst drawdown would have cost about{' '}
                   {record.rStats.maxDrawdownR.toFixed(1)}% of the account.
                 </p>
@@ -185,7 +199,7 @@ export default function TrackRecord() {
 
             {record?.carry && (
               <section className="card">
-                <div className="tr-card-head">
+                <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
                   <div className="card-head">
                     <h2>Carry bias, tracked live (research)</h2>
                     <p>
@@ -196,8 +210,8 @@ export default function TrackRecord() {
                   </div>
                   <span className="chip">Research</span>
                 </div>
-                <div className="tr-carry">
-                  <div className="tr-carry-now">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3">
+                  <div className="border border-cobalt-mist bg-cobalt-tint p-5 text-[14px] font-medium leading-[1.55] text-cobalt-deep">
                     {record.carry.positions > 0 ? (
                       <>
                         Since {record.carry.since ? dayDate(record.carry.since, timeZone) : 'the start'}:{' '}
@@ -212,7 +226,7 @@ export default function TrackRecord() {
                       'Tracking has started; the first week settles on a Monday.'
                     )}
                   </div>
-                  <div className="tr-carry-note">
+                  <div className="border border-line bg-paper-2 p-5 text-[13.5px] leading-[1.55] text-ink-2">
                     Backtest 2018–2026: positive in 6 of 9 years, but not yet
                     proven. It needs about a year of live weeks before it can be
                     judged.

@@ -14,6 +14,8 @@ import {
 } from '../lib/guardrails';
 import { useJournal } from '../lib/journal';
 import { usePrefs } from '../lib/prefs';
+import { page } from './ui/page';
+import { cx } from './ui/tw';
 
 /** Guardrail status (today, week, exposure, drawdown), or null when off. */
 export function useTodayRisk(): {
@@ -76,7 +78,15 @@ export function GuardrailBanner() {
   }
   if (!tone) return null;
   return (
-    <section className={`guardrail-banner ${tone}`} role="alert">
+    <section
+      className={cx(
+        'flex items-start gap-2.5 border px-4 py-3.5 text-[13.5px] leading-[1.5] [&>svg]:mt-0.5 [&>svg]:flex-none [&>div]:min-w-0 [&>div]:flex-1 [&_strong]:block [&_strong]:text-[14px] [&_strong]:font-semibold [&>.btn]:ml-auto [&>.btn]:flex-none',
+        tone === 'stop'
+          ? 'border-vermilion-line bg-vermilion-tint text-vermilion-deep'
+          : 'border-amber-line bg-amber-tint text-amber-deep'
+      )}
+      role="alert"
+    >
       <Icon name="shield" size={16} />
       <div>
         <strong>{title}</strong>
@@ -115,14 +125,13 @@ export function GuardrailHint() {
     setHidden(true);
   };
   return (
-    <div className="guardrail-hint">
-      <Icon name="shield" size={15} />
-      <span>
+    <div className="flex flex-wrap items-center gap-3 bg-paper-2 px-4 py-3 text-[13px] leading-[1.5] text-ink-2 [&_strong]:font-semibold [&_strong]:text-ink">
+      <span className="min-w-0 flex-[1_1_360px]">
         <strong>Risk guardrails</strong> give you a warning when you hit a daily
         loss limit or a maximum number of trades per day. Off until you turn
         them on.
       </span>
-      <span className="guardrail-hint-actions">
+      <span className="flex flex-none flex-wrap gap-2 [&_.btn]:h-8 [&_.btn]:text-[13px]">
         <Link to="/app/settings#risk" className="btn btn-plum">
           Set up
         </Link>
@@ -246,12 +255,12 @@ export function GuardrailSettings() {
   };
 
   return (
-    <form className="settings-form" onSubmit={submit}>
+    <form className={page.form} onSubmit={submit}>
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}
-      <div className="pref-list">
-        <div className="pref-row">
+      <div className={page.prefList}>
+        <div className={page.prefRow}>
           <div>
             <strong>Guardrails</strong>
             <span>
@@ -272,7 +281,7 @@ export function GuardrailSettings() {
         </div>
       </div>
 
-      <div className="guardrail-fields">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
         <label className="field">
           <span>Daily loss limit (% of account)</span>
           <input
@@ -374,11 +383,17 @@ export function ExposurePanel() {
           </p>
         </div>
       </div>
-      <div className="exposure-grid">
+      <div className="grid grid-cols-3 gap-2 px-6 py-4 max-[760px]:grid-cols-2 max-[560px]:grid-cols-1">
         {risk.exposure.map((e) => (
-          <div key={e.currency} className={`exposure-cell ${e.overLimit ? 'over' : ''}`}>
+          <div
+            key={e.currency}
+            className={cx(
+              'grid gap-0.5 border px-3 py-2.5 [&>span]:font-mono [&>span]:text-[10.5px] [&>span]:uppercase [&>span]:tracking-[0.08em] [&>span]:text-ink-3 [&>strong]:font-mono [&>strong]:text-[15px] [&>strong]:font-semibold [&>em]:text-[12px] [&>em]:not-italic [&>em]:text-ink-3',
+              e.overLimit ? 'border-vermilion-line bg-vermilion-tint' : 'border-line bg-paper-2'
+            )}
+          >
             <span>{e.currency}</span>
-            <strong className={e.netLots > 0 ? 'up' : e.netLots < 0 ? 'down' : ''}>
+            <strong className={e.netLots > 0 ? 'up' : e.netLots < 0 ? 'down' : 'text-ink'}>
               {e.netLots > 0 ? '+' : e.netLots < 0 ? '−' : ''}
               {Math.abs(e.netLots).toFixed(2)} lots
             </strong>

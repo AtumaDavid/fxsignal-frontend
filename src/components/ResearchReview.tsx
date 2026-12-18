@@ -91,13 +91,13 @@ export function ResearchReviewPanel() {
               <div key={m.key} className="row" style={{ alignItems: 'start', flexWrap: 'wrap', gap: 10 }}>
                 <span className={STATUS[m.status].tag}>{STATUS[m.status].label}</span>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div className="row-title">{m.title}</div>
-                  <div className="row-sub">
+                  <div className="text-[14.5px] font-semibold leading-[1.35] text-ink">{m.title}</div>
+                  <div className="text-[13px] leading-[1.5] text-ink-3">
                     {Math.min(m.have, m.need)} of {m.need} {m.unit}
                     {m.status === 'waiting' && m.eta ? `, due around ${day(m.eta)}` : ''}
                     {m.status === 'reviewed' && m.reviewedAt ? `, reviewed ${day(m.reviewedAt)}` : ''}
                   </div>
-                  <div className={`meter ${m.status === 'due' ? 'meter-down' : 'meter-ink'}`} style={{ marginTop: 6, maxWidth: 320 }}>
+                  <div className={`meter ${m.status === 'due' ? '[&>span]:bg-vermilion' : '[&>span]:bg-ink'}`} style={{ marginTop: 6, maxWidth: 320 }}>
                     <span style={{ width: `${pct}%` }} />
                   </div>
                   {expanded ? (

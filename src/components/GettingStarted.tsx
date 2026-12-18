@@ -49,9 +49,9 @@ export function GettingStarted() {
           Got it
         </button>
       </div>
-      <ol className="gs-steps">
+      <ol className="m-0 grid list-none grid-cols-3 gap-2.5 p-0 max-[1020px]:grid-cols-1 [&>li]:flex [&>li]:flex-col [&>li]:gap-[5px] [&>li]:bg-paper-2 [&>li]:p-3.5 [&_strong]:font-display [&_strong]:text-[19px] [&_strong]:font-medium [&_strong]:tracking-[-0.01em] [&_strong]:text-ink [&_p]:text-[12.5px] [&_p]:leading-[1.5] [&_p]:text-ink-3">
         <li>
-          <span className="gs-n">1</span>
+          <span className="grid size-6 place-items-center bg-ink font-mono text-[11px] font-bold text-sky">1</span>
           <div>
             <strong>Read the "Next step"</strong>
             <p>
@@ -61,7 +61,7 @@ export function GettingStarted() {
           </div>
         </li>
         <li>
-          <span className="gs-n">2</span>
+          <span className="grid size-6 place-items-center bg-ink font-mono text-[11px] font-bold text-sky">2</span>
           <div>
             <strong>Open the plan, then log your trade</strong>
             <p>
@@ -72,7 +72,7 @@ export function GettingStarted() {
           </div>
         </li>
         <li>
-          <span className="gs-n">3</span>
+          <span className="grid size-6 place-items-center bg-ink font-mono text-[11px] font-bold text-sky">3</span>
           <div>
             <strong>Turn on alerts</strong>
             <p>

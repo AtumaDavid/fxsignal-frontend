@@ -28,8 +28,22 @@ import type {
 } from '../../lib/types';
 import { Link } from 'react-router-dom';
 import { useRealtime } from '../../lib/realtime';
+import { page, statusNote } from '../../components/ui/page';
+import { cx } from '../../components/ui/tw';
 
 const REFRESH_MS = 60_000;
+
+/** Section tokens for the admin dashboard and the user detail view. */
+const adm = {
+  check: 'group/check border-t border-line py-3 first:border-t-0 [&>p]:mt-2 [&>p]:text-[13px] [&>p]:leading-[1.55] [&>p]:text-ink-2',
+  facts:
+    'grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 max-[560px]:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:bg-paper-2 [&>div]:px-3.5 [&>div]:py-3 [&_span]:font-mono [&_span]:text-[10px] [&_span]:font-semibold [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-ink-3 [&_strong]:font-mono [&_strong]:text-[18px] [&_strong]:font-semibold [&_strong]:tracking-[-0.02em] [&_strong]:text-ink [&_strong.down]:text-vermilion-deep',
+  rowList: 'flex flex-col',
+  pair: 'flex items-center justify-between gap-3 border-t border-line py-3 first:border-t-0',
+  pairCopy:
+    'flex min-w-0 flex-col gap-0.5 [&>strong]:font-mono [&>strong]:text-[15px] [&>strong]:font-semibold [&>strong]:text-ink [&>span]:text-[12px] [&>span]:text-ink-3',
+};
+const METER_TONE = { up: 'bg-cobalt', warn: 'bg-amber-deep', down: 'bg-vermilion' };
 
 function Check({
   ok,
@@ -41,12 +55,12 @@ function Check({
   hint?: string;
 }) {
   return (
-    <details className="adm-check">
-      <summary>
-        <span className="adm-check-label">{label}</span>
-        <span className="adm-check-end">
-          <span className={`chip ${ok ? 'chip-up' : 'chip-flat'}`}>{ok ? 'OK' : 'Off'}</span>
-          <span className="adm-check-more">Details</span>
+    <details className={adm.check}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="text-[14px] font-semibold text-ink">{label}</span>
+        <span className="flex items-center gap-2.5">
+          <span className={`chip text-[11px] ${ok ? 'chip-up' : 'chip-flat'}`}>{ok ? 'OK' : 'Off'}</span>
+          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Details</span>
         </span>
       </summary>
       <p>
@@ -174,17 +188,17 @@ function UserDetail({
 
   return (
     <>
-      <div className="aus">
-        <header className="aus-head">
-          <div className="aus-title">
-            <button type="button" className="ngx-back" onClick={onClose}>
+      <div className="flex flex-col gap-6">
+        <header className="flex flex-wrap items-end justify-between gap-5 max-[760px]:items-start">
+          <div className="flex min-w-0 flex-[1_1_480px] flex-col items-start gap-1.5 [&>h1]:font-display [&>h1]:text-[clamp(34px,4.4vw,48px)] [&>h1]:font-medium [&>h1]:leading-[1.02] [&>h1]:tracking-[-0.03em] [&>h1]:text-ink [&>h1]:[overflow-wrap:anywhere] [&>span]:text-[14px] [&>span]:text-ink-3">
+            <button type="button" className="inline-flex items-center gap-2 self-start whitespace-nowrap text-[13px] font-semibold text-ink-2 hover:text-amber-deep" onClick={onClose}>
               <Icon name="arrowLeft" size={16} /> Users
             </button>
             <h1>{u ? u.name || u.email : 'User'}</h1>
             <span>{u ? `${u.email}, joined ${dateTime(u.createdAt, timeZone)}` : 'Loading…'}</span>
           </div>
           {u && (
-            <label className="aus-plan">
+            <label className="flex items-center gap-2.5 text-[13.5px] font-semibold text-ink">
               <span>Plan</span>
               {saving ? (
                 <Spinner size={18} />
@@ -205,18 +219,18 @@ function UserDetail({
           )}
         </header>
 
-        {error && <div className="bl-notice error">{error}</div>}
+        {error && <div className={statusNote('error')}>{error}</div>}
 
         {!detail || !u ? (
           !error && (
             <div className="stack">
-              <div className="skeleton" style={{ height: 130, borderRadius: 28 }} />
-              <div className="skeleton" style={{ height: 300, borderRadius: 32 }} />
+              <div className="skeleton" style={{ height: 130 }} />
+              <div className="skeleton" style={{ height: 300 }} />
             </div>
           )
         ) : (
           <>
-            <section className="aus-kpis">
+            <section className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 max-[560px]:grid-cols-2 [&_.kpi]:flex [&_.kpi]:flex-col [&_.kpi]:gap-1.5 [&_.kpi-value]:font-mono">
               <div className="kpi">
                 <span className="label">Plan</span>
                 <div className="kpi-value">{u.plan === 'PRO' ? 'Pro' : 'Free'}</div>
@@ -244,7 +258,7 @@ function UserDetail({
             <section className="card">
               <h3 className="card-title">Recent journal trades</h3>
               {detail.trades.length === 0 ? (
-                <p className="ngx-note">No trades logged.</p>
+                <p className={page.note}>No trades logged.</p>
               ) : (
                 <div className="table-wrap">
                   <table className="table">
@@ -287,14 +301,20 @@ function UserDetail({
             <section className="card">
               <h3 className="card-title">Recent notifications</h3>
               {detail.notifications.length === 0 ? (
-                <p className="ngx-note">None.</p>
+                <p className={page.note}>None.</p>
               ) : (
-                <div className="aus-notes">
+                <div className={adm.rowList}>
                   {detail.notifications.map((n) => (
-                    <div key={n.id} className={`aus-note${n.read ? '' : ' unread'}`}>
-                      <strong>{n.title}</strong>
-                      <span>
-                        <code>{n.kind}</code>
+                    <div
+                      key={n.id}
+                      className="flex flex-col gap-1.5 border-t border-line py-3.5 first:border-t-0 first:pt-0"
+                    >
+                      <strong className="text-[13.5px] font-semibold text-ink">
+                        {!n.read && <span className="mr-2 inline-block size-2 rounded-full bg-amber align-middle" />}
+                        {n.title}
+                      </strong>
+                      <span className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-ink-3">
+                        <code className="bg-flat-soft px-1.5 py-0.5 font-mono text-[11px] text-ink-2">{n.kind}</code>
                         {relative(n.createdAt, Date.now())}
                       </span>
                     </div>
@@ -303,7 +323,7 @@ function UserDetail({
               )}
             </section>
 
-            <section className="card aus-danger">
+            <section className="card flex-row flex-wrap items-center justify-between gap-4 max-[760px]:flex-col max-[760px]:items-start [&_p]:mt-1.5 [&_p]:max-w-[60ch] [&_p]:text-[13px] [&_p]:leading-[1.55] [&_p]:text-ink-2 [&>.btn]:self-center max-[760px]:[&>.btn]:self-start">
               <div>
                 <h3 className="card-title">Danger zone</h3>
                 <p>
@@ -396,7 +416,7 @@ function UsersPanel() {
             Newest first. Select a row for trades, alerts and account actions.
           </p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <Select
             label="Plan filter"
             value={plan}
@@ -410,7 +430,7 @@ function UsersPanel() {
             minWidth={110}
           />
           <input
-            className="input admin-search"
+            className="input max-w-[420px] max-[760px]:max-w-none"
             placeholder="Search email or name"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -543,7 +563,7 @@ function BacktestPanel() {
             same range are free (cached).
           </p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <Select
             label="Months"
             value={months}
@@ -784,7 +804,7 @@ function OpsPanel({ onChanged }: { onChanged: () => void }) {
         {notice && (
           <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
         )}
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <button
             className="btn btn-secondary"
             disabled={busy !== null}
@@ -963,15 +983,15 @@ export default function Admin() {
 
   return (
     <>
-      <header className="ngx-head adm-head">
-        <div className="wa-head">
+      <header className={page.headRow}>
+        <div className={page.head}>
           <h1>Admin</h1>
           <p>
             Users, signals, announcements, jobs, data credits, alert delivery
             and server health. Refreshes every minute.
           </p>
         </div>
-        <div className="ngx-head-actions">
+        <div className={page.actions}>
           {data && (
             <span className={`chip chip-lg ${problems.length ? 'chip-down' : 'chip-up'}`}>
               <Icon name={problems.length ? 'info' : 'check'} size={16} />
@@ -1001,7 +1021,7 @@ export default function Admin() {
       ) : (
         <div className="stack">
           {problems.length > 0 && (
-            <section className="adm-problems" role="status">
+            <section className="border border-vermilion-line bg-vermilion-tint px-5 py-4 text-vermilion-deep [&_strong]:font-mono [&_strong]:text-[11px] [&_strong]:font-bold [&_strong]:uppercase [&_strong]:tracking-[0.1em] [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:text-[13.5px] [&_ul]:leading-[1.6]" role="status">
               <strong>Needs attention</strong>
               <ul>
                 {problems.map((p) => (
@@ -1011,7 +1031,7 @@ export default function Admin() {
             </section>
           )}
 
-          <section className="ngx-kpis adm-kpis">
+          <section className={cx(page.kpis, '[&_.kpi-note.down]:text-vermilion-deep')}>
             <div className="kpi">
               <span className="label">Users</span>
               <div className="kpi-value">{data.counts.users}</div>
@@ -1031,11 +1051,12 @@ export default function Admin() {
                 {data.credits.usedToday}
                 <small> / {data.credits.dailyLimit}</small>
               </div>
-              <div className="admin-meter" aria-hidden="true">
+              <div className="h-1.5 w-full overflow-hidden bg-flat-soft" aria-hidden="true">
                 <span
-                  className={
-                    creditPct > 85 ? 'down' : creditPct > 60 ? 'warn' : 'up'
-                  }
+                  className={cx(
+                    'block h-full transition-[width] duration-300 motion-reduce:transition-none',
+                    METER_TONE[creditPct > 85 ? 'down' : creditPct > 60 ? 'warn' : 'up']
+                  )}
                   style={{ width: `${creditPct}%` }}
                 />
               </div>
@@ -1064,10 +1085,10 @@ export default function Admin() {
             </div>
           </section>
 
-          <div className="adm-cols">
-            <section className="card adm-health">
+          <div className="flex flex-wrap items-start gap-4">
+            <section className="card min-w-0 flex-[2_1_520px] gap-4">
               <h3 className="card-title">Server health</h3>
-              <div className="adm-facts">
+              <div className={adm.facts}>
                 <div>
                   <span>Uptime</span>
                   <strong>{uptime(data.server.uptimeSec)}</strong>
@@ -1109,7 +1130,7 @@ export default function Admin() {
                   </strong>
                 </div>
               </div>
-              <div className="adm-checks">
+              <div>
                 <Check
                   ok={data.config.liveData}
                   label="Live market data"
@@ -1138,12 +1159,12 @@ export default function Admin() {
               </div>
             </section>
 
-            <section className="card adm-side">
+            <section className="card min-w-0 flex-[1_1_340px] gap-3 [&_.table-wrap]:max-h-[360px] [&_.table-wrap]:overflow-auto">
               <h3 className="card-title">Pairs</h3>
-              <div className="adm-pairs">
+              <div className={adm.rowList}>
                 {data.signals.lastByPair.map((s) => (
-                  <div key={s.pairCode} className="adm-pair">
-                    <span className="adm-pair-copy">
+                  <div key={s.pairCode} className={adm.pair}>
+                    <span className={adm.pairCopy}>
                       <strong>{s.pairCode}</strong>
                       <span>
                         last signal {relative(s.at, now)},{' '}
@@ -1154,7 +1175,7 @@ export default function Admin() {
                   </div>
                 ))}
               </div>
-              <div className="adm-side-head">
+              <div className="mt-3 flex items-start justify-between gap-3 [&_p]:mt-1 [&_p]:max-w-[48ch] [&_p]:text-[12.5px] [&_p]:leading-[1.5] [&_p]:text-ink-3">
                 <div>
                   <h3 className="card-title">Failed alerts</h3>
                   <p>Email and push deliveries that did not go through</p>
@@ -1164,7 +1185,7 @@ export default function Admin() {
                 )}
               </div>
             {data.alerts.failures.length === 0 ? (
-              <div className="ngx-note adm-ok">No failed deliveries</div>
+              <div className={cx(page.note, 'font-semibold !text-ink')}>No failed deliveries</div>
             ) : (
               <div className="table-wrap">
                 <table className="table">

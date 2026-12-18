@@ -7,6 +7,8 @@ import { notificationsApi } from '../../lib/api';
 import { useJournal } from '../../lib/journal';
 import { relative, useNow } from '../../lib/format';
 import type { AppNotification } from '../../lib/types';
+import { cx } from '../../components/ui/tw';
+import { page } from '../../components/ui/page';
 
 /** Badge per alert kind (board: Notifications): colour family + glyph. */
 type Look = 'new' | 'zone' | 'entry' | 'tp' | 'close' | 'stop' | 'exit' | 'cancel' | 'info';
@@ -43,6 +45,20 @@ const GLYPH: Record<Look, string> = {
   cancel: '–',
   info: 'i',
 };
+/** Badge colours per kind. */
+const BADGE: Record<Look, string> = {
+  new: 'bg-ink text-sky',
+  zone: 'bg-cobalt-bright text-white',
+  entry: 'bg-amber text-white',
+  tp: 'bg-cobalt-tint text-cobalt-deep',
+  close: 'bg-cobalt-tint text-cobalt-deep',
+  stop: 'bg-vermilion-tint text-vermilion-deep',
+  exit: 'bg-vermilion-tint text-vermilion-deep',
+  cancel: 'bg-paper-2 text-ink-2',
+  info: 'bg-paper-2 text-ink-2',
+};
+const badgeBase = 'flex flex-none items-center justify-center font-mono font-bold';
+
 const LEGEND: [Look, string, string][] = [
   ['new', 'New signal', 'A call is published for a session window.'],
   ['zone', 'Approaching or in the zone', 'Price is near or inside the entry zone; wait for the M15 close.'],
@@ -161,9 +177,9 @@ export default function Notifications() {
   }
 
   return (
-    <div className="nt">
-      <header className="ngx-head">
-        <div className="wa-head">
+    <div className="flex flex-col gap-[22px]">
+      <header className={page.headRow}>
+        <div className={page.head}>
           <h1>Notifications</h1>
           <p>
             Every signal, entry, target, stop and journal-trade alert. Old
@@ -171,7 +187,7 @@ export default function Notifications() {
             kept), or delete them yourself here.
           </p>
         </div>
-        <div className="ngx-head-actions">
+        <div className={page.actions}>
           {unread > 0 && (
             <button className="btn btn-plum" onClick={() => void markAllRead()}>
               <Icon name="check" size={18} /> Mark all read
@@ -194,8 +210,8 @@ export default function Notifications() {
         </div>
       </header>
 
-      <div className="nt-cols">
-        <div className="nt-list">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[3_1_600px] flex-col gap-2">
           {error && !items ? (
             <section className="card">
               <Empty icon="bell" title="Notifications unavailable">
@@ -204,15 +220,15 @@ export default function Notifications() {
             </section>
           ) : !items ? (
             [0, 1, 2, 3].map((i) => (
-              <div key={i} className="skeleton" style={{ height: 110, borderRadius: 24 }} />
+              <div key={i} className="skeleton" style={{ height: 110 }} />
             ))
           ) : items.length === 0 ? (
-            <div className="nt-empty">
-              <span className="nt-empty-icon">
+            <div className="flex flex-col items-center gap-2 border border-line bg-sheet px-6 py-11 text-center">
+              <span className="flex size-[52px] items-center justify-center bg-amber-tint text-amber-deep">
                 <Icon name="bell" size={28} />
               </span>
-              <strong>You’re all caught up</strong>
-              <span>
+              <strong className="text-[25px] font-semibold tracking-[-0.015em] text-ink">You’re all caught up</strong>
+              <span className="max-w-[42ch] text-[13px] leading-[1.55] text-ink-3">
                 New signals, entries, targets and stops will land here and in
                 the bell at the top.
               </span>
@@ -222,28 +238,46 @@ export default function Notifications() {
             </div>
           ) : (
             groups.map((g) => (
-              <section key={g.name} className="nt-group" aria-label={g.name}>
-                <h2>{g.name}</h2>
+              <section key={g.name} className="group/g flex flex-col gap-2" aria-label={g.name}>
+                <h2 className="mx-0.5 mb-0.5 mt-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3 group-first/g:mt-0">
+                  {g.name}
+                </h2>
                 {g.items.map((n) => {
                   const look = LOOK[n.kind] ?? 'info';
                   return (
-                    <div key={n.id} className={`nt-item${n.read ? '' : ' unread'}`}>
-                      <button type="button" className="nt-open" onClick={() => openFrom(n)}>
-                        <span className={`nt-badge nt-k-${look}`} aria-hidden="true">
+                    <div
+                      key={n.id}
+                      className={cx(
+                        'flex items-start gap-2.5 border py-3.5 pl-4 pr-3 shadow-sheet max-[760px]:gap-2 max-[760px]:pl-3.5 max-[760px]:pr-2.5',
+                        n.read
+                          ? 'border-line bg-sheet'
+                          : 'border-cobalt-mist bg-cobalt-tint shadow-[inset_3px_0_0_var(--color-cobalt)]'
+                      )}
+                    >
+                      <button
+                        type="button"
+                        className="flex min-w-0 flex-1 cursor-pointer gap-[13px] text-left text-ink focus-visible:outline-offset-4 max-[760px]:gap-3"
+                        onClick={() => openFrom(n)}
+                      >
+                        <span className={cx(badgeBase, 'size-[38px] text-[15px] max-[760px]:size-9', BADGE[look])} aria-hidden="true">
                           {GLYPH[look]}
                         </span>
-                        <span className="nt-copy">
-                          <strong>{n.title}</strong>
-                          <span>{n.body}</span>
-                          <em>
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <strong className="text-[14.5px] font-semibold leading-[1.35] text-ink">{n.title}</strong>
+                          <span className="text-[12.5px] leading-[1.5] text-ink-2">{n.body}</span>
+                          <em className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] not-italic tracking-[0.04em] text-ink-3">
                             {relative(n.createdAt, now)}
-                            {!n.read && <span className="nt-new">New</span>}
+                            {!n.read && (
+                              <span className="bg-cobalt px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-white">
+                                New
+                              </span>
+                            )}
                           </em>
                         </span>
                       </button>
                       <button
                         type="button"
-                        className="nt-del"
+                        className="flex size-[38px] flex-none cursor-pointer items-center justify-center border border-transparent bg-paper-2 text-ink-2 transition-colors hover:bg-vermilion-tint hover:text-vermilion-deep max-[760px]:size-9"
                         aria-label={`Delete notification: ${n.title}`}
                         disabled={busyId === n.id}
                         onClick={() => void remove(n.id)}
@@ -258,20 +292,20 @@ export default function Notifications() {
           )}
         </div>
 
-        <aside className="card nt-legend" aria-label="What each alert means">
+        <aside className="card sticky top-4 flex-[1_1_300px] gap-3 max-[760px]:static" aria-label="What each alert means">
           <h3 className="card-title">What each alert means</h3>
           {LEGEND.map(([look, title, text]) => (
-            <div key={look} className="nt-legend-row">
-              <span className={`nt-badge nt-badge-sm nt-k-${look}`} aria-hidden="true">
+            <div key={look} className="flex items-start gap-3">
+              <span className={cx(badgeBase, 'size-8 text-[13px]', BADGE[look])} aria-hidden="true">
                 {GLYPH[look]}
               </span>
-              <span>
-                <strong>{title}</strong>
-                <span>{text}</span>
+              <span className="flex flex-col gap-0.5">
+                <strong className="text-[13.5px] font-semibold text-ink">{title}</strong>
+                <span className="text-[12px] leading-[1.45] text-ink-3">{text}</span>
               </span>
             </div>
           ))}
-          <p className="nt-legend-foot">
+          <p className="m-0 border-t border-line pt-3 text-[12px] leading-[1.5] text-ink-3">
             Select a notification to open it. Alerts about a trade you hold
             open your journal, so a breakeven is one tap.
           </p>

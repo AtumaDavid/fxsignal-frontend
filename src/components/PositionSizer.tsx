@@ -4,6 +4,15 @@ import { Select } from './ui/Select';
 import { useRiskPrefs } from '../lib/guardrails';
 import { useDashboard } from '../lib/dashboard';
 import type { Prediction } from '../lib/types';
+import { cx } from './ui/tw';
+
+/** Input joined to a currency picker or a unit suffix, sharing one border. */
+const inputGroup =
+  'relative flex items-stretch [&>.input]:min-w-0 [&>.input]:flex-1 [&>.input]:font-mono [&>.input]:text-[15px] [&>.input]:font-medium [&>.input]:tracking-[-0.01em] [&>.input:focus]:relative [&>.input:focus]:z-[1]';
+const suffix =
+  'grid h-11 place-items-center border border-l-0 border-field bg-paper-2 px-3 font-mono text-[12px] font-semibold tracking-[0.02em] text-ink-2';
+const heroCell = 'flex min-w-0 flex-col gap-2 px-5 py-[18px]';
+const heroLabel = 'font-mono text-[10.5px] font-semibold not-italic uppercase tracking-[0.14em] text-on-dark-3';
 
 export type Currency = 'USD' | 'EUR' | 'JPY';
 
@@ -162,11 +171,11 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
     setPrefs((p) => ({ ...p, ...patch }));
 
   return (
-    <div className="sizer">
-      <div className="sizer-inputs">
+    <div className="flex flex-col gap-3 [&_.btn-ghost.btn-sm]:self-start">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2.5 max-[760px]:grid-cols-1">
         <label className="field">
           <span>Account balance</span>
-          <div className="input-group">
+          <div className={inputGroup}>
             <input
               className="input"
               inputMode="decimal"
@@ -190,7 +199,7 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
         </label>
         <label className="field">
           <span>Risk per trade</span>
-          <div className="input-group">
+          <div className={inputGroup}>
             <input
               className="input"
               inputMode="decimal"
@@ -200,7 +209,7 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
               }
               aria-label="Risk percent"
             />
-            <span className="input-suffix">%</span>
+            <span className={suffix}>%</span>
           </div>
         </label>
       </div>
@@ -229,28 +238,28 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
           </div>
         )}
       {!valid ? (
-        <p className="faint" style={{ fontSize: 15 }}>
+        <p className="text-[14px] text-ink-3">
           Enter a balance and a risk between 0 and 100%.
         </p>
       ) : pipValueLot === null || !stopPips ? (
-        <p className="faint" style={{ fontSize: 15 }}>
+        <p className="text-[14px] text-ink-3">
           A current price is needed to convert pip value to {prefs.currency}; it
           appears once the market feed has data.
         </p>
       ) : (
         <>
-          <div className="sizer-hero">
-            <span>
-              <em>Position size</em>
-              <strong>
+          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] border-l-[3px] border-amber bg-plum text-paper max-[420px]:grid-cols-1">
+            <span className={heroCell}>
+              <em className={heroLabel}>Position size</em>
+              <strong className="font-mono text-[30px] font-semibold leading-[1.05] tracking-[-0.03em] text-white tabular-nums [overflow-wrap:anywhere]">
                 {lots !== null && lots > 0
                   ? `${lots.toFixed(2)} lots`
                   : '< 0.01 lots'}
               </strong>
             </span>
-            <span className="sizer-hero-units">
-              <em>Units</em>
-              <strong>
+            <span className={cx(heroCell, 'border-l border-white/10 max-[420px]:border-l-0 max-[420px]:border-t')}>
+              <em className={heroLabel}>Units</em>
+              <strong className="font-mono text-[22px] font-semibold leading-[1.05] tracking-[-0.03em] text-on-dark-2 tabular-nums [overflow-wrap:anywhere]">
                 {lots !== null && lots > 0
                   ? new Intl.NumberFormat('en-US').format(
                       Math.round(lots * LOT_UNITS)
@@ -259,7 +268,7 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
               </strong>
             </span>
           </div>
-          <div className="tile-grid">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(128px,1fr))] gap-2 [&>div]:grid [&>div]:min-w-0 [&>div]:gap-0.5 [&>div]:bg-paper-2 [&>div]:px-3 [&>div]:py-2.5 [&_span]:font-mono [&_span]:text-[10.5px] [&_span]:font-semibold [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-ink-3 [&_strong]:font-mono [&_strong]:text-[15px] [&_strong]:font-semibold [&_strong]:text-ink [&_strong]:[overflow-wrap:anywhere]">
             <div>
               <span
                 data-tip={`${stopPips.toFixed(1)} pips to the stop + about ${costPips} pips of spread and slippage${commission ? ` + ${money(commission, prefs.currency)} commission per lot` : ''}.`}
@@ -300,12 +309,12 @@ export function PositionSizer({ prediction }: { prediction: Prediction }) {
             </div>
           </div>
           {lots !== null && lots < 0.01 && (
-            <p className="faint" style={{ fontSize: 15 }}>
+            <p className="text-[14px] text-ink-3">
               The risk budget is too small for a {stopPips.toFixed(1)}-pip stop
               at the 0.01-lot minimum. Raise the risk or skip this one.
             </p>
           )}
-          <p className="faint" style={{ fontSize: 15 }}>
+          <p className="text-[14px] text-ink-3">
             Sized so a stop-out, including about {costPips} pips of spread and
             slippage{commission ? ' and your commission' : ''}, stays within your
             risk. Rounded down to 0.01 lots. Assumes a fill at the middle of the
@@ -335,13 +344,13 @@ export function TicketSize({ prediction }: { prediction: Prediction }) {
   if (!valid || lots === null || !lossPerLot) return null;
   return (
     <div
-      className="ticket-size"
+      className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-l-[3px] border-cobalt bg-cobalt-tint px-3.5 py-3 text-[13.5px] text-cobalt-deep [&_a]:underline [&_a]:underline-offset-2"
       data-tip="From the position-size calculator in the plan (Open plan). Change the balance or risk there."
     >
       <span>
         Your size at {prefs.riskPct}% of {money(Number(prefs.balance), prefs.currency)}
       </span>
-      <strong>
+      <strong className="font-semibold">
         {lots >= 0.01
           ? `${lots.toFixed(2)} lots, ${money(lots * lossPerLot, prefs.currency)} at the stop`
           : 'Below 0.01 lots: risk too small for this stop'}

@@ -18,6 +18,8 @@ import type {
   AlertPrefs,
   AlertSettings as Settings,
 } from '../lib/types';
+import { page } from './ui/page';
+import { cx } from './ui/tw';
 
 const EVENTS: { key: AlertGroup; label: string; hint: string }[] = [
   {
@@ -82,7 +84,7 @@ export function Switch({
 function PushHelp({ blocker }: { blocker: PushBlocker }) {
   if (blocker === 'ios-install')
     return (
-      <div className="push-help">
+      <div className="text-[12.5px] leading-[1.55] text-ink-3">
         <strong>On iPhone, push works from the Home Screen app</strong>
         <ol>
           <li>
@@ -101,7 +103,7 @@ function PushHelp({ blocker }: { blocker: PushBlocker }) {
     );
   if (blocker === 'in-app')
     return (
-      <div className="push-help">
+      <div className="text-[12.5px] leading-[1.55] text-ink-3">
         <strong>Open FXSignal in your browser</strong>
         <span>
           Browsers inside other apps can't show notifications. Use the menu (⋯)
@@ -112,7 +114,7 @@ function PushHelp({ blocker }: { blocker: PushBlocker }) {
     );
   if (blocker === 'denied')
     return (
-      <div className="push-help">
+      <div className="text-[12.5px] leading-[1.55] text-ink-3">
         <strong>Notifications are blocked for this site</strong>
         <span>
           {isIOS()
@@ -122,7 +124,7 @@ function PushHelp({ blocker }: { blocker: PushBlocker }) {
       </div>
     );
   return (
-    <div className="push-help">
+    <div className="text-[12.5px] leading-[1.55] text-ink-3">
       <strong>This browser can't receive push</strong>
       <span>
         Use Chrome, Edge, Firefox or Samsung Internet on Android, or Safari on
@@ -219,20 +221,20 @@ export function AlertSettings() {
   const { prefs } = settings;
 
   return (
-    <div className="settings-form">
+    <div className={page.form}>
       {notice && (
         <div className={`alert alert-${notice.tone}`}>{notice.text}</div>
       )}
 
-      <div className="pref-list">
-        <div className="pref-row">
+      <div className={page.prefList}>
+        <div className={page.prefRow}>
           <div>
             <strong>In-app bell</strong>
             <span>Always on. Every alert is kept in the bell at the top.</span>
           </div>
           <span className="tag">On</span>
         </div>
-        <div className="pref-row">
+        <div className={page.prefRow}>
           <div>
             <strong>Email</strong>
             <span>
@@ -250,7 +252,7 @@ export function AlertSettings() {
             }
           />
         </div>
-        <div className="pref-row">
+        <div className={page.prefRow}>
           <div>
             <strong>Push on this device</strong>
             <span>
@@ -289,7 +291,7 @@ export function AlertSettings() {
           onNotice={setNotice}
         />
         {installable && (
-          <div className="pref-row">
+          <div className={page.prefRow}>
             <div>
               <strong>Install the app</strong>
               <span>
@@ -310,9 +312,9 @@ export function AlertSettings() {
       <span className="label" style={{ marginTop: 6 }}>
         Alert me about
       </span>
-      <div className="pref-list">
+      <div className={page.prefList}>
         {EVENTS.map((event) => (
-          <div className="pref-row" key={event.key}>
+          <div className={page.prefRow} key={event.key}>
             <div>
               <strong>{event.label}</strong>
               <span>{event.hint}</span>
@@ -378,7 +380,7 @@ function ExternalChannels({
 
   return (
     <>
-      <div className="pref-row">
+      <div className={page.prefRow}>
         <div>
           <strong>Telegram</strong>
           <span>
@@ -391,7 +393,7 @@ function ExternalChannels({
         </div>
         {settings.telegramAvailable &&
           (d?.telegramLinked ? (
-            <div className="row-actions">
+            <div className="row-actions flex flex-wrap items-center gap-2">
               <Switch
                 label="Telegram alerts"
                 checked={channels.telegram !== false}
@@ -436,7 +438,7 @@ function ExternalChannels({
           ))}
       </div>
 
-      <div className="pref-row pref-row-stack">
+      <div className={cx(page.prefRow, '[&_.row-actions]:flex-[1_1_100%]')}>
         <div>
           <strong>Discord</strong>
           <span>
@@ -445,7 +447,7 @@ function ExternalChannels({
               : 'Paste a channel webhook URL (Server settings → Integrations → Webhooks).'}
           </span>
         </div>
-        <div className="row-actions">
+        <div className="row-actions flex flex-wrap items-center gap-2">
           {d?.discordWebhookUrl ? (
             <>
               <Switch
@@ -499,7 +501,7 @@ function ExternalChannels({
         </div>
       </div>
 
-      <div className="pref-row pref-row-stack">
+      <div className={cx(page.prefRow, '[&_.row-actions]:flex-[1_1_100%]')}>
         <div>
           <strong>Webhook</strong>
           <span>
@@ -513,7 +515,7 @@ function ExternalChannels({
             </code>
           )}
         </div>
-        <div className="row-actions">
+        <div className="row-actions flex flex-wrap items-center gap-2">
           <input
             className="input"
             placeholder="https://example.com/fxsignal"

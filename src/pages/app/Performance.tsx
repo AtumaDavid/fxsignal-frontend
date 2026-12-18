@@ -7,6 +7,7 @@ import { signedPips } from '../../lib/format';
 import { usePrefs } from '../../lib/prefs';
 import { usePerformance } from '../../lib/usePerformance';
 import type { PerformanceBucket } from '../../lib/types';
+import { page } from '../../components/ui/page';
 
 export function Breakdown({
   title,
@@ -67,7 +68,7 @@ export default function Performance() {
 
   return (
     <>
-      <div className="page-head">
+      <div className={page.titleBar}>
         <div>
           <h1>Performance</h1>
           <p>
@@ -76,7 +77,7 @@ export default function Performance() {
             rate; neutral calls and untriggered entries are reported separately.
           </p>
         </div>
-        <div className="page-actions">
+        <div className="flex flex-wrap gap-2">
           <Link
             to="/track-record"
             className="btn btn-outline"

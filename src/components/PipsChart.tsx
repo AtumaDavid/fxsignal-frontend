@@ -114,7 +114,7 @@ export function PipsChart({
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
-        <g className="chart-axis">
+        <g className="font-mono text-[10px] tabular-nums [&_text]:fill-ink-3">
           {ticks.map((t) => (
             <g key={t}>
               <line
@@ -193,7 +193,7 @@ export function PipsChart({
       </svg>
       {active && (
         <div
-          className="chart-tip"
+          className="pointer-events-none absolute z-[2] -translate-x-1/2 -translate-y-[calc(100%+12px)] whitespace-nowrap border border-line-strong bg-sheet px-2.5 py-1.5 text-[12px] text-ink shadow-[var(--shadow-pop)] [&_span]:block [&_span]:text-[11px] [&_span]:text-ink-3 [&_strong]:font-mono [&_strong]:font-semibold"
           style={{ left: `${(active.x / width) * 100}%`, top: active.y + 18 }}
         >
           <span>

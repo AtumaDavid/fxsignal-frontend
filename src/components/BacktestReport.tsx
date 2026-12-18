@@ -6,6 +6,7 @@ import { getPublicBacktest } from '../lib/api';
 import { dayDate, price, signedPips, time, tzLabel } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import type { BacktestGroup, BacktestReport as Report } from '../lib/types';
+import { cx } from './ui/tw';
 
 function signedR(value: number | null | undefined) {
   if (value === null || value === undefined) return '—';
@@ -93,7 +94,7 @@ export function BacktestReport() {
 
   return (
     <div className="stack" id="backtest">
-      <div className="bt-head">
+      <div className="mt-4 grid gap-1.5 [&_.eyebrow]:font-mono [&_.eyebrow]:text-[11px] [&_.eyebrow]:uppercase [&_.eyebrow]:tracking-[0.1em] [&_.eyebrow]:text-ink-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:tracking-[-0.02em] [&_h2]:text-ink [&_p]:max-w-[72ch] [&_p]:text-[13.5px] [&_p]:leading-[1.5] [&_p]:text-ink-2">
         <h2>
           Backtest:{' '}
           <span className={tone(s.netR)}>{signedR(s.netR)}</span> over{' '}
@@ -206,13 +207,13 @@ export function BacktestReport() {
           <Empty icon="activity" title="No closed trades" />
         )}
         {s.byMonth.length > 1 && (
-          <div className="bt-months">
+          <div className="grid auto-cols-fr grid-flow-col gap-2 overflow-x-auto px-2 py-4">
             {s.byMonth.map((m) => (
-              <div key={m.key} className="bt-month">
-                <div className="bt-month-bar" aria-hidden="true">
-                  <span className="recap-day-mid" />
+              <div key={m.key} className="grid min-w-9 justify-items-center gap-1 text-center [&>strong]:font-mono [&>strong]:text-[12.5px] [&>strong]:font-semibold [&>span]:text-[11.5px] [&>span]:text-ink-3">
+                <div className="relative h-16 w-full max-w-[48px] bg-paper-2" aria-hidden="true">
+                  <span className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
                   <span
-                    className={`recap-day-fill ${m.netR >= 0 ? 'up' : 'down'}`}
+                    className={cx('absolute inset-x-[18%]', m.netR >= 0 ? 'bg-cobalt' : 'bg-vermilion')}
                     style={
                       m.netR >= 0
                         ? {

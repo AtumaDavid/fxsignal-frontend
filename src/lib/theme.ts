@@ -1,26 +1,26 @@
 /**
  * Colours for canvases that cannot read CSS variables (lightweight-charts,
  * SVG strokes). Keep in step with the tokens at the top of index.css.
- * Gains are lilac/plum and losses crimson/rose: told apart by lightness and
- * the signed number, never by colour alone.
+ * Gains are green and losses red: also told apart by the signed number,
+ * never by colour alone. Electric blue is the accent.
  */
 export const THEME = {
-  ink: '#17122f',
-  ink70: '#3d3760',
-  ink60: '#4a4466',
-  muted: '#857da0',
-  plum: '#1e1546',
-  plum600: '#3b2e85',
-  lilac: '#8b7bf2',
-  lilacTint: '#e9e4ff',
-  accent: '#3fd0c9',
-  lossInk: '#5c1233',
-  error: '#b0145a',
-  grid: 'rgba(23, 18, 47, 0.06)',
-  border: 'rgba(23, 18, 47, 0.12)',
-  crosshair: 'rgba(23, 18, 47, 0.35)',
-  zero: 'rgba(23, 18, 47, 0.25)',
-  /** Candles and stop/target lines: up = plum 600, down = brick (as in the design's chart). */
-  up: '#3b2e85',
-  down: '#b0145a',
+  ink: '#111318',
+  ink70: '#2c313a',
+  ink60: '#4a515c',
+  muted: '#5e6672',
+  plum: '#0f1115',
+  plum600: '#1d3fcc',
+  lilac: '#2f5bff',
+  lilacTint: '#e5ebff',
+  accent: '#2f5bff',
+  lossInk: '#a12828',
+  error: '#d23c3c',
+  grid: 'rgba(17, 19, 24, 0.06)',
+  border: 'rgba(17, 19, 24, 0.12)',
+  crosshair: 'rgba(17, 19, 24, 0.35)',
+  zero: 'rgba(17, 19, 24, 0.25)',
+  /** Candles and stop/target lines: up = green, down = red. */
+  up: '#12805c',
+  down: '#d23c3c',
 } as const;

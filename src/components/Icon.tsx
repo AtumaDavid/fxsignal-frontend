@@ -56,10 +56,10 @@ export function Icon({ name, size = 20, ...props }: IconProps) {
   const paths: Record<IconName, JSX.Element> = {
     grid: (
       <>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
       </>
     ),
     signal: (
@@ -72,7 +72,7 @@ export function Icon({ name, size = 20, ...props }: IconProps) {
     ),
     calendar: (
       <>
-        <rect x="3" y="4.5" width="18" height="16" rx="2" />
+        <rect x="3" y="4.5" width="18" height="16" />
         <path d="M16 2.5v4M8 2.5v4M3 9.5h18" />
       </>
     ),
@@ -181,13 +181,13 @@ export function Icon({ name, size = 20, ...props }: IconProps) {
     ),
     lock: (
       <>
-        <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+        <rect x="4.5" y="10.5" width="15" height="10" />
         <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
       </>
     ),
     mail: (
       <>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <rect x="3" y="5" width="18" height="14" />
         <path d="m3 7 9 6 9-6" />
       </>
     ),
@@ -207,7 +207,7 @@ export function Icon({ name, size = 20, ...props }: IconProps) {
     ),
     card: (
       <>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <rect x="3" y="5" width="18" height="14" />
         <path d="M3 10h18M7 15h4" />
       </>
     ),

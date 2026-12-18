@@ -6,6 +6,7 @@ import { relative, useNow } from '../lib/format';
 import { useJournal } from '../lib/journal';
 import { useRealtime } from '../lib/realtime';
 import type { Mt5Status } from '../lib/types';
+import { page } from './ui/page';
 
 const SYNC_URL = `${API_BASE}/mt5/sync`;
 const ALLOW_URL = new URL(API_BASE).origin;
@@ -83,11 +84,11 @@ export function Mt5Sync() {
   const link = status.link;
 
   return (
-    <div className="settings-form">
+    <div className={page.form}>
       {error && <div className="alert alert-error">{error}</div>}
 
-      <div className="pref-list">
-        <div className="pref-row">
+      <div className={page.prefList}>
+        <div className={page.prefRow}>
           <div>
             <strong>
               {status.linked
@@ -115,7 +116,7 @@ export function Mt5Sync() {
       </div>
 
       {key && (
-        <div className="mt5-key">
+        <div className="grid gap-2 border border-cobalt-mist bg-cobalt-tint px-3.5 py-3 text-[13px] text-ink-2 [&_div]:flex [&_div]:items-center [&_div]:gap-2 [&_code]:min-w-0 [&_code]:flex-1 [&_code]:select-all">
           <span>
             Your sync key is shown once. Paste it into the EA's inputs.
           </span>
@@ -134,7 +135,7 @@ export function Mt5Sync() {
       )}
 
       {(status.linked || key) && (
-        <ol className="mt5-steps">
+        <ol className="m-0 grid list-decimal gap-2 pl-5 text-[13.5px] leading-[1.5] text-ink-2 [&_b]:font-semibold [&_b]:text-ink [&_code]:break-all [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-ink">
           <li>
             <a
               href="/downloads/FXSignal-Sync.mq5"

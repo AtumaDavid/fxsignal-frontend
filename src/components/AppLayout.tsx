@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
-import { BrandGlyph } from './ui/Brand';
+import { AccountBlock, RailFrame, RailGroup, RailLink, RailMeta } from './shell/Rail';
+import { cx } from './ui/tw';
 import { NotificationsBell } from './NotificationsBell';
 import { PullToRefresh } from './PullToRefresh';
 import { isStandalone } from '../lib/push';
@@ -123,14 +124,7 @@ const TITLES: Record<string, string> = {
   '/app/methodology': 'Methodology',
 };
 
-export function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
+export { initials } from './shell/Rail';
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, logout } = useAuth();
@@ -140,102 +134,77 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data: journal } = useJournal();
 
   const renderItem = (item: NavItem) => (
-    <NavLink
+    <RailLink
       key={item.to}
       to={item.to}
       end={item.end}
-      data-tip={item.tip}
-      className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+      icon={item.icon}
+      label={item.label}
+      tip={item.tip}
       onClick={onClose}
-    >
-      <Icon name={item.icon} size={16} />
-      {item.label}
-      {item.to === '/app/signals' && signalCount > 0 && (
-        <span className="nav-meta">{signalCount}</span>
-      )}
-      {item.to === '/app/journal' && (journal?.summary.open ?? 0) > 0 && (
-        <span className="nav-meta">{journal?.summary.open} open</span>
-      )}
-      {item.to === '/app/outlook' && data?.marketStatus === 'CLOSED' && (
-        <span className="nav-meta-pill">Weekend</span>
-      )}
-    </NavLink>
+      meta={
+        item.to === '/app/signals' && signalCount > 0 ? (
+          <RailMeta>{signalCount}</RailMeta>
+        ) : item.to === '/app/journal' && (journal?.summary.open ?? 0) > 0 ? (
+          <RailMeta>{journal?.summary.open} open</RailMeta>
+        ) : item.to === '/app/outlook' && data?.marketStatus === 'CLOSED' ? (
+          <RailMeta tone="accent">Weekend</RailMeta>
+        ) : null
+      }
+    />
   );
 
   return (
-    <>
-      {open && (
-        <div className="sidebar-scrim" onClick={onClose} aria-hidden="true" />
-      )}
-      <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Primary">
-        <div className="sidebar-top">
-          <NavLink to="/app" className="brand" onClick={onClose}>
-            <BrandGlyph />
-            FXSignal
-          </NavLink>
-          <button
-            className="icon-btn sidebar-close"
-            onClick={onClose}
-            aria-label="Close menu"
-          >
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-
-        <nav className="nav-group" aria-label="Market">
-          {MARKET_NAV.map(renderItem)}
-        </nav>
-        <nav className="nav-group" aria-label="Account">
-          <div className="nav-heading">Account</div>
-          {ACCOUNT_NAV.map(renderItem)}
-          {user?.isAdmin &&
-            renderItem({
-              to: '/admin',
-              label: 'Admin',
-              icon: 'shield',
-              tip: 'Owner console on a separate surface: users, credits, alerts, health.',
-            })}
-        </nav>
-
-        <div className="sidebar-foot">
+    <RailFrame
+      open={open}
+      onClose={onClose}
+      label="Primary"
+      home="/app"
+      foot={
+        <>
           <SessionCard />
-          <div className="account-card">
-            <div className="account-card-who">
-              <span className="avatar">{initials(user?.name ?? '')}</span>
-              <span className="account-chip-copy">
-                <strong>{user?.name}</strong>
-                <span>{user?.email}</span>
-              </span>
-            </div>
-            <div className="account-card-actions">
+          <AccountBlock
+            name={user?.name}
+            email={user?.email}
+            onSignOut={() => void logout()}
+            plan={
               <NavLink
                 to="/app/billing"
-                className={`plan-pill${isPro ? '' : ' free'}`}
                 onClick={onClose}
                 data-tip={
                   isPro
                     ? 'Pro: a full year of history and the performance breakdown.'
                     : 'Free plan: 7 days of history. Pro keeps a full year.'
                 }
+                className={
+                  isPro
+                    ? 'inline-flex h-8 items-center bg-white px-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink hover:text-ink'
+                    : 'inline-flex h-8 items-center bg-amber px-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-white hover:bg-amber-deep hover:text-white'
+                }
               >
-                {isPro ? 'Pro' : 'Free, See Pro'}
+                {isPro ? 'Pro' : 'Upgrade'}
               </NavLink>
-              <button
-                type="button"
-                className="signout-pill"
-                onClick={() => void logout()}
-              >
-                <Icon name="logout" size={16} /> Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      </aside>
-    </>
+            }
+          />
+        </>
+      }
+    >
+      <RailGroup title="Market">{MARKET_NAV.map(renderItem)}</RailGroup>
+      <RailGroup title="Account">
+        {ACCOUNT_NAV.map(renderItem)}
+        {user?.isAdmin &&
+          renderItem({
+            to: '/admin',
+            label: 'Admin',
+            icon: 'shield',
+            tip: 'Owner console on a separate surface: users, credits, alerts, health.',
+          })}
+      </RailGroup>
+    </RailFrame>
   );
 }
 
-/** The teal "where are we in the day" card at the foot of the sidebar. */
+/** Where we are in the trading day, at the foot of the rail. */
 function SessionCard() {
   const { data } = useDashboard();
   const { timeZone } = usePrefs();
@@ -244,14 +213,16 @@ function SessionCard() {
   const next = data ? new Date(data.stats.nextRefresh).getTime() - now : NaN;
   const showLocal = tzLabel(timeZone) !== 'UTC';
   return (
-    <div className="session-card" aria-live="off">
-      <span className="session-card-title">
+    <div className="border-l-[3px] border-amber bg-plum-deep px-4 py-3.5" aria-live="off">
+      <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky">
+        {open && <span className="size-1.5 animate-ledger-live rounded-full bg-amber" />}
         {!data ? 'Market' : open ? (data.killzoneLabel ?? `${data.currentSession} session`) : 'Markets closed'}
       </span>
-      <span className="session-card-time num">
-        {time(new Date(now), 'utc')} <small>UTC</small>
+      <span className="mt-1 block font-mono text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] tabular-nums text-white">
+        {time(new Date(now), 'utc')}{' '}
+        <small className="text-[11px] font-semibold tracking-[0.08em] text-on-dark-3">UTC</small>
       </span>
-      <span className="session-card-sub">
+      <span className="mt-1 block text-[12px] leading-[1.45] text-on-dark-3">
         {showLocal ? `${time(new Date(now), timeZone)} your time` : 'Signal windows run on UTC'}
         {Number.isFinite(next) && next > 0
           ? `, ${open ? 'next signal' : 'opens'} in ${duration(next)}`
@@ -261,22 +232,25 @@ function SessionCard() {
   );
 }
 
+const iconBtn =
+  'grid size-10 flex-none place-items-center border border-line-strong text-ink-2 transition-colors hover:border-ink hover:bg-paper-2 hover:text-ink';
+
 function Clock({ label }: { label: string }) {
   const { timeZone } = usePrefs();
   const now = useNow(15_000);
   const local = tzLabel(timeZone) !== 'UTC';
   return (
     <div
-      className="tb-session"
       aria-label="Session and time"
       data-tip="The current trading session. Signal windows are scheduled in UTC; your own time is shown next to it."
+      className="hidden h-11 flex-none flex-col justify-center border-l-[3px] border-amber bg-plum px-3.5 font-mono text-[10.5px] leading-[1.35] text-on-dark-3 md:flex"
     >
-      <span className="tb-session-name">{label}</span>
-      <span className="tb-session-time">
-        <b className="num">{time(new Date(now), 'utc')}</b> UTC
+      <span className="whitespace-nowrap text-[9.5px] font-bold uppercase tracking-[0.14em] text-sky">{label}</span>
+      <span className="whitespace-nowrap">
+        <b className="font-semibold tabular-nums text-white">{time(new Date(now), 'utc')}</b> UTC
         {local && (
           <>
-            {' '}· <span className="num">{time(new Date(now), timeZone)}</span>{' '}
+            {' '}· <span className="font-semibold tabular-nums text-white">{time(new Date(now), timeZone)}</span>{' '}
             {tzLabel(timeZone)}
           </>
         )}
@@ -305,70 +279,77 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
     }
   }
 
+  const title =
+    TITLES[location.pathname] ??
+    (location.pathname.startsWith('/app/plan/') ? 'Trade plan' : 'FXSignal');
+
   return (
-    <header className="topbar">
+    <header className="sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-line-strong bg-white px-4 sm:px-8">
       {isSubpage && (
-        <button
-          className="icon-btn topbar-back"
-          onClick={goBack}
-          aria-label="Go back"
-          data-tip="Go back to the previous page"
-        >
+        <button className={cx(iconBtn, 'lg:hidden')} onClick={goBack} aria-label="Go back" data-tip="Go back to the previous page">
           <Icon name="arrowLeft" size={18} />
         </button>
       )}
-      <button
-        className="icon-btn topbar-menu"
-        onClick={onMenu}
-        aria-label="Open menu"
-      >
-        <Icon name="menu" size={22} />
+      <button className={cx(iconBtn, 'lg:hidden')} onClick={onMenu} aria-label="Open menu">
+        <Icon name="menu" size={20} />
       </button>
-      <span className="topbar-title">
-        {TITLES[location.pathname] ??
-          (location.pathname.startsWith('/app/plan/') ? 'Trade plan' : 'FXSignal')}
-      </span>
-      <div className="ticker" aria-label="Last prices">
+      <div className="flex min-w-0 flex-col">
+        <span className="hidden font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-4 sm:block">
+          FXSignal desk
+        </span>
+        <span className="truncate text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</span>
+      </div>
+      <div className="ml-auto hidden min-w-0 items-stretch md:flex" aria-label="Last prices">
         {PAIRS.map((pair, index) => {
           const quote = data?.prices.find((p) => p.pairCode === pair);
           const change = quote?.changePercent ?? null;
           return (
             <div
               key={pair}
-              className={`ticker-item${index > 0 ? ' secondary' : ''}`}
               data-tip="Last price from the latest 15-minute candle, and the change since yesterday's daily close."
+              className={cx(
+                'flex h-11 flex-col justify-center border-l border-line px-4',
+                index > 0 && 'hidden xl:flex'
+              )}
             >
-              <b>{pair}</b>
-              <span className="num">{price(pair, quote?.price)}</span>
-              <span
-                className={`num ${change === null ? 'faint' : change >= 0 ? 'up' : 'down'}`}
-              >
-                {signedPercent(change)}
+              <span className="font-mono text-[10px] font-bold tracking-[0.1em] text-ink-4">{pair}</span>
+              <span className="flex items-baseline gap-2 font-mono tabular-nums">
+                <span className="text-[14.5px] font-semibold tracking-[-0.02em] text-ink">{price(pair, quote?.price)}</span>
+                <span
+                  className={cx(
+                    'text-[12px] font-semibold',
+                    change === null ? 'text-ink-4' : change >= 0 ? 'text-cobalt-deep' : 'text-vermilion-deep'
+                  )}
+                >
+                  {signedPercent(change)}
+                </span>
               </span>
             </div>
           );
         })}
       </div>
-      <Clock
-        label={
-          data
-            ? open
-              ? (data.killzoneLabel ?? `${data.currentSession} session`)
-              : 'Market closed'
-            : 'Market'
-        }
-      />
-      {standalone && (
-        <button
-          className="icon-btn"
-          onClick={() => window.location.reload()}
-          aria-label="Refresh"
-          data-tip="Refresh. You can also pull down from the top of the page."
-        >
-          <Icon name="refresh" size={16} />
-        </button>
-      )}
-      <NotificationsBell />
+      <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <Clock
+          label={
+            data
+              ? open
+                ? (data.killzoneLabel ?? `${data.currentSession} session`)
+                : 'Market closed'
+              : 'Market'
+          }
+        />
+        {standalone && (
+          <button
+            className={iconBtn}
+            onClick={() => window.location.reload()}
+            aria-label="Refresh"
+            data-tip="Refresh. You can also pull down from the top of the page."
+          >
+            <Icon name="refresh" size={16} />
+          </button>
+        )}
+        <NotificationsBell />
+      </div>
     </header>
   );
 }
@@ -382,10 +363,10 @@ function Shell() {
   }, [location.pathname]);
 
   return (
-    <div className="shell">
+    <div className="grid min-h-screen bg-paper lg:grid-cols-[264px_minmax(0,1fr)]">
       <PullToRefresh />
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="main">
+      <div className="flex min-w-0 flex-col">
         <Topbar onMenu={() => setMenuOpen(true)} />
         <main className="content" id="main">
           <Outlet />

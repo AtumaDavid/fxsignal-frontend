@@ -35,6 +35,7 @@ import {
 import { usePrefs } from '../../lib/prefs';
 import { reasonLabel } from '../../lib/reasons';
 import type { Prediction } from '../../lib/types';
+import { page } from '../../components/ui/page';
 
 /**
  * A signal's full trade plan as its own page: the next step and levels, a
@@ -87,7 +88,7 @@ export default function TradePlan() {
   const back = (
     <button
       type="button"
-      className="back-pill"
+      className={page.pill}
       onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/app/signals'))}
     >
       <Icon name="arrowLeft" size={18} /> Back
@@ -96,7 +97,7 @@ export default function TradePlan() {
 
   if (!p)
     return (
-      <div className="plan-page">
+      <div className="flex flex-col gap-[18px]">
         {back}
         {error ? (
           <div className="card">
@@ -105,13 +106,13 @@ export default function TradePlan() {
             </Empty>
           </div>
         ) : (
-          <div className="plan-cols">
-            <div className="plan-col-main">
-              <div className="skeleton" style={{ height: 120, borderRadius: 32 }} />
-              <div className="skeleton" style={{ height: 520, borderRadius: 32 }} />
+          <div className={page.cols}>
+            <div className={page.colMain}>
+              <div className="skeleton" style={{ height: 120 }} />
+              <div className="skeleton" style={{ height: 520 }} />
             </div>
-            <div className="plan-col-side">
-              <div className="skeleton" style={{ height: 380, borderRadius: 32 }} />
+            <div className={page.colSide}>
+              <div className="skeleton" style={{ height: 380 }} />
             </div>
           </div>
         )}
@@ -150,18 +151,18 @@ export default function TradePlan() {
   else tiles.push({ label: 'Time left', value: left > 0 ? duration(left) : 'Ended' });
 
   return (
-    <div className="plan-page">
+    <div className="flex flex-col gap-[18px]">
       {back}
-      <header className="plan-head">
-        <div className="plan-title">
-          <h1>
+      <header className="flex flex-col gap-3 border-b border-line-strong pb-[18px]">
+        <div>
+          <h1 className="flex flex-wrap items-center gap-3 font-display text-[clamp(32px,4vw,46px)] font-medium leading-none tracking-[-0.025em] text-ink">
             {p.pairCode}
             <span className={`chip chip-lg chip-${tone}`}>{callLabel(p)}</span>
             {p.direction === 'NEUTRAL' && p.reasonCode && (
               <span className="chip chip-lg chip-outline">{reasonLabel(p.reasonCode)}</span>
             )}
           </h1>
-          <p>
+          <p className="mt-2 max-w-[68ch] text-[14px] leading-[1.55] text-ink-2">
             {PAIR_NAMES[p.pairCode]}, {p.session} window,{' '}
             {finished
               ? OUTCOME_LABEL[status].toLowerCase()
@@ -170,19 +171,21 @@ export default function TradePlan() {
                 : 'trade plan'}
           </p>
         </div>
-        <div className="plan-tiles">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 max-[420px]:grid-cols-2">
           {tiles.map((t) => (
-            <div key={t.label} className="plan-tile">
-              <span>{t.label}</span>
-              <strong>{t.value}</strong>
+            <div key={t.label} className="grid min-w-0 gap-[3px] border border-line bg-sheet px-3.5 py-3">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-3">{t.label}</span>
+              <strong className="font-mono text-[17px] font-semibold tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">
+                {t.value}
+              </strong>
             </div>
           ))}
         </div>
       </header>
 
-      <div className="plan-cols">
-        <div className="plan-col-main">
-          <section className="card plan-main-card">
+      <div className={page.cols}>
+        <div className={page.colMain}>
+          <section className="card gap-3.5 p-6 max-[760px]:p-5">
             <NextStepBox prediction={p} />
             {tradeable && <Lifecycle prediction={p} />}
             {!finished && <NewsWarning prediction={p} />}
@@ -191,7 +194,7 @@ export default function TradePlan() {
             {tradeable && <PriceLadder prediction={p} last={p.live?.lastPrice ?? null} />}
           </section>
         </div>
-        <aside className="plan-col-side">
+        <aside className={page.colSide}>
           {tradeable ? (
             <>
               <PlanSizeCard prediction={p} />
@@ -200,7 +203,7 @@ export default function TradePlan() {
           ) : (
             <section className="card">
               <h3 className="card-title">Nothing to size</h3>
-              <p className="why-text">
+              <p className="text-[13.5px] leading-[1.55] text-ink-2">
                 {p.continuesId
                   ? 'This window follows an earlier trade that is still open. It keeps its own stop and target; open that trade to manage it.'
                   : 'No trade was published for this window, so there is no entry, stop or position size. The reasoning and chart are still here for context.'}
@@ -217,11 +220,11 @@ export default function TradePlan() {
 
       <PlanChartCard prediction={p} height={600} />
 
-      <div className="plan-cols">
-        <div className="plan-col-half">
+      <div className={page.cols}>
+        <div className={page.colHalf}>
           <PlanWhyCard prediction={p} />
         </div>
-        <div className="plan-col-half">
+        <div className={page.colHalf}>
           <PlanTechCard prediction={p} />
           <PlanDisclaimer />
         </div>
