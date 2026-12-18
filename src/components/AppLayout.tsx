@@ -284,13 +284,13 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
     (location.pathname.startsWith('/app/plan/') ? 'Trade plan' : 'FXSignal');
 
   return (
-    <header className="sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-line-strong bg-white px-4 sm:px-8">
+    <header className="sticky top-0 z-30 box-content flex h-[60px] items-center gap-3 border-b border-line-strong bg-white px-[max(16px,env(safe-area-inset-left))] [border-top:env(safe-area-inset-top)_solid_var(--color-plum)] sm:h-[68px] sm:px-8">
       {isSubpage && (
         <button className={cx(iconBtn, 'lg:hidden')} onClick={goBack} aria-label="Go back" data-tip="Go back to the previous page">
           <Icon name="arrowLeft" size={18} />
         </button>
       )}
-      <button className={cx(iconBtn, 'lg:hidden')} onClick={onMenu} aria-label="Open menu">
+      <button className={cx(iconBtn, 'hidden sm:grid lg:hidden')} onClick={onMenu} aria-label="Open menu">
         <Icon name="menu" size={20} />
       </button>
       <div className="flex min-w-0 flex-col">
@@ -354,12 +354,69 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
+/** Phone navigation: four destinations and More (opens the full menu), like a native app. */
+const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/app', label: 'Overview', icon: 'grid', end: true },
+  { to: '/app/signals', label: 'Signals', icon: 'signal' },
+  { to: '/app/outlook', label: 'Week', icon: 'layers' },
+  { to: '/app/journal', label: 'Journal', icon: 'book' },
+];
+
+function TabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+  const { data } = useDashboard();
+  const live = data?.predictions.filter((p) => p.live?.state === 'running').length ?? 0;
+  const tab =
+    'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] no-underline [-webkit-touch-callout:none] select-none';
+  return (
+    <nav
+      aria-label="Tabs"
+      data-no-ptr
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line-strong bg-white/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur sm:hidden"
+    >
+      {TABS.map((t) => (
+        <NavLink
+          key={t.to}
+          to={t.to}
+          end={t.end}
+          className={({ isActive }) =>
+            cx(
+              tab,
+              "before:absolute before:inset-x-4 before:top-0 before:h-[3px] before:content-['']",
+              isActive ? 'text-ink before:bg-amber' : 'text-ink-4 hover:text-ink'
+            )
+          }
+        >
+          <span className="relative">
+            <Icon name={t.icon} size={21} />
+            {t.to === '/app/signals' && live > 0 && (
+              <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center bg-amber px-1 text-[9px] font-bold text-white">
+                {live}
+              </span>
+            )}
+          </span>
+          {t.label}
+        </NavLink>
+      ))}
+      <button
+        type="button"
+        onClick={onMore}
+        aria-expanded={moreOpen}
+        className={cx(tab, 'cursor-pointer', moreOpen ? 'text-ink' : 'text-ink-4')}
+      >
+        <Icon name="menu" size={21} />
+        More
+      </button>
+    </nav>
+  );
+}
+
 function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setMenuOpen(false);
   }, [location.pathname]);
 
   return (
@@ -368,10 +425,11 @@ function Shell() {
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="flex min-w-0 flex-col">
         <Topbar onMenu={() => setMenuOpen(true)} />
-        <main className="content" id="main">
+        <main className="content max-sm:pb-[calc(88px+env(safe-area-inset-bottom))]" id="main">
           <Outlet />
         </main>
       </div>
+      <TabBar onMore={() => setMenuOpen((v) => !v)} moreOpen={menuOpen} />
     </div>
   );
 }

@@ -157,7 +157,7 @@ export function NotificationsBell() {
   return (
     <div className="relative" ref={wrap}>
       {toasts.length > 0 && (
-        <div className="fixed right-4 top-16 z-[60] grid w-[min(380px,calc(100vw-32px))] gap-2" role="status" aria-live="polite">
+        <div className="fixed right-4 top-[calc(env(safe-area-inset-top)+68px)] z-[60] grid w-[min(380px,calc(100vw-32px))] gap-2" role="status" aria-live="polite">
           {toasts.map((n) => (
             <div key={n.id} className="flex animate-[toast-in_220ms_cubic-bezier(0.2,0.8,0.2,1)] items-start gap-1 border border-line-strong bg-sheet p-1 text-ink shadow-[var(--shadow-pop)]">
               <button
@@ -197,7 +197,7 @@ export function NotificationsBell() {
       </button>
       {open && (
         <div
-          className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(560px,calc(100dvh-90px))] w-[420px] flex-col border border-line-strong border-t-2 border-t-amber bg-sheet shadow-[var(--shadow-pop)] max-[560px]:fixed max-[560px]:inset-x-3 max-[560px]:top-[68px] max-[560px]:w-auto"
+          className="absolute right-0 top-[calc(100%+10px)] z-50 flex max-h-[min(560px,calc(100dvh-90px))] w-[420px] flex-col border border-line-strong border-t-2 border-t-amber bg-sheet shadow-[var(--shadow-pop)] max-[560px]:fixed max-[560px]:inset-x-3 max-[560px]:top-[calc(env(safe-area-inset-top)+68px)] max-[560px]:w-auto"
           role="dialog"
           aria-label="Alerts"
           data-no-ptr

@@ -22,7 +22,7 @@ export function PullToRefresh() {
       target instanceof Element &&
       Boolean(
         target.closest(
-          '.drawer, .modal, canvas, input, textarea, select, [data-no-ptr]'
+          '[role=dialog], [role=alertdialog], canvas, input, textarea, select, [data-no-ptr]'
         )
       );
 

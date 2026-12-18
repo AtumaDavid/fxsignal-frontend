@@ -49,6 +49,7 @@ export function ConfirmModal({
   return (
     <>
       <div
+        data-no-ptr
         className="fixed inset-0 z-[120] animate-[fade-in_140ms_ease] bg-ink/60"
         onClick={() => {
           if (!busy) onCancel();

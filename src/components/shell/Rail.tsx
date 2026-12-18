@@ -42,14 +42,16 @@ export function RailFrame({
       {open && (
         <div
           className="fixed inset-0 z-[44] bg-plum-deep/60 lg:hidden"
+          data-no-ptr
           onClick={onClose}
           aria-hidden="true"
         />
       )}
       <aside
         aria-label={label}
+        data-no-ptr
         className={cx(
-          'fixed inset-y-0 left-0 z-[45] flex h-dvh w-[min(288px,86vw)] flex-col overflow-y-auto bg-plum text-on-dark-2 transition-transform duration-200 [scrollbar-color:#2a2f38_transparent] [scrollbar-width:thin]',
+          'fixed inset-y-0 left-0 z-[45] flex h-dvh w-[min(288px,86vw)] flex-col overflow-y-auto overscroll-contain bg-plum pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:pt-0 lg:pb-0 lg:pl-0 text-on-dark-2 transition-transform duration-200 [scrollbar-color:#2a2f38_transparent] [scrollbar-width:thin]',
           'lg:sticky lg:top-0 lg:z-40 lg:h-screen lg:w-auto lg:translate-x-0',
           open ? 'translate-x-0 shadow-pop' : '-translate-x-full'
         )}

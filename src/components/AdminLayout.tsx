@@ -58,7 +58,7 @@ export function AdminLayout() {
         </RailGroup>
       </RailFrame>
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-line-strong bg-white px-4 sm:px-8">
+        <header className="sticky top-0 z-30 box-content flex h-[60px] items-center gap-3 border-b border-line-strong bg-white px-[max(16px,env(safe-area-inset-left))] [border-top:env(safe-area-inset-top)_solid_var(--color-plum)] sm:h-[68px] sm:px-8">
           <button
             className="grid size-10 place-items-center border border-line-strong text-ink-2 hover:border-ink hover:text-ink lg:hidden"
             onClick={() => setOpen(true)}
