@@ -319,6 +319,8 @@ export const journalApi = {
     }),
   remove: (predictionId: string) =>
     request<void>(`/journal/${predictionId}`, { method: 'DELETE' }),
+  /** Delete every logged trade; MT5 sync then ignores positions opened before now. */
+  clear: () => request<{ deleted: number }>('/journal', { method: 'DELETE' }),
 };
 
 // ---- Notifications ------------------------------------------------------------

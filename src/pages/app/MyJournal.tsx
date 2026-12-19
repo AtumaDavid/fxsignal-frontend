@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { OutcomeTag } from '../../components/Market';
@@ -23,6 +23,8 @@ import type { JournalBreakdown, UserTrade } from '../../lib/types';
 import { Stat, TicketStats } from '../../components/ui/Ticket';
 import { page } from '../../components/ui/page';
 import { cx } from '../../components/ui/tw';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { journalApi } from '../../lib/api';
 
 function pipClass(value: number | null | undefined) {
   if (value === null || value === undefined) return 'faint';
@@ -144,7 +146,25 @@ function edgeInsight(
 }
 
 export default function MyJournal() {
-  const { data, error } = useJournal();
+  const { data, error, reload } = useJournal();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const logged = data?.summary.logged ?? 0;
+
+  async function clearJournal() {
+    setClearing(true);
+    setClearError(null);
+    try {
+      await journalApi.clear();
+      await reload();
+      setConfirmClear(false);
+    } catch (e) {
+      setClearError(e instanceof Error ? e.message : 'Could not clear the journal.');
+    } finally {
+      setClearing(false);
+    }
+  }
   const { timeZone } = usePrefs();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -183,8 +203,25 @@ export default function MyJournal() {
           <Link to="/app/performance" className="btn btn-white">
             Signal history
           </Link>
+          {logged > 0 && (
+            <button type="button" className="btn btn-loss" onClick={() => setConfirmClear(true)}>
+              <Icon name="close" size={16} /> Clear journal
+            </button>
+          )}
         </div>
       </div>
+      {clearError && <div className="alert alert-error">{clearError}</div>}
+      {confirmClear && (
+        <ConfirmModal
+          title="Clear your journal?"
+          message={`This permanently deletes all ${logged} logged trade${logged === 1 ? '' : 's'}, with their entries, exits and notes, and resets your stats. It cannot be undone. If MT5 sync is on, positions opened before now are not imported again. Signals and the engine's record are not affected.`}
+          confirmLabel={`Delete ${logged} trade${logged === 1 ? '' : 's'}`}
+          danger
+          busy={clearing}
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => void clearJournal()}
+        />
+      )}
 
       <div className="stack">
         <GuardrailBanner />
