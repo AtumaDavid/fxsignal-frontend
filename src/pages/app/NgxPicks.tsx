@@ -92,16 +92,38 @@ function PickCard({ p }: { p: NgxPick }) {
       />
 
       {scored && (
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 bg-paper-2 px-3.5 py-3 text-[12.5px] text-ink-2">
-          <span>
-            Since the pick <strong className={`num ${(r.returnPct ?? 0) >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
-          </span>
-          <span className="faint">
-            Index {pct(r.asiPct)}, last {naira(r.last)}
-          </span>
-          <span className={`chip ml-auto ${r.outcome === 'TARGET' ? 'chip-up' : r.outcome === 'STOP' ? 'chip-down' : 'chip-flat'}`}>
-            {OUTCOME[r.outcome]}
-          </span>
+        <div className="flex flex-col gap-0 bg-paper-2">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-3.5 py-3 text-[12.5px] text-ink-2">
+            <span>
+              Since the pick <strong className={`num ${(r.returnPct ?? 0) >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
+            </span>
+            <span className="faint">
+              Index {pct(r.asiPct)}, last {naira(r.last)}
+            </span>
+            <span className={`chip ml-auto ${r.outcome === 'TARGET' ? 'chip-up' : r.outcome === 'STOP' ? 'chip-down' : 'chip-flat'}`}>
+              {OUTCOME[r.outcome]}
+            </span>
+          </div>
+          {r.trail.length > 0 && (
+            <div className="flex gap-0 border-t border-line">
+              {r.trail.map((d) => (
+                <div
+                  key={d.date}
+                  className="flex flex-1 flex-col items-center gap-0.5 border-r border-line px-1.5 py-2 last:border-r-0"
+                >
+                  <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-3">
+                    {d.date.slice(5)}
+                  </span>
+                  <span className="num text-[11px] font-semibold text-ink">
+                    {naira(d.close)}
+                  </span>
+                  <span className={`num text-[10px] font-semibold ${d.returnPct >= 0 ? 'up' : 'down'}`}>
+                    {d.returnPct > 0 ? '+' : ''}{d.returnPct.toFixed(1)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

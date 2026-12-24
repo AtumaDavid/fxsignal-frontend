@@ -928,6 +928,12 @@ export interface NgxStockDetail {
 
 export type NgxHorizon = 'WEEK' | 'MONTH' | 'QUARTER' | 'LONG';
 
+export interface NgxPickTrailDay {
+  date: string;
+  close: number;
+  returnPct: number;
+}
+
 export interface NgxPickResult {
   last: number | null;
   lastDate: string | null;
@@ -935,6 +941,7 @@ export interface NgxPickResult {
   asiPct: number | null;
   outcome: 'TARGET' | 'STOP' | 'OPEN' | 'ENDED';
   outcomeDate: string | null;
+  trail: NgxPickTrailDay[];
 }
 
 export interface NgxPick {

@@ -110,11 +110,33 @@ function IdeaRow({ p, open, onToggle }: { p: StockIdea; open: boolean; onToggle:
             ]}
           />
           {r.returnPct !== null && (
-            <p className="m-0 flex flex-wrap items-center gap-2.5 text-[13px] text-ink-2">
-              Since the idea: <strong className={`num ${r.returnPct >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
-              {r.outcome === 'TARGET' && <span className="chip chip-up">Target hit</span>}
-              {r.outcome === 'STOP' && <span className="chip chip-down">Exit level hit</span>}
-            </p>
+            <div className="flex flex-col gap-0">
+              <p className="m-0 flex flex-wrap items-center gap-2.5 text-[13px] text-ink-2">
+                Since the idea: <strong className={`num ${r.returnPct >= 0 ? 'up' : 'down'}`}>{pct(r.returnPct)}</strong>
+                {r.outcome === 'TARGET' && <span className="chip chip-up">Target hit</span>}
+                {r.outcome === 'STOP' && <span className="chip chip-down">Exit level hit</span>}
+              </p>
+              {r.trail.length > 0 && (
+                <div className="mt-2 flex gap-0 border border-line">
+                  {r.trail.map((d) => (
+                    <div
+                      key={d.date}
+                      className="flex flex-1 flex-col items-center gap-0.5 border-r border-line px-1.5 py-2 last:border-r-0"
+                    >
+                      <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink-3">
+                        {d.date.slice(5)}
+                      </span>
+                      <span className="num text-[11px] font-semibold text-ink">
+                        {naira(d.close)}
+                      </span>
+                      <span className={`num text-[10px] font-semibold ${d.returnPct >= 0 ? 'up' : 'down'}`}>
+                        {d.returnPct > 0 ? '+' : ''}{d.returnPct.toFixed(1)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
           <p className={pickWhy}>{p.rationale}</p>
           <PickLists
