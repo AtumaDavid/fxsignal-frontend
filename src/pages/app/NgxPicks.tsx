@@ -117,8 +117,11 @@ function PickCard({ p }: { p: NgxPick }) {
                   <span className="num text-[11px] font-semibold text-ink">
                     {naira(d.close)}
                   </span>
-                  <span className={`num text-[10px] font-semibold ${d.returnPct >= 0 ? 'up' : 'down'}`}>
-                    {d.returnPct > 0 ? '+' : ''}{d.returnPct.toFixed(1)}%
+                  <span className={`num text-[10px] font-semibold ${d.changePct >= 0 ? 'up' : 'down'}`}>
+                    {d.changePct > 0 ? '+' : ''}{d.changePct.toFixed(1)}%
+                  </span>
+                  <span className={`num text-[9px] ${d.returnPct >= 0 ? 'text-ink-2' : 'text-ink-3'}`}>
+                    {d.returnPct > 0 ? '+' : ''}{d.returnPct.toFixed(1)}% total
                   </span>
                 </div>
               ))}

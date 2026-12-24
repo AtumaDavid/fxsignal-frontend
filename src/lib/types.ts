@@ -932,6 +932,7 @@ export interface NgxPickTrailDay {
   date: string;
   close: number;
   returnPct: number;
+  changePct: number;
 }
 
 export interface NgxPickResult {
